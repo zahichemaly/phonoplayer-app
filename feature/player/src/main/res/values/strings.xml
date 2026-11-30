@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Now Playing top bar. -->
+    <string name="player_close">Close player</string>
+    <string name="player_playing_from_album">Playing from album</string>
+    <string name="player_playing_from">Playing from</string>
+    <string name="player_now_playing">Now playing</string>
+    <string name="player_source_songs">Songs</string>
+
+    <string name="player_unknown_artist">Unknown artist</string>
+    <string name="player_unknown_album">Unknown album</string>
+    <!-- Printed around the record's label. %1$s is the artist, %2$s the album; keep the trailing separator. -->
+    <string name="player_ring_label">%1$s · %2$s · SIDE A · 33⅓ RPM ·</string>
+
+    <!-- Seek bar. %1$s is the position, %2$s the length: "1:24 of 3:42". -->
+    <string name="player_position">%1$s of %2$s</string>
+    <!-- Time left in the song, under the seek bar: "-2:18". -->
+    <string name="player_remaining">-%1$s</string>
+    <!-- Format chip: codec and sample rate, "FLAC · 44.1 kHz". -->
+    <string name="player_format">%1$s · %2$s kHz</string>
+    <string name="player_sample_rate">%1$s kHz</string>
+
+    <!-- Transport. -->
+    <string name="player_shuffle">Shuffle</string>
+    <string name="player_previous">Previous track</string>
+    <string name="player_next">Next track</string>
+    <string name="player_play">Play</string>
+    <string name="player_pause">Pause</string>
+    <string name="player_repeat_off">Repeat off</string>
+    <string name="player_repeat_all">Repeat all</string>
+    <string name="player_repeat_one">Repeat one</string>
+
+    <!-- The pill at the bottom of Now Playing that opens Queue. -->
+    <string name="player_up_next">Up next</string>
+    <string name="player_end_of_queue">End of queue</string>
+    <string name="player_open_queue">Open queue</string>
+
+    <!-- Queue. -->
+    <string name="player_queue_title">Queue</string>
+    <string name="player_back_to_player">Back to player</string>
+    <!-- Section title. %1$s is where the queue came from: an album title, or "Songs". -->
+    <string name="player_next_from">Next from %1$s</string>
+    <plurals name="player_song_count">
+        <item quantity="one">%1$s song</item>
+        <item quantity="other">%1$s songs</item>
+    </plurals>
+    <string name="player_queue_empty">Nothing else is queued.</string>
+    <!-- "artist · 3:58" under a queued song. -->
+    <string name="player_details">%1$s · %2$s</string>
+    <!-- Content description of a queued song's drag handle. %1$s is the song title. -->
+    <string name="player_reorder">Reorder %1$s</string>
+    <string name="player_move_up">Move up</string>
+    <string name="player_move_down">Move down</string>
+</resources>

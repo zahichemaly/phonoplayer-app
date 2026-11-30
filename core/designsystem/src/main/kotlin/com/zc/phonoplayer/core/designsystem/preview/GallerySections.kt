@@ -235,8 +235,8 @@ internal fun IconSection() {
         PhonoIcons.Search, PhonoIcons.Settings, PhonoIcons.Back, PhonoIcons.ChevronDown, PhonoIcons.More,
         PhonoIcons.Sort, PhonoIcons.Plus, PhonoIcons.DragHandle, PhonoIcons.Check, PhonoIcons.Lock,
         PhonoIcons.Play, PhonoIcons.Pause, PhonoIcons.Previous, PhonoIcons.Next, PhonoIcons.Shuffle,
-        PhonoIcons.Repeat, PhonoIcons.Queue, PhonoIcons.Sleep, PhonoIcons.Output, PhonoIcons.Heart,
-        PhonoIcons.HeartFilled,
+        PhonoIcons.Repeat, PhonoIcons.RepeatOne, PhonoIcons.Queue, PhonoIcons.Sleep, PhonoIcons.Output,
+        PhonoIcons.Heart, PhonoIcons.HeartFilled,
     )
     Section("Icons") {
         FlowRow(

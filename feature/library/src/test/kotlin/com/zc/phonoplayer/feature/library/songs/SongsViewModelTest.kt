@@ -3,11 +3,13 @@ package com.zc.phonoplayer.feature.library.songs
 import androidx.lifecycle.SavedStateHandle
 import app.cash.turbine.test
 import com.zc.phonoplayer.core.model.SortOrder
+import com.zc.phonoplayer.core.playback.QueueSource
 import com.zc.phonoplayer.core.testing.data.testSong
 import com.zc.phonoplayer.core.testing.playback.FakePlaybackController
 import com.zc.phonoplayer.core.testing.repository.FakeLibraryRepository
 import com.zc.phonoplayer.core.testing.rule.MainDispatcherRule
 import com.zc.phonoplayer.feature.library.FailingLibraryRepository
+import java.time.Instant
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
@@ -18,7 +20,6 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
-import java.time.Instant
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class SongsViewModelTest {
@@ -103,9 +104,10 @@ class SongsViewModelTest {
 
         viewModel.onPlayClick()
 
-        assertEquals(listOf(newer, older), playback.queue)
+        assertEquals(listOf(newer, older), playback.queuedSongs)
         assertEquals(0, playback.currentIndex)
         assertFalse(playback.shuffleEnabled)
+        assertEquals(QueueSource.AllSongs, playback.queue.value.source)
     }
 
     @Test
@@ -114,7 +116,7 @@ class SongsViewModelTest {
 
         viewModel.onShuffleClick()
 
-        assertEquals(listOf(newer, older), playback.queue)
+        assertEquals(listOf(newer, older), playback.queuedSongs)
         assertTrue(playback.shuffleEnabled)
     }
 
@@ -125,7 +127,7 @@ class SongsViewModelTest {
 
         viewModel.onSongClick(older)
 
-        assertEquals(listOf(newer, older), playback.queue)
+        assertEquals(listOf(newer, older), playback.queuedSongs)
         assertEquals(1, playback.currentIndex)
         assertTrue(playback.shuffleEnabled)
     }
@@ -148,14 +150,14 @@ class SongsViewModelTest {
         viewModel.onPlayClick()
         viewModel.onShuffleClick()
 
-        assertEquals(emptyList<Any>(), playback.queue)
+        assertEquals(emptyList<Any>(), playback.queuedSongs)
     }
 
     @Test
     fun `marks the song in the player`() = runTest {
         val viewModel = loadedViewModel()
 
-        playback.play(listOf(older), startIndex = 0)
+        playback.play(listOf(older), startIndex = 0, QueueSource.AllSongs)
 
         assertEquals(
             SongsUiState.Success(
@@ -171,7 +173,7 @@ class SongsViewModelTest {
     @Test
     fun `a paused song stays marked but not playing`() = runTest {
         val viewModel = loadedViewModel()
-        playback.play(listOf(older), startIndex = 0)
+        playback.play(listOf(older), startIndex = 0, QueueSource.AllSongs)
 
         playback.togglePlayPause()
 

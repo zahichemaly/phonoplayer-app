@@ -8,6 +8,10 @@ complexity:
     # Composables take a modifier, slots and optional styling parameters
     # (Material's own components do too). Plain functions keep the default.
     ignoreAnnotated: ['Composable']
+  TooManyFunctions:
+    # A class implementing an interface (PlaybackController and its fake) has
+    # to have its members; only count the functions it adds.
+    ignoreOverridden: true
 
 naming:
   FunctionNaming:

@@ -60,6 +60,13 @@ class StartFirstShuffleOrderTest {
     }
 
     @Test
+    fun `an order built from a play order plays in that order`() {
+        val order = StartFirstShuffleOrder.inPlayOrder(listOf(3, 0, 4, 1, 2), random = Random(1))
+
+        assertEquals(listOf(3, 0, 4, 1, 2), order.playOrder())
+    }
+
+    @Test
     fun `an empty queue has no songs`() {
         val order = StartFirstShuffleOrder().cloneAndClear()
 

@@ -23,6 +23,9 @@ import com.zc.phonoplayer.core.designsystem.component.PhonoFloatingBars
 import com.zc.phonoplayer.core.designsystem.component.PhonoNavigationBar
 import com.zc.phonoplayer.core.designsystem.component.PhonoNavigationBarItem
 import com.zc.phonoplayer.feature.library.navigation.libraryEntries
+import com.zc.phonoplayer.feature.player.navigation.NowPlayingKey
+import com.zc.phonoplayer.feature.player.navigation.QueueKey
+import com.zc.phonoplayer.feature.player.navigation.playerEntries
 import com.zc.phonoplayer.home.HomePlaceholder
 import com.zc.phonoplayer.lab.SoundLabScreen
 import com.zc.phonoplayer.miniplayer.MiniPlayer
@@ -40,7 +43,8 @@ import com.zc.phonoplayer.playlists.PlaylistsPlaceholder
 /**
  * The tabs: each top-level destination keeps its own back stack, and the
  * floating navigation bar shows over a tab's root, with the mini player
- * above it while something is queued.
+ * above it while something is queued. The mini player opens Now Playing on
+ * top of the current tab, and Now Playing opens Queue.
  */
 @Composable
 internal fun PhonoShell(
@@ -56,6 +60,7 @@ internal fun PhonoShell(
         entryProvider<NavKey> {
             entry<HomeKey> { HomePlaceholder(onOpenSoundLabClick = { navigator.navigate(SoundLabKey) }) }
             libraryEntries()
+            playerEntries(onClose = navigator::goBack, onOpenQueue = { navigator.navigate(QueueKey) })
             entry<PlaylistsKey> { PlaylistsPlaceholder() }
             entry<SoundLabKey> { SoundLabScreen() }
         }
@@ -77,8 +82,7 @@ internal fun PhonoShell(
                             MiniPlayer(
                                 state = state,
                                 progress = { miniPlayerProgress.value },
-                                // Now Playing isn't built yet.
-                                onClick = {},
+                                onClick = { navigator.navigate(NowPlayingKey) },
                                 onPlayPauseClick = miniPlayerViewModel::onPlayPauseClick,
                                 onNextClick = miniPlayerViewModel::onNextClick,
                             )

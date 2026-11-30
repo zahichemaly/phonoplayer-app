@@ -8,6 +8,7 @@ import com.zc.phonoplayer.core.model.Album
 import com.zc.phonoplayer.core.model.AlbumId
 import com.zc.phonoplayer.core.model.SortOrder
 import com.zc.phonoplayer.core.playback.PlaybackController
+import com.zc.phonoplayer.core.playback.QueueSource
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.SharingStarted
@@ -57,7 +58,7 @@ internal class AlbumsViewModel @Inject constructor(
             val songs = libraryRepository.observeAlbumSongs(album.id)
                 .catch { emit(emptyList()) }
                 .first()
-            playbackController.playInOrder(songs)
+            playbackController.playInOrder(songs, QueueSource.Album(album.title))
         }
     }
 

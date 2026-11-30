@@ -1,0 +1,77 @@
+package com.zc.phonoplayer.feature.player.nowplaying
+
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import com.zc.phonoplayer.core.designsystem.component.PhonoSeekBar
+import com.zc.phonoplayer.core.designsystem.theme.PhonoTheme
+import com.zc.phonoplayer.core.designsystem.theme.withTabularNumbers
+import com.zc.phonoplayer.core.playback.AudioFormat
+import com.zc.phonoplayer.core.playback.PlaybackProgress
+import com.zc.phonoplayer.feature.player.R
+import com.zc.phonoplayer.feature.player.components.formatLabel
+import com.zc.phonoplayer.feature.player.components.toClockTime
+import kotlin.time.Duration
+
+// The seek bar on Now Playing, with the times and the format chip under it.
+/** The seek bar, with the elapsed time, the format chip and the time left under it. */
+@Composable
+internal fun SeekSection(
+    progress: () -> PlaybackProgress,
+    format: AudioFormat?,
+    onSeek: (Float) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val current = progress()
+    val elapsed = current.position.toClockTime()
+    val remaining = (current.duration - current.position).coerceAtLeast(Duration.ZERO).toClockTime()
+    val timeStyle = MaterialTheme.typography.bodySmall.withTabularNumbers()
+    Column(modifier = modifier.fillMaxWidth()) {
+        PhonoSeekBar(
+            fraction = current.fraction,
+            onSeek = onSeek,
+            modifier = Modifier.fillMaxWidth(),
+            valueDescription = stringResource(R.string.player_position, elapsed, current.duration.toClockTime()),
+        )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(text = elapsed, style = timeStyle, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            formatLabel(format)?.let { label -> FormatChip(label) }
+            Text(
+                text = stringResource(R.string.player_remaining, remaining),
+                style = timeStyle,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+/** "FLAC · 44.1 KHZ" in a thin outline. */
+@Composable
+private fun FormatChip(
+    label: String,
+    modifier: Modifier = Modifier,
+) {
+    Text(
+        text = label,
+        style = MaterialTheme.typography.labelSmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = modifier
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, MaterialTheme.shapes.extraSmall)
+            .padding(horizontal = PhonoTheme.spacing.small, vertical = PhonoTheme.spacing.extraSmall),
+    )
+}
+

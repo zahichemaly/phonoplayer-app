@@ -4,12 +4,14 @@ import androidx.lifecycle.SavedStateHandle
 import app.cash.turbine.test
 import com.zc.phonoplayer.core.model.AlbumId
 import com.zc.phonoplayer.core.model.SortOrder
+import com.zc.phonoplayer.core.playback.QueueSource
 import com.zc.phonoplayer.core.testing.data.testAlbum
 import com.zc.phonoplayer.core.testing.data.testSong
 import com.zc.phonoplayer.core.testing.playback.FakePlaybackController
 import com.zc.phonoplayer.core.testing.repository.FakeLibraryRepository
 import com.zc.phonoplayer.core.testing.rule.MainDispatcherRule
 import com.zc.phonoplayer.feature.library.FailingLibraryRepository
+import java.time.Instant
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
@@ -19,7 +21,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Rule
 import org.junit.Test
-import java.time.Instant
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class AlbumsViewModelTest {
@@ -89,14 +90,15 @@ class AlbumsViewModelTest {
         val secondTrack = testSong(id = 3, albumId = 2, trackNumber = 2)
         val firstTrack = testSong(id = 4, albumId = 2, trackNumber = 1)
         repository.sendSongs(listOf(secondTrack, testSong(id = 5, albumId = 1), firstTrack))
-        playback.shuffle(listOf(testSong(id = 9)))
+        playback.shuffle(listOf(testSong(id = 9)), QueueSource.AllSongs)
         val viewModel = AlbumsViewModel(repository, playback, SavedStateHandle())
 
         viewModel.onAlbumClick(newer)
 
-        assertEquals(listOf(firstTrack, secondTrack), playback.queue)
+        assertEquals(listOf(firstTrack, secondTrack), playback.queuedSongs)
         assertEquals(0, playback.currentIndex)
         assertFalse(playback.shuffleEnabled)
+        assertEquals(QueueSource.Album(newer.title), playback.queue.value.source)
     }
 
     @Test
@@ -105,7 +107,7 @@ class AlbumsViewModelTest {
         collect(viewModel)
         repository.sendAlbums(listOf(older, newer))
 
-        playback.play(listOf(testSong(id = 3, albumId = 2)), startIndex = 0)
+        playback.play(listOf(testSong(id = 3, albumId = 2)), startIndex = 0, QueueSource.AllSongs)
 
         assertEquals(
             AlbumsUiState.Success(

@@ -36,7 +36,7 @@ import com.zc.phonoplayer.core.designsystem.theme.VinylVioletStops
 /** Paper label diameter for colored vinyl, as a fraction of the disc's. */
 internal const val PAPER_LABEL_FRACTION = 0.38f
 
-internal enum class DiscShadow { Resting, StackFront }
+internal enum class DiscShadow { Resting, StackFront, Turntable }
 
 /** A shadow brush and the circle to fill with it. */
 internal class DiscShadowBrush(val brush: Brush, val center: Offset, val radius: Float)
@@ -205,6 +205,13 @@ internal fun Density.discShadowBrush(
             blur = diameter * STACK_FRONT_BLUR,
             strength = STACK_FRONT_STRENGTH,
         )
+        // The deep shadow under the Now Playing record: 0 / 34 / 70 dp at 55 % on 324 dp.
+        DiscShadow.Turntable -> ShadowGeometry(
+            offsetX = 0f,
+            offsetY = diameter * TURNTABLE_OFFSET,
+            blur = diameter * TURNTABLE_BLUR,
+            strength = TURNTABLE_STRENGTH,
+        )
     }
     val sigma = shadow.blur / 2f
     val outer = radius + SHADOW_EXTENT_SIGMAS * sigma
@@ -236,6 +243,9 @@ private const val STACK_FRONT_OFFSET_X = 0.078f
 private const val STACK_FRONT_OFFSET_Y = 0.0625f
 private const val STACK_FRONT_BLUR = 0.17f
 private const val STACK_FRONT_STRENGTH = 1.2f
+private const val TURNTABLE_OFFSET = 34f / 324f
+private const val TURNTABLE_BLUR = 70f / 324f
+private const val TURNTABLE_STRENGTH = 0.55f / 0.38f
 private const val SHADOW_EXTENT_SIGMAS = 3f
 
 /** Track gaps as fractions of the vinyl's radius, from and to. */

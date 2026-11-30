@@ -38,6 +38,7 @@ public object PhonoIcons {
     @DrawableRes public val Previous: Int = R.drawable.phono_ic_previous
     @DrawableRes public val Shuffle: Int = R.drawable.phono_ic_shuffle
     @DrawableRes public val Repeat: Int = R.drawable.phono_ic_repeat
+    @DrawableRes public val RepeatOne: Int = R.drawable.phono_ic_repeat_one
     @DrawableRes public val Queue: Int = R.drawable.phono_ic_queue
     @DrawableRes public val Sleep: Int = R.drawable.phono_ic_sleep
     @DrawableRes public val Output: Int = R.drawable.phono_ic_output

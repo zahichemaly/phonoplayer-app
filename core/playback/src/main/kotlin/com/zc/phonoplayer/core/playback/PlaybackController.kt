@@ -26,16 +26,25 @@ public interface PlaybackController {
     public val progress: StateFlow<PlaybackProgress>
 
     /**
+     * The songs after the current one, shuffle and repeat, and where the queue
+     * came from. Like [nowPlaying], it doesn't change with the position.
+     */
+    public val queue: StateFlow<QueueState>
+
+    /** The current song's codec and sample rate, or `null` while unknown or nothing is queued. */
+    public val audioFormat: StateFlow<AudioFormat?>
+
+    /**
      * Plays [songs] from [startIndex], keeping shuffle on or off as it is.
      * With shuffle on, the other songs follow in random order.
      */
-    public fun play(songs: List<Song>, startIndex: Int)
+    public fun play(songs: List<Song>, startIndex: Int, source: QueueSource)
 
     /** Turns shuffle off and plays [songs] in order from the first. */
-    public fun playInOrder(songs: List<Song>)
+    public fun playInOrder(songs: List<Song>, source: QueueSource)
 
     /** Turns shuffle on and plays [songs] in random order, from a random song. */
-    public fun shuffle(songs: List<Song>)
+    public fun shuffle(songs: List<Song>, source: QueueSource)
 
     /** Pauses while playing; otherwise plays, from the start again if the queue had ended. */
     public fun togglePlayPause()
@@ -46,4 +55,18 @@ public interface PlaybackController {
     public fun skipToPrevious()
 
     public fun seekTo(position: Duration)
+
+    /** Turns shuffle on or off. Switched on, the current song keeps playing and the rest follow shuffled. */
+    public fun setShuffleEnabled(enabled: Boolean)
+
+    public fun setRepeatMode(mode: RepeatMode)
+
+    /** Plays the song at [position] in [QueueState.upNext]. */
+    public fun skipToUpNext(position: Int)
+
+    /**
+     * Moves the song at [from] in [QueueState.upNext] to [to], so it plays in
+     * that place. With shuffle on, it moves within the shuffled order.
+     */
+    public fun moveUpNext(from: Int, to: Int)
 }

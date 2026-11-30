@@ -31,6 +31,7 @@ dependencies {
     implementation(projects.core.playback)
     implementation(projects.dsp)
     implementation(projects.feature.library)
+    implementation(projects.feature.player)
     implementation(projects.feature.welcome)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.compose.material3)

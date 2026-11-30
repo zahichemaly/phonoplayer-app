@@ -1,5 +1,6 @@
 package com.zc.phonoplayer.core.designsystem.component
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Icon
@@ -8,16 +9,20 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.min
 import com.zc.phonoplayer.core.designsystem.icon.PhonoIcons
 import com.zc.phonoplayer.core.designsystem.theme.LikedRed
+import com.zc.phonoplayer.core.designsystem.theme.RingLabelBand
+import com.zc.phonoplayer.core.designsystem.theme.RingLabelInk
 import com.zc.phonoplayer.core.designsystem.theme.SpaceGrotesk
 
 /** Defaults and label content for [PhonoDisc]. */
@@ -90,6 +95,37 @@ public object PhonoDiscDefaults {
         }
     }
 
+    /**
+     * The Now Playing label's printed ring: a dark band around the edge of the
+     * cover with [text] set all the way round it, such as
+     * "NOVA REYES · LUNAR BLOOM · SIDE A · 33⅓ RPM ·". Use it on a
+     * [PhonoDiscStyle.Record] (or [PhonoTurntable]) label. Sizes follow the
+     * label, not the font scale; long text is set smaller to fit.
+     */
+    @Composable
+    public fun RingLabel(
+        text: String,
+        modifier: Modifier = Modifier,
+    ) {
+        val measurer = rememberTextMeasurer()
+        Canvas(modifier = modifier.fillMaxSize()) {
+            val unit = size.minDimension / RING_LABEL_UNITS
+            drawCircle(RingLabelBand, radius = RING_BAND_RADIUS * unit, style = Stroke(RING_BAND_WIDTH * unit))
+            drawTextAroundCircle(
+                measurer = measurer,
+                text = text,
+                style = TextStyle(
+                    color = RingLabelInk,
+                    fontFamily = SpaceGrotesk,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = (RING_TEXT_SIZE * unit).toSp(),
+                    letterSpacing = (RING_TEXT_TRACKING * unit).toSp(),
+                ),
+                radius = RING_TEXT_RADIUS * unit,
+            )
+        }
+    }
+
     /** The Liked songs label: a red heart. Use it with [PhonoVinyl.Gold] and no hole. */
     @Composable
     public fun LikedLabel(modifier: Modifier = Modifier) {
@@ -101,6 +137,14 @@ public object PhonoDiscDefaults {
         )
     }
 }
+
+// The ring label in the canvas's 100 × 100 label units (`.lt` in NowPlaying.dc.html).
+private const val RING_LABEL_UNITS = 100f
+private const val RING_BAND_RADIUS = 43f
+private const val RING_BAND_WIDTH = 10f
+private const val RING_TEXT_RADIUS = 40.5f
+private const val RING_TEXT_SIZE = 5.6f
+private const val RING_TEXT_TRACKING = 1.1f
 
 /** The heart's size as a fraction of the paper label (26 dp on a 184 dp disc). */
 private const val LIKED_HEART_FRACTION = 0.37f

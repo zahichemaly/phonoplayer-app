@@ -9,14 +9,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
-import kotlin.math.PI
+import com.zc.phonoplayer.core.designsystem.component.drawTextOnArc
 
 /**
  * The Welcome record's label: "PHONOPLAYER" arched across the top, a rule,
@@ -38,7 +37,7 @@ internal fun RecordLabelLettering(modifier: Modifier = Modifier) {
     Canvas(modifier = modifier.fillMaxSize()) {
         val unit = size.minDimension / LABEL_UNITS
         drawCircle(ink.copy(alpha = RING_ALPHA), radius = RING_RADIUS * unit, style = Stroke(RING_WIDTH * unit))
-        drawArcedText(
+        drawTextOnArc(
             measurer = measurer,
             text = title,
             style = TextStyle(
@@ -83,26 +82,6 @@ internal fun RecordLabelLettering(modifier: Modifier = Modifier) {
     }
 }
 
-/** Draws [text] centered on the top of a circle of [radius], its baseline on the circle. */
-private fun DrawScope.drawArcedText(
-    measurer: TextMeasurer,
-    text: String,
-    style: TextStyle,
-    radius: Float,
-) {
-    val glyphs = text.map { measurer.measure(it.toString(), style) }
-    val totalAngle = glyphs.sumOf { it.size.width.toDouble() } / radius
-    var angle = -totalAngle / 2.0
-    glyphs.forEach { glyph ->
-        val width = glyph.size.width
-        val glyphAngle = angle + width / 2.0 / radius
-        rotate(degrees = (glyphAngle * DEGREES_PER_RADIAN).toFloat(), pivot = center) {
-            drawText(glyph, topLeft = Offset(center.x - width / 2f, center.y - radius - glyph.firstBaseline))
-        }
-        angle += width / radius
-    }
-}
-
 private fun DrawScope.drawCenteredText(
     measurer: TextMeasurer,
     text: String,
@@ -132,4 +111,3 @@ private const val SIDE_BASELINE = 74f
 private const val SPEED_SIZE = 5.5f
 private const val SPEED_TRACKING = 0.8f
 private const val SPEED_BASELINE = 83f
-private const val DEGREES_PER_RADIAN = 180.0 / PI

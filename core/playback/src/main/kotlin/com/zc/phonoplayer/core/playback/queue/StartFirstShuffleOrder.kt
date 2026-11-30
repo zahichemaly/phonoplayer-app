@@ -65,5 +65,9 @@ internal class StartFirstShuffleOrder private constructor(
             rest.forEachIndexed { i, index -> shuffled[i + 1] = index }
             return StartFirstShuffleOrder(DefaultShuffleOrder(shuffled, random.nextLong()), random)
         }
+
+        /** An order that plays the queue's indices as [playOrder] lists them. */
+        fun inPlayOrder(playOrder: List<Int>, random: Random = Random()): StartFirstShuffleOrder =
+            StartFirstShuffleOrder(DefaultShuffleOrder(playOrder.toIntArray(), random.nextLong()), random)
     }
 }

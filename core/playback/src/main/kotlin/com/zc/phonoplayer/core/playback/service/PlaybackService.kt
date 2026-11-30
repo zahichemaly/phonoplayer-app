@@ -60,7 +60,7 @@ internal class PlaybackService : MediaLibraryService() {
         player.shuffleOrder = StartFirstShuffleOrder()
         player.addListener(ShuffleFromCurrentSong(player))
 
-        session = MediaLibrarySession.Builder(this, player, PlaybackSessionCallback(libraryRepository, scope))
+        session = MediaLibrarySession.Builder(this, player, PlaybackSessionCallback(player, libraryRepository, scope))
             .apply { appLaunchIntent()?.let(::setSessionActivity) }
             .build()
     }

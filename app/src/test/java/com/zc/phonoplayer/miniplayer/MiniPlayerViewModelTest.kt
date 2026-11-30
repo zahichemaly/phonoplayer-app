@@ -1,9 +1,11 @@
 package com.zc.phonoplayer.miniplayer
 
 import com.zc.phonoplayer.core.playback.PlaybackProgress
+import com.zc.phonoplayer.core.playback.QueueSource
 import com.zc.phonoplayer.core.testing.data.testSong
 import com.zc.phonoplayer.core.testing.playback.FakePlaybackController
 import com.zc.phonoplayer.core.testing.rule.MainDispatcherRule
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
@@ -14,7 +16,6 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Rule
 import org.junit.Test
-import kotlin.time.Duration.Companion.seconds
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class MiniPlayerViewModelTest {
@@ -37,7 +38,7 @@ class MiniPlayerViewModelTest {
         val viewModel = MiniPlayerViewModel(playback)
         collect(viewModel)
 
-        playback.play(listOf(coastline, northbound), startIndex = 0)
+        playback.play(listOf(coastline, northbound), startIndex = 0, QueueSource.AllSongs)
 
         assertEquals(
             MiniPlayerUiState.Showing(
@@ -55,7 +56,7 @@ class MiniPlayerViewModelTest {
         val viewModel = MiniPlayerViewModel(playback)
         collect(viewModel)
 
-        playback.play(listOf(northbound), startIndex = 0)
+        playback.play(listOf(northbound), startIndex = 0, QueueSource.AllSongs)
 
         assertNull((viewModel.uiState.value as MiniPlayerUiState.Showing).artist)
     }
@@ -64,7 +65,7 @@ class MiniPlayerViewModelTest {
     fun `progress is the position as a fraction of the song`() = runTest {
         val viewModel = MiniPlayerViewModel(playback)
         collect(viewModel)
-        playback.play(listOf(coastline), startIndex = 0)
+        playback.play(listOf(coastline), startIndex = 0, QueueSource.AllSongs)
 
         playback.setProgress(PlaybackProgress(position = 45.seconds, duration = 180.seconds))
 
@@ -75,7 +76,7 @@ class MiniPlayerViewModelTest {
     fun `play-pause pauses the song`() = runTest {
         val viewModel = MiniPlayerViewModel(playback)
         collect(viewModel)
-        playback.play(listOf(coastline), startIndex = 0)
+        playback.play(listOf(coastline), startIndex = 0, QueueSource.AllSongs)
 
         viewModel.onPlayPauseClick()
 
@@ -86,7 +87,7 @@ class MiniPlayerViewModelTest {
     fun `next moves to the next song`() = runTest {
         val viewModel = MiniPlayerViewModel(playback)
         collect(viewModel)
-        playback.play(listOf(coastline, northbound), startIndex = 0)
+        playback.play(listOf(coastline, northbound), startIndex = 0, QueueSource.AllSongs)
 
         viewModel.onNextClick()
 
