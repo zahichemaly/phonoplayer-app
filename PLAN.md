@@ -1,0 +1,126 @@
+# Plan to production
+
+The remaining work to make Phonoplayer a production-ready music player,
+grouped by priority. Update this file when a feature lands or priorities
+change.
+
+Last updated 2026-11-30 (`develop` at 98421b9).
+
+## Where it stands
+
+Built on `develop`:
+- App shell: Navigation 3 tabs (Home, Songs, Albums, Artists, Playlists) in
+  the floating glass nav bar.
+- Welcome screen that asks for access to audio files, with denial and
+  Settings handling.
+- Songs, Albums and Artists, with sorting, cover art and current-song states.
+- Playback: Media3 service, `PlaybackController`, media notification and lock
+  screen, mini player.
+- Now Playing (turntable, tonearm, seek, shuffle, repeat, format chip) and
+  Queue (tap to play, drag to reorder).
+- The gramophone effect in the audio path, switched off; the Sound lab
+  prototype still in `:app`.
+- Home and Playlists are placeholders.
+
+## How to read this
+
+- **P0**: needed before the first public release.
+- **P1**: expected by music-player users; soon after launch.
+- **P2**: later, or nice to have.
+- **Needs design**: not in `docs/design/README.md` yet. Design it before
+  building it.
+
+## P0: before the first release
+
+1. **Settings** (DataStore, `UserPreferencesRepository`), as specced:
+   - Theme (System / Light / Dark), Spinning records, Wallpaper colors.
+   - The gramophone card: switch, Intensity, Surface noise, Wow and flutter,
+     Hold to compare, and More controls (tone, horn, drive, speed).
+   - Playback: Gapless (on), Crossfade (off).
+   - Then remove the Sound lab prototype from `:app` and its detekt
+     baseline entries.
+2. **Gramophone effect ready for daily use**: a cheap bypass while it's off
+   (today the DSP runs in full while disabled), the settings above mapped to
+   `GramophoneParams`, and a CPU and battery check plus listening tests on
+   real devices.
+3. **Queue persistence and resumption**: save the queue, current song and
+   position; restore them on launch; implement `onPlaybackResumption`, so a
+   headset or Bluetooth play button restarts the last queue after the app
+   was killed.
+4. **Album screen** (`AlbumDetail`): sleeve and sliding record hero, track
+   list, Play and Shuffle. Album taps open it instead of playing straight
+   away, and Now Playing's "Playing from album" header links to it.
+5. **Song actions**: the more menu on song rows (Play next, Add to queue,
+   Go to album, Go to artist), and Queue's "Queued by you" section with
+   Clear. Get the interplay with shuffle right.
+6. **Search** across songs, albums and artists. *Needs design.*
+7. **Library robustness**:
+   - Designed empty, loading and error states. *Needs design.*
+   - Large libraries: list performance and MediaStore query cost with
+     thousands of songs.
+   - Hiding short clips and voice notes (WhatsApp audio shows up as music
+     today), rescan, and the Settings "Library" section. *Needs design.*
+   - A decision on "Choose folders instead" from the Welcome screen.
+8. **Release engineering**:
+   - The final launcher icon and the 512 px Play Store icon (with the
+     designer), and a notification small icon.
+   - A splash-screen theme with no white flash in dark mode.
+   - A release build with R8 verified (Navigation 3 key serialization, Hilt,
+     Media3), signing, and versioning.
+   - Play Console listing, privacy policy and data-safety form (the library
+     never leaves the device), and the permission and foreground-service
+     declarations.
+9. **Quality gates**:
+   - CI on every pull request: build, unit tests, lint, detekt.
+   - Compose UI tests for the main screens, an instrumented playback smoke
+     test, and screenshot tests for the design system.
+   - Smoke tests on a few real devices (Samsung, Pixel, an Android 8.1 device
+     for minSdk 27), and StrictMode in debug builds.
+10. **Accessibility pass**: TalkBack through every screen, 200 % font scale,
+    contrast in both themes, and reduced motion (no spinning or tonearm
+    animation).
+
+## P1: soon after launch
+
+11. **Playlists** (Room, `:core:database`):
+    - Create, rename, delete; add, remove and reorder songs.
+    - Liked songs, with the Like button on Now Playing and the Album screen.
+    - Save the queue as a playlist (Queue's Save button).
+    - The Playlists tab as specced, and a playlist page. *The playlist page
+      needs design.*
+12. **Home** as specced (`Main`): greeting and song count, the Continue
+    listening card, Recently played, Your playlists. Needs play-history
+    storage.
+13. **Artist page**: an artist's albums and songs; Artists filter chips (All
+    artists / Album artists) and sort. *Needs design.*
+14. **Albums grid / list toggle** (*the list needs design*), and remembering
+    each list's sort order across launches.
+15. **Sleep timer and output switcher** on Now Playing.
+16. **Notification and lock screen polish**: shuffle, repeat and like as
+    custom actions; a proper image for songs without a cover.
+17. **Android Auto**: a browse tree (Songs, Albums, Artists, Playlists) and
+    `automotive_app_desc`.
+18. **`:core:ui`** for UI shared by features: duration and count formatting
+    (duplicated today in `:feature:library` and `:feature:player`) and the
+    song row.
+19. **Localization**: a string review, translations, and a right-to-left
+    layout check.
+20. **Real backdrop blur on glass** (Haze) and dependency upgrades (Kotlin,
+    Compose BOM, Coil, coroutines, serialization) once AGP bundles Kotlin
+    2.4.
+
+## P2: later
+
+21. Tablet, foldable and landscape layouts: navigation rail, list-detail.
+    *Needs design.*
+22. A shared element transition from an Albums grid disc to the Album hero.
+23. Crossfade, loudness normalization (ReplayGain), playback speed.
+24. Equalizer and more sound presets beyond the gramophone.
+25. Lyrics (embedded and `.lrc`).
+26. Folder browsing.
+27. Home-screen widget and a quick settings tile.
+28. Desktop and Chromebook polish: keyboard shortcuts, mouse and hover
+    states.
+29. Zero-warnings enforcement: Kotlin `-Wextra` with warnings as errors,
+    lint warnings as errors, and detekt rules that match Android Studio's
+    inspections.

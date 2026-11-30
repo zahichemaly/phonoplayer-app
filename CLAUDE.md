@@ -24,6 +24,10 @@ The target architecture, a modular clean-architecture app, is described in the
 project skills below. Build toward it as features land. Don't create empty
 modules ahead of time.
 
+**Roadmap:** `PLAN.md` lists the remaining features for a production release,
+by priority (P0, P1, P2). Check it before starting new work, and update it when
+a feature lands or priorities change.
+
 ## Stack and decisions
 
 - Kotlin, Jetpack Compose with Material 3, Media3 (ExoPlayer, session), Gradle
