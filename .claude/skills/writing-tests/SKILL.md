@@ -101,8 +101,8 @@ class AlbumsViewModelTest {
 ```bash
 ./gradlew test                                  # all JVM unit tests
 ./gradlew :dsp:test                             # one module
-./gradlew :app:testDebugUnitTest --tests "*SoundLab*"
-./gradlew connectedDebugAndroidTest             # instrumented, needs a device/emulator
+./gradlew :app:testDevelopmentDebugUnitTest --tests "*SoundLab*"
+./gradlew connectedDevelopmentDebugAndroidTest  # instrumented, needs a device/emulator
 ```
 
 Report the counts that ran (`build/test-results/**.xml`), not just

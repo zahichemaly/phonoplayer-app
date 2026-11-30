@@ -10,9 +10,20 @@ android {
     defaultConfig {
         applicationId = "com.zc.phonoplayer"
         versionCode = 1
-        versionName = "1.0"
+        versionName = "1.0.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    signingConfigs {
+        // The standard Android debug keystore, committed so every machine signs
+        // development builds alike. Its passwords are the public defaults.
+        create("development") {
+            storeFile = rootProject.file("debug.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
     }
 
     buildTypes {
@@ -21,6 +32,23 @@ android {
                 enable = true
                 packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")
             }
+        }
+    }
+
+    // development: day-to-day builds, installable beside production (".dev"),
+    // with release builds signed by the repo's debug keystore.
+    // production: what ships. Its release build stays unsigned until the
+    // release key is set up.
+    flavorDimensions += "environment"
+    productFlavors {
+        create("development") {
+            dimension = "environment"
+            applicationIdSuffix = ".dev"
+            versionNameSuffix = "-dev"
+            signingConfig = signingConfigs.getByName("development")
+        }
+        create("production") {
+            dimension = "environment"
         }
     }
 }

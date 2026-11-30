@@ -82,8 +82,11 @@ Built on `develop`:
    - A notification small icon (a one-color record). The launcher icon, the
      512 px Play Store icon (`app/src/main/ic_launcher-playstore.png`) and a
      launch screen that follows light and dark mode are done.
-   - A release build with R8 verified (Navigation 3 key serialization, Hilt,
-     Media3), signing, and versioning.
+   - Release signing for the `production` flavor (a real upload key, kept
+     out of the repo) and versioning. The `development` release build is
+     optimized, signed with the repo's `debug.keystore`, and smoke-tested on
+     a Galaxy S21 FE: tabs, album and artist pages, playback, back stack
+     saved in the background, and saved queue and sort after a kill.
    - Play Console listing, privacy policy and data-safety form (the library
      never leaves the device), and the permission and foreground-service
      declarations.

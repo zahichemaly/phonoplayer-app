@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The launcher name of development builds, to tell them from production. -->
+    <string name="app_name" translatable="false">Phonoplayer Dev</string>
+</resources>

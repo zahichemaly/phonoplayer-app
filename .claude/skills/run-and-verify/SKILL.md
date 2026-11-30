@@ -12,11 +12,14 @@ verified and what wasn't.
 ## 1. Build, test, lint
 
 ```bash
-./gradlew assembleDebug test lintDebug detekt
+./gradlew assembleDebug test lintDevelopmentDebug lintDebug detekt
 ```
 
+- `:app` has two flavors, `development` and `production`. Its lint task is
+  `lintDevelopmentDebug`; `lintDebug` covers only the library modules.
 - Count the tests that ran in `**/build/test-results/**/*.xml`.
-- Read new lint findings in `app/build/reports/lint-results-debug.sarif`. Fix the
+- Read new lint findings in `app/build/reports/lint-results-developmentDebug.sarif`
+  and each module's `build/reports/lint-results-debug.sarif`. Fix the
   ones the change introduced. Template leftovers (unused colors, newer versions
   available) can be noted, not fixed.
 - Detekt must pass. Findings are in `<module>/build/reports/detekt/detekt.sarif`.
@@ -37,9 +40,14 @@ attached). Don't wipe or reconfigure emulators.
 ## 3. Install and launch
 
 ```bash
-./gradlew installDebug
-adb shell am start -W -n com.zc.phonoplayer/.MainActivity
+./gradlew installDevelopmentDebug
+adb shell am start -W -n com.zc.phonoplayer.dev/com.zc.phonoplayer.MainActivity
 ```
+
+The development flavor installs as `com.zc.phonoplayer.dev` ("Phonoplayer
+Dev"), beside any production build. Use that package name with `pidof`,
+`force-stop` and `run-as`. To check an optimized build, install
+`installDevelopmentRelease` (signed with the repo's `debug.keystore`).
 
 ## 4. Test audio
 
@@ -79,7 +87,7 @@ hi-hats panned wide). Keep generated files in the scratchpad, not the repo.
 ```bash
 adb logcat -c                       # before the action
 adb logcat -d | grep -iE "FATAL|AndroidRuntime|ExoPlayer.*rror|AudioSink"
-adb shell pidof com.zc.phonoplayer  # still alive?
+adb shell pidof com.zc.phonoplayer.dev  # still alive?
 ```
 
 For playback, confirm the position advances in two screenshots a few seconds
@@ -89,7 +97,7 @@ verified. For audio effects, render test files offline with
 `./gradlew :dsp:run --args="<in.wav> <out.wav> key=value…"` and compare levels
 or spectra numerically.
 
-When done, stop the app: `adb shell am force-stop com.zc.phonoplayer`.
+When done, stop the app: `adb shell am force-stop com.zc.phonoplayer.dev`.
 
 ## 7. Report
 

@@ -37,6 +37,12 @@ a feature lands or priorities change.
   `jvmTarget` explicitly because the Gradle daemon runs a newer JDK.
 - The Gradle configuration cache is on (`gradle.properties`), so build logic
   must be configuration-cache safe.
+- `:app` has two product flavors (dimension `environment`): **development**
+  (application ID `com.zc.phonoplayer.dev`, launcher name "Phonoplayer Dev";
+  its release build is signed with the repo's `debug.keystore`) and
+  **production** (`com.zc.phonoplayer`; its release build is unsigned until
+  the release key exists). Library modules have no flavors. Use the
+  development flavor for day-to-day work.
 - Decided: **Hilt** for dependency injection. **Use cases only when they add
   value** (they combine repositories, are reused, or hold real logic); otherwise
   ViewModels call repositories directly. Planned: Room for the library and
@@ -49,14 +55,19 @@ a feature lands or priorities change.
 ## Commands
 
 ```bash
-./gradlew assembleDebug                      # build
-./gradlew test                               # all JVM unit tests (app + dsp)
+./gradlew assembleDebug                      # build (both flavors' debug APKs)
+./gradlew assembleDevelopmentRelease         # optimized release build, signed with debug.keystore
+./gradlew test                               # all JVM unit tests (every module, both flavors of :app)
 ./gradlew :dsp:test --tests "com.zc.phonoplayer.dsp.GramophoneDspTest.bandLimitRemovesLowFrequencies"
-./gradlew :app:testDebugUnitTest --tests "com.zc.phonoplayer.ExampleUnitTest"
-./gradlew lintDebug                          # report: app/build/reports/lint-results-debug.{html,sarif}
+./gradlew :app:testDevelopmentDebugUnitTest --tests "com.zc.phonoplayer.ExampleUnitTest"
+./gradlew lintDevelopmentDebug lintDebug     # :app and the libraries; app report: app/build/reports/lint-results-developmentDebug.{html,sarif}
 ./gradlew detekt                             # static analysis, every module; also part of `check`
-./gradlew installDebug                       # then: adb shell am start -n com.zc.phonoplayer/.MainActivity
+./gradlew installDevelopmentDebug            # then: adb shell am start -n com.zc.phonoplayer.dev/com.zc.phonoplayer.MainActivity
 ```
+
+`:app` has no `lintDebug` or `installDebug` task: with flavors they're per
+flavor (`lintDevelopmentDebug`, `installDevelopmentDebug`), and a root
+`./gradlew lintDebug` alone would skip the app without saying so.
 
 Detekt (2.0 alpha, with the Compose rules) is applied by the convention
 plugins. Project overrides are in `config/detekt/detekt.yml`; reports land in
