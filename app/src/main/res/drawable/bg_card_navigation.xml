@@ -1,8 +1,0 @@
-<selector xmlns:android="http://schemas.android.com/apk/res/android">
-    <item>
-        <shape>
-            <solid android:color="@color/colorPrimary" />
-            <corners android:bottomLeftRadius="@dimen/radius_medium" android:bottomRightRadius="@dimen/radius_medium" />
-        </shape>
-    </item>
-</selector>
