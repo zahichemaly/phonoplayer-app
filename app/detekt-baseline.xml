@@ -4,9 +4,6 @@
   <CurrentIssues>
     <ID>LongMethod:SoundLabScreen.kt:@Composable private fun EffectCard</ID>
     <ID>LongMethod:SoundLabScreen.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun SoundLabScreen</ID>
-    <ID>MagicNumber:GramophoneAudioProcessor.kt:GramophoneAudioProcessor$32_767</ID>
-    <ID>MagicNumber:GramophoneAudioProcessor.kt:GramophoneAudioProcessor$32_768</ID>
-    <ID>MagicNumber:GramophoneAudioProcessor.kt:GramophoneAudioProcessor$32_768f</ID>
     <ID>MagicNumber:SoundLabScreen.kt:100</ID>
     <ID>MagicNumber:SoundLabScreen.kt:250</ID>
     <ID>MagicNumber:SoundLabScreen.kt:60</ID>

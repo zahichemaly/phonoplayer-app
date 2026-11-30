@@ -28,6 +28,7 @@ android {
 dependencies {
     implementation(projects.core.data)
     implementation(projects.core.designsystem)
+    implementation(projects.core.playback)
     implementation(projects.dsp)
     implementation(projects.feature.library)
     implementation(projects.feature.welcome)

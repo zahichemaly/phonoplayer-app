@@ -75,12 +75,12 @@ Keys: `intensity mono tone horn drive wow hiss crackle` (0..1), `rpm`, and
 ## How the audio path works
 
 ```
-SoundLabViewModel ── ExoPlayer(GramophoneRenderersFactory)
+PlaybackService (:core:playback) ── ExoPlayer(EffectsRenderersFactory)
                          └─ DefaultAudioSink.setAudioProcessors([GramophoneAudioProcessor])
                                 └─ GramophoneDsp (:dsp), on decoded 16-bit PCM
 ```
 
-- `GramophoneAudioProcessor` (`app/.../audio/`) adapts Media3's
+- `GramophoneAudioProcessor` (`core/playback/.../effect/`) adapts Media3's
   `BaseAudioProcessor` to `GramophoneDsp`: it converts shorts to floats,
   processes, converts back, and recreates or resets the DSP in
   `onFlush(StreamMetadata)` when the format changes or on a seek.
@@ -98,9 +98,11 @@ SoundLabViewModel ── ExoPlayer(GramophoneRenderersFactory)
   pops, a once-per-turn tick) runs through its own `HornFilter` copy and is added
   **after** loudness matching, then a soft limiter. Fixed latency is 3 ms.
 - Audio-thread code must not allocate per buffer, lock, log or do I/O.
-- `SoundLabViewModel` owning an `ExoPlayer` directly is a prototype shortcut.
-  Real playback goes through a `MediaLibraryService` and a `PlaybackController`
-  (see the `media-playback` skill).
+- In the real player the effect is off (`enabled = false`) until Settings can
+  turn it on.
+- The Sound lab's `SoundLabViewModel` builds its own `ExoPlayer` from the same
+  classes, a prototype shortcut. Everything else plays through the
+  `PlaybackService` and the `PlaybackController` (see the `media-playback` skill).
 
 ## Project skills (`.claude/skills/`)
 

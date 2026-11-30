@@ -6,6 +6,7 @@ import com.zc.phonoplayer.core.model.AlbumId
 import com.zc.phonoplayer.core.model.Artist
 import com.zc.phonoplayer.core.model.ArtistId
 import com.zc.phonoplayer.core.model.Song
+import com.zc.phonoplayer.core.model.SongId
 import com.zc.phonoplayer.core.model.SortOrder
 import kotlinx.coroutines.flow.Flow
 
@@ -32,4 +33,11 @@ public interface LibraryRepository {
 
     /** The albums with at least one song by the artist, newest first. */
     public fun observeArtistAlbums(id: ArtistId): Flow<List<Album>>
+
+    /**
+     * The library's songs with these IDs, in the order given (duplicates
+     * included). IDs of songs that aren't, or are no longer, in the library are
+     * skipped. Waits for the library to load if it hasn't yet.
+     */
+    public suspend fun getSongs(ids: List<SongId>): List<Song>
 }

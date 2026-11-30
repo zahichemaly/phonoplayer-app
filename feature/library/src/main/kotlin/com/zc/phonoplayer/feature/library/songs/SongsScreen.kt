@@ -1,5 +1,6 @@
 package com.zc.phonoplayer.feature.library.songs
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -10,6 +11,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -28,6 +30,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.zc.phonoplayer.core.designsystem.component.PhonoButton
 import com.zc.phonoplayer.core.designsystem.component.PhonoDisc
+import com.zc.phonoplayer.core.designsystem.component.PhonoEqualizerBars
 import com.zc.phonoplayer.core.designsystem.component.PhonoTonalButton
 import com.zc.phonoplayer.core.designsystem.component.rememberArtworkPainter
 import com.zc.phonoplayer.core.designsystem.icon.PhonoIcons
@@ -60,10 +63,10 @@ internal fun SongsRoute(
     SongsScreen(
         uiState = uiState,
         onSortOrderChange = viewModel::onSortOrderChange,
-        // Playback isn't wired up yet: Shuffle, Play and the rows do nothing.
-        onShuffleClick = {},
-        onPlayClick = {},
-        onSongClick = {},
+        onShuffleClick = viewModel::onShuffleClick,
+        onPlayClick = viewModel::onPlayClick,
+        onSongClick = viewModel::onSongClick,
+        // Song options (add to playlist, go to album…) aren't designed yet.
         onSongMoreClick = {},
         modifier = modifier,
     )
@@ -124,17 +127,29 @@ internal fun SongsScreen(
                                 ),
                             )
                         }
-                        items(items = uiState.songs, key = { it.id.value }, contentType = { "song" }) { song ->
-                            SongRow(
-                                song = song,
-                                onClick = { onSongClick(song) },
-                                onMoreClick = { onSongMoreClick(song) },
-                            )
-                        }
+                        songRows(uiState, onSongClick = onSongClick, onSongMoreClick = onSongMoreClick)
                     }
                 }
             }
         }
+    }
+}
+
+/** One row per song, the one in the player highlighted. */
+private fun LazyListScope.songRows(
+    uiState: SongsUiState.Success,
+    onSongClick: (Song) -> Unit,
+    onSongMoreClick: (Song) -> Unit,
+) {
+    items(items = uiState.songs, key = { it.id.value }, contentType = { "song" }) { song ->
+        val isCurrent = song.id == uiState.nowPlayingSongId
+        SongRow(
+            song = song,
+            isCurrent = isCurrent,
+            isPlaying = isCurrent && uiState.isPlaying,
+            onClick = { onSongClick(song) },
+            onMoreClick = { onSongMoreClick(song) },
+        )
     }
 }
 
@@ -163,22 +178,36 @@ private fun SongsActions(
     }
 }
 
-/** A 64 dp song row: picture disc, title, "artist · album", duration and a more button. */
+/**
+ * A 64 dp song row: picture disc, title, "artist · album", duration and a more
+ * button. The song in the player ([isCurrent]) gets a Brass soft highlight, a
+ * brass title, and equalizer bars instead of the duration; its disc and bars
+ * move while [isPlaying].
+ */
 @Composable
 private fun SongRow(
     song: Song,
+    isCurrent: Boolean,
+    isPlaying: Boolean,
     onClick: () -> Unit,
     onMoreClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    LibraryItem(onClick = onClick, modifier = modifier.fillMaxWidth()) {
-        SongRowContent(song = song, onMoreClick = onMoreClick)
+    val highlight = if (isCurrent) {
+        Modifier.background(MaterialTheme.colorScheme.secondaryContainer, MaterialTheme.shapes.large)
+    } else {
+        Modifier
+    }
+    LibraryItem(onClick = onClick, modifier = modifier.fillMaxWidth().then(highlight)) {
+        SongRowContent(song = song, isCurrent = isCurrent, isPlaying = isPlaying, onMoreClick = onMoreClick)
     }
 }
 
 @Composable
 private fun SongRowContent(
     song: Song,
+    isCurrent: Boolean,
+    isPlaying: Boolean,
     onMoreClick: () -> Unit,
 ) {
     Row(
@@ -193,6 +222,9 @@ private fun SongRowContent(
             art = rememberArtworkPainter(song.artworkUri),
             contentDescription = null,
             modifier = Modifier.size(DiscSize),
+            spinning = isPlaying,
+            // The highlight is translucent; primaryContainer is the same color, opaque.
+            holeColor = MaterialTheme.colorScheme.run { if (isCurrent) primaryContainer else background },
         )
         Column(
             modifier = Modifier
@@ -202,6 +234,7 @@ private fun SongRowContent(
             Text(
                 text = song.title,
                 style = MaterialTheme.typography.titleSmall,
+                color = if (isCurrent) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -213,11 +246,15 @@ private fun SongRowContent(
                 overflow = TextOverflow.Ellipsis,
             )
         }
-        Text(
-            text = song.duration.toTrackTime(),
-            style = MaterialTheme.typography.bodyMedium.withTabularNumbers(),
-            color = PhonoTheme.colors.textTertiary,
-        )
+        if (isCurrent) {
+            PhonoEqualizerBars(playing = isPlaying)
+        } else {
+            Text(
+                text = song.duration.toTrackTime(),
+                style = MaterialTheme.typography.bodyMedium.withTabularNumbers(),
+                color = PhonoTheme.colors.textTertiary,
+            )
+        }
         IconButton(onClick = onMoreClick) {
             Icon(
                 painter = painterResource(PhonoIcons.More),
@@ -241,6 +278,26 @@ private fun SongsScreenPreview() {
     PhonoplayerTheme {
         SongsScreen(
             uiState = SongsUiState.Success(previewSongs, SortOrder.RecentlyAdded),
+            onSortOrderChange = {},
+            onShuffleClick = {},
+            onPlayClick = {},
+            onSongClick = {},
+            onSongMoreClick = {},
+        )
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun SongsScreenPlayingPreview() {
+    PhonoplayerTheme {
+        SongsScreen(
+            uiState = SongsUiState.Success(
+                songs = previewSongs,
+                sortOrder = SortOrder.RecentlyAdded,
+                nowPlayingSongId = previewSongs[2].id,
+                isPlaying = true,
+            ),
             onSortOrderChange = {},
             onShuffleClick = {},
             onPlayClick = {},

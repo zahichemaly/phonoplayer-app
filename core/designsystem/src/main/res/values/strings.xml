@@ -3,6 +3,8 @@
     <string name="phono_play">Play</string>
     <string name="phono_pause">Pause</string>
     <string name="phono_next_track">Next track</string>
+    <!-- Equalizer bars marking the song that is playing in a list. -->
+    <string name="phono_now_playing">Now playing</string>
     <!-- Mini player: opens Now Playing. %1$s is the song title, %2$s the artist. -->
     <string name="phono_open_player">Open player, %1$s by %2$s</string>
 </resources>

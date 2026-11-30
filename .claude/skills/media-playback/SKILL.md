@@ -25,12 +25,18 @@ UI (ViewModels) ──► PlaybackController (interface, :core:playback)
 
 - **One player, owned by the service.** Only `PlaybackService` creates and
   releases the `ExoPlayer`. Nothing else holds a player.
-- **The UI never sees Media3 types.** ViewModels depend on a
-  `PlaybackController` interface that exposes `StateFlow`s of domain types
-  (`nowPlaying: StateFlow<NowPlaying?>`, `isPlaying`, `queue`, `position`) and
-  commands (`play(tracks, startIndex)`, `pause()`, `seekTo()`, `skipToNext()`).
-  Its implementation connects a `MediaController` to the service and maps
-  `MediaItem` ↔ `Track`.
+- **The UI never sees Media3 types.** ViewModels depend on the
+  `PlaybackController` interface, which exposes `nowPlaying: StateFlow<NowPlaying?>`
+  (song + isPlaying) and `progress: StateFlow<PlaybackProgress>` (position,
+  duration; ticks only while playing and collected), and commands
+  (`play(songs, startIndex)` keeps the shuffle mode, `playInOrder`, `shuffle`,
+  `togglePlayPause`, `skipToNext`, `skipToPrevious`, `seekTo`). Its
+  implementation, `MediaControllerPlaybackController`, connects a
+  `MediaController` while the state is collected, sends song IDs only, and the
+  session callback resolves them to `MediaItem`s through
+  `LibraryRepository.getSongs`.
+- **Shuffle is a mode.** `StartFirstShuffleOrder` makes ExoPlayer's shuffle
+  start with the chosen song, so the whole queue plays.
 - The Sound lab screen in `:app` (`SoundLabViewModel`) holds an `ExoPlayer`
   directly. That's a prototype shortcut. Don't copy it into real features.
 

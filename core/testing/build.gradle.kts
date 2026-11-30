@@ -10,6 +10,7 @@ android {
 dependencies {
     api(projects.core.data)
     api(projects.core.model)
+    api(projects.core.playback)
     api(libs.junit)
     api(libs.kotlinx.coroutines.test)
 }

@@ -1,6 +1,5 @@
 package com.zc.phonoplayer.core.designsystem.component
 
-import androidx.compose.animation.core.withInfiniteAnimationFrameNanos
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
@@ -8,10 +7,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotFlow
-import androidx.compose.ui.MotionDurationScale
-import kotlinx.coroutines.currentCoroutineContext
-import kotlinx.coroutines.flow.first
 
 /** Rotation math for a record turning at 33⅓ rpm. */
 internal object DiscSpin {
@@ -67,28 +62,9 @@ internal class DiscSpinState(initialAngle: Float = 0f) {
      * duration scale is 0 it holds still and asks for no frames.
      */
     suspend fun spin() {
-        val durationScale = currentCoroutineContext()[MotionDurationScale]
-        var lastFrameNanos = NO_FRAME
-        while (true) {
-            val scale = durationScale?.scaleFactor ?: 1f
-            if (scale <= 0f) {
-                // Animations are off. Wait for them to come back, if the
-                // platform reports changes; otherwise stay frozen.
-                snapshotFlow { durationScale?.scaleFactor ?: 1f }.first { it > 0f }
-                lastFrameNanos = NO_FRAME
-                continue
-            }
-            withInfiniteAnimationFrameNanos { frameNanos ->
-                if (lastFrameNanos != NO_FRAME) {
-                    angle = DiscSpin.advance(angle, frameNanos - lastFrameNanos, scale)
-                }
-                lastFrameNanos = frameNanos
-            }
+        animateFrames { elapsedNanos, durationScale ->
+            angle = DiscSpin.advance(angle, elapsedNanos, durationScale)
         }
-    }
-
-    private companion object {
-        const val NO_FRAME = Long.MIN_VALUE
     }
 }
 

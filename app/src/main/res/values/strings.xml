@@ -8,6 +8,9 @@
     <string name="nav_artists">Artists</string>
     <string name="nav_playlists">Playlists</string>
 
+    <!-- Mini player: shown for a song without an artist tag. -->
+    <string name="mini_player_unknown_artist">Unknown artist</string>
+
     <!-- Placeholders for screens that aren't built yet. -->
     <string name="home_title">Home</string>
     <string name="home_placeholder">Continue listening, recently played and your playlists will gather here.</string>
