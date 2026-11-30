@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="welcome_headline">Your music,\nback on the record.</string>
+    <string name="welcome_body">Phonoplayer plays the songs, albums and playlists saved on this phone. Allow access to your audio files to build your library.</string>
+    <string name="welcome_privacy">Your library stays on this device.</string>
+    <string name="welcome_allow_access">Allow access to music</string>
+    <!-- Shown after the person refused access once; the system can still ask again. -->
+    <string name="welcome_denied">Phonoplayer can’t find your music without access to your audio files.</string>
+    <!-- Shown after "Don't ask again": only the app's settings can grant access now. -->
+    <string name="welcome_permanently_denied">Access to your music is turned off. You can allow it in the app’s settings, under Permissions.</string>
+    <string name="welcome_open_settings">Open settings</string>
+
+    <!-- Printed on the record's label. -->
+    <string name="welcome_record_title" translatable="false">PHONOPLAYER</string>
+    <string name="welcome_record_side">SIDE A</string>
+    <string name="welcome_record_speed">33⅓ RPM</string>
+</resources>

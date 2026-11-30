@@ -21,6 +21,10 @@ gradlePlugin {
             id = "phonoplayer.android.library"
             implementationClass = "AndroidLibraryConventionPlugin"
         }
+        register("androidFeature") {
+            id = "phonoplayer.android.feature"
+            implementationClass = "AndroidFeatureConventionPlugin"
+        }
         register("androidLibraryCompose") {
             id = "phonoplayer.android.library.compose"
             implementationClass = "AndroidLibraryComposeConventionPlugin"

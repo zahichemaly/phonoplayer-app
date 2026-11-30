@@ -32,6 +32,14 @@ internal enum class PreviewArt {
     ;
 
     val painter: Painter by lazy { PreviewArtPainter(this) }
+
+    companion object {
+        /**
+         * Sample art for an artwork URI in previews, the same for the same
+         * URI. Some URIs get none, to preview the blank-label Record too.
+         */
+        fun forKey(key: String): PreviewArt? = entries.getOrNull(Math.floorMod(key.hashCode(), entries.size + 1))
+    }
 }
 
 private class PreviewArtPainter(private val art: PreviewArt) : Painter() {
