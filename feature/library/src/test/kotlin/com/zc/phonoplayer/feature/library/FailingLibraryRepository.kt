@@ -2,6 +2,7 @@ package com.zc.phonoplayer.feature.library
 
 import com.zc.phonoplayer.core.data.repository.LibraryRepository
 import com.zc.phonoplayer.core.model.Album
+import com.zc.phonoplayer.core.model.AlbumSortOrder
 import com.zc.phonoplayer.core.model.Artist
 import com.zc.phonoplayer.core.model.ArtistSortOrder
 import com.zc.phonoplayer.core.model.Song
@@ -15,7 +16,7 @@ import java.io.IOException
 internal class FailingLibraryRepository : LibraryRepository by FakeLibraryRepository() {
     override fun observeSongs(sortOrder: SortOrder): Flow<List<Song>> = flow { throw IOException("unreadable") }
 
-    override fun observeAlbums(sortOrder: SortOrder): Flow<List<Album>> = flow { throw IOException("unreadable") }
+    override fun observeAlbums(sortOrder: AlbumSortOrder): Flow<List<Album>> = flow { throw IOException("unreadable") }
 
     override fun observeArtists(sortOrder: ArtistSortOrder): Flow<List<Artist>> =
         flow { throw IOException("unreadable") }

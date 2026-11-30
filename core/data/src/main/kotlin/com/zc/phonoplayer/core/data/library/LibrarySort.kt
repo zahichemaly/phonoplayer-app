@@ -1,6 +1,7 @@
 package com.zc.phonoplayer.core.data.library
 
 import com.zc.phonoplayer.core.model.Album
+import com.zc.phonoplayer.core.model.AlbumSortOrder
 import com.zc.phonoplayer.core.model.Artist
 import com.zc.phonoplayer.core.model.ArtistSortOrder
 import com.zc.phonoplayer.core.model.Song
@@ -37,17 +38,19 @@ internal fun trackOrder(collator: Collator = Collator.getInstance()): Comparator
         .thenBy(collator) { it.title }
         .thenBy { it.id.value }
 
-internal fun albumOrder(sortOrder: SortOrder, collator: Collator = Collator.getInstance()): Comparator<Album> {
+internal fun albumOrder(sortOrder: AlbumSortOrder, collator: Collator = Collator.getInstance()): Comparator<Album> {
     val names = names(collator)
     return when (sortOrder) {
-        SortOrder.Title -> compareBy<Album, String?>(names) { it.title }
+        AlbumSortOrder.Title -> compareBy<Album, String?>(names) { it.title }
             .thenBy(names) { it.artist }
 
-        SortOrder.Artist -> compareBy<Album, String?>(names) { it.artist }
+        AlbumSortOrder.Artist -> compareBy<Album, String?>(names) { it.artist }
             .thenBy(nullsLast()) { it.year }
             .thenBy(names) { it.title }
 
-        SortOrder.RecentlyAdded -> compareByDescending<Album> { it.dateAdded }
+        AlbumSortOrder.Year -> newestAlbumFirst(collator)
+
+        AlbumSortOrder.RecentlyAdded -> compareByDescending<Album> { it.dateAdded }
             .thenBy(names) { it.title }
     }.thenBy { it.id.value }
 }

@@ -21,11 +21,12 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.zc.phonoplayer.core.designsystem.component.PhonoChip
 import com.zc.phonoplayer.core.designsystem.icon.PhonoIcons
+import com.zc.phonoplayer.core.model.AlbumSortOrder
 import com.zc.phonoplayer.core.model.ArtistSortOrder
 import com.zc.phonoplayer.core.model.SortOrder
 import com.zc.phonoplayer.feature.library.R
 
-/** The sort chip over Songs and Albums, with a menu of the sort orders. */
+/** The sort chip over Songs, with a menu of the sort orders. */
 @Composable
 internal fun SortChip(
     sortOrder: SortOrder,
@@ -35,6 +36,22 @@ internal fun SortChip(
     SortMenuChip(
         selected = sortOrder,
         options = SortOrder.entries,
+        label = { it.label() },
+        onSelect = onSortOrderChange,
+        modifier = modifier,
+    )
+}
+
+/** The sort chip over Albums, with a menu of the album sort orders. */
+@Composable
+internal fun AlbumSortChip(
+    sortOrder: AlbumSortOrder,
+    onSortOrderChange: (AlbumSortOrder) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    SortMenuChip(
+        selected = sortOrder,
+        options = AlbumSortOrder.entries,
         label = { it.label() },
         onSelect = onSortOrderChange,
         modifier = modifier,
@@ -114,9 +131,19 @@ private fun SortOrder.label(): String = stringResource(
 )
 
 @Composable
+private fun AlbumSortOrder.label(): String = stringResource(
+    when (this) {
+        AlbumSortOrder.Title -> R.string.library_sort_title
+        AlbumSortOrder.Artist -> R.string.library_sort_artist
+        AlbumSortOrder.Year -> R.string.library_sort_year
+        AlbumSortOrder.RecentlyAdded -> R.string.library_sort_recently_added
+    },
+)
+
+@Composable
 private fun ArtistSortOrder.label(): String = stringResource(
     when (this) {
-        ArtistSortOrder.Name -> R.string.library_sort_name
+        ArtistSortOrder.Name -> R.string.library_sort_title
         ArtistSortOrder.RecentlyAdded -> R.string.library_sort_recently_added
         ArtistSortOrder.MostSongs -> R.string.library_sort_most_songs
     },

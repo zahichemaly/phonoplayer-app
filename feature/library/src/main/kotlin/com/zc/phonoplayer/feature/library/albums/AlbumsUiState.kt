@@ -2,7 +2,7 @@ package com.zc.phonoplayer.feature.library.albums
 
 import com.zc.phonoplayer.core.model.Album
 import com.zc.phonoplayer.core.model.AlbumId
-import com.zc.phonoplayer.core.model.SortOrder
+import com.zc.phonoplayer.core.model.AlbumSortOrder
 
 internal sealed interface AlbumsUiState {
     data object Loading : AlbumsUiState
@@ -15,7 +15,7 @@ internal sealed interface AlbumsUiState {
      */
     data class Success(
         val albums: List<Album>,
-        val sortOrder: SortOrder,
+        val sortOrder: AlbumSortOrder,
         val nowPlayingAlbumId: AlbumId? = null,
         val isPlaying: Boolean = false,
     ) : AlbumsUiState

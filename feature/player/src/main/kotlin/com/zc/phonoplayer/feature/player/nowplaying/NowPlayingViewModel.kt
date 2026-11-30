@@ -2,6 +2,8 @@ package com.zc.phonoplayer.feature.player.nowplaying
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.zc.phonoplayer.core.data.repository.UserPreferencesRepository
+import com.zc.phonoplayer.core.model.UserPreferences
 import com.zc.phonoplayer.core.playback.AudioFormat
 import com.zc.phonoplayer.core.playback.NowPlaying
 import com.zc.phonoplayer.core.playback.PlaybackController
@@ -12,18 +14,27 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
 internal class NowPlayingViewModel @Inject constructor(
     private val playbackController: PlaybackController,
+    private val userPreferences: UserPreferencesRepository,
 ) : ViewModel() {
+
+    private val showRemainingTime = userPreferences.userPreferences
+        .map { it.showRemainingTime }
+        .distinctUntilChanged()
 
     val uiState: StateFlow<NowPlayingUiState> = combine(
         playbackController.nowPlaying,
         playbackController.queue,
         playbackController.audioFormat,
+        showRemainingTime,
         ::uiStateOf,
     ).stateIn(
         scope = viewModelScope,
@@ -32,6 +43,7 @@ internal class NowPlayingViewModel @Inject constructor(
             playbackController.nowPlaying.value,
             playbackController.queue.value,
             playbackController.audioFormat.value,
+            showRemainingTime = UserPreferences().showRemainingTime,
         ),
     )
 
@@ -64,12 +76,23 @@ internal class NowPlayingViewModel @Inject constructor(
         playbackController.setRepeatMode(playbackController.queue.value.repeatMode.next())
     }
 
+    /** The time under the seek bar: switches between the song's length and the time left, and keeps the choice. */
+    fun onTimeClick() {
+        val showing = (uiState.value as? NowPlayingUiState.Playing)?.showRemainingTime ?: return
+        viewModelScope.launch { userPreferences.setShowRemainingTime(!showing) }
+    }
+
     private companion object {
         const val STOP_TIMEOUT_MILLIS = 5_000L
     }
 }
 
-private fun uiStateOf(nowPlaying: NowPlaying?, queue: QueueState, format: AudioFormat?): NowPlayingUiState =
+private fun uiStateOf(
+    nowPlaying: NowPlaying?,
+    queue: QueueState,
+    format: AudioFormat?,
+    showRemainingTime: Boolean,
+): NowPlayingUiState =
     if (nowPlaying == null) {
         NowPlayingUiState.Empty
     } else {
@@ -81,5 +104,6 @@ private fun uiStateOf(nowPlaying: NowPlaying?, queue: QueueState, format: AudioF
             repeatMode = queue.repeatMode,
             next = queue.next,
             format = format,
+            showRemainingTime = showRemainingTime,
         )
     }

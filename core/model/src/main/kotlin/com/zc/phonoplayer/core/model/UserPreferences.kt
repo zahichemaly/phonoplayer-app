@@ -10,11 +10,14 @@ package com.zc.phonoplayer.core.model
  * @property shuffleEnabled whether the player shuffles. Play buttons that set
  *   shuffle themselves (Play, Shuffle) change it; tapping a song keeps it.
  * @property repeatMode what the player does when a song ends.
+ * @property showRemainingTime Now Playing shows the time left in the song
+ *   rather than its length, under the seek bar.
  */
 public data class UserPreferences(
     val songsSortOrder: SortOrder = SortOrder.RecentlyAdded,
-    val albumsSortOrder: SortOrder = SortOrder.RecentlyAdded,
+    val albumsSortOrder: AlbumSortOrder = AlbumSortOrder.RecentlyAdded,
     val artistsSortOrder: ArtistSortOrder = ArtistSortOrder.Name,
     val shuffleEnabled: Boolean = false,
     val repeatMode: RepeatMode = RepeatMode.Off,
+    val showRemainingTime: Boolean = false,
 )

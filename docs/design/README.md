@@ -152,15 +152,16 @@ Artboard file names are in brackets.
   duration.
 
 ### Albums
-- Title and count, sort chip (right), and a Grid / List toggle (the list
-  layout isn't designed yet).
+- Title and count, sort chip (right): Title, Artist, Year (newest first),
+  Recently added. And a Grid / List toggle (the list layout isn't designed
+  yet).
 - Two-column grid of 156 dp picture discs with title and "artist · year"
   centered below.
 - The current album spins and has a 2 dp brass ring 6 dp outside the disc.
 
 ### Artists
-- Filter chips (All artists / Album artists) and a sort chip (right): A–Z,
-  Recently added (by the artist's newest song), Most songs.
+- Filter chips (All artists / Album artists) and a sort chip (right): Title
+  (A–Z by name), Recently added (by the artist's newest song), Most songs.
 - Two-column grid of Stacks with name and "N albums · N songs".
 
 ### Playlists
@@ -193,7 +194,8 @@ Artboard file names are in brackets.
   sitting on the artist line, so the turntable keeps its size from song to
   song; the same goes for the format chip while a song's format loads.
 - **Seek bar:** 4 dp track, brass fill, 14 dp thumb. Below it: elapsed time,
-  a format chip ("FLAC · 44.1 kHz") and remaining time.
+  a format chip ("FLAC · 44.1 kHz") and the song's length. Tapping the length
+  switches it to the time left ("-2:18") and back; the choice is remembered.
 - **Controls:** Shuffle, Previous, Play / pause (80 dp brass circle), Next,
   Repeat. An active toggle is brass with a dot under it.
 - **Bottom row:** output switcher, an "Up next · title" glass pill that opens

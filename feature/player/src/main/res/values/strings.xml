@@ -20,6 +20,9 @@
     <string name="player_position">%1$s of %2$s</string>
     <!-- Time left in the song, under the seek bar: "-2:18". -->
     <string name="player_remaining">-%1$s</string>
+    <!-- Click labels of the time under the seek bar, which switches between the song's length and the time left. -->
+    <string name="player_show_remaining">Show time left</string>
+    <string name="player_show_length">Show song length</string>
     <!-- Format chip: codec and sample rate, "FLAC · 44.1 kHz". -->
     <string name="player_format">%1$s · %2$s kHz</string>
     <string name="player_sample_rate">%1$s kHz</string>

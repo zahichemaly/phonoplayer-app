@@ -2,10 +2,12 @@ package com.zc.phonoplayer.feature.player.nowplaying
 
 import com.zc.phonoplayer.core.model.QueueSource
 import com.zc.phonoplayer.core.model.RepeatMode
+import com.zc.phonoplayer.core.model.UserPreferences
 import com.zc.phonoplayer.core.playback.AudioFormat
 import com.zc.phonoplayer.core.playback.PlaybackProgress
 import com.zc.phonoplayer.core.testing.data.testSong
 import com.zc.phonoplayer.core.testing.playback.FakePlaybackController
+import com.zc.phonoplayer.core.testing.repository.FakeUserPreferencesRepository
 import com.zc.phonoplayer.core.testing.rule.MainDispatcherRule
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
@@ -26,17 +28,18 @@ class NowPlayingViewModelTest {
     val mainDispatcherRule = MainDispatcherRule()
 
     private val playback = FakePlaybackController()
+    private val preferences = FakeUserPreferencesRepository()
     private val first = testSong(id = 1, title = "Harbour Lights", duration = 3.minutes)
     private val second = testSong(id = 2, title = "Fog Signal")
 
     @Test
     fun `is empty while nothing is queued`() {
-        assertEquals(NowPlayingUiState.Empty, NowPlayingViewModel(playback).uiState.value)
+        assertEquals(NowPlayingUiState.Empty, NowPlayingViewModel(playback, preferences).uiState.value)
     }
 
     @Test
     fun `shows the song, the queue's source, what's next and the format`() = runTest {
-        val viewModel = NowPlayingViewModel(playback)
+        val viewModel = NowPlayingViewModel(playback, preferences)
         collect(viewModel)
         val format = AudioFormat(codec = "FLAC", sampleRateHz = 44_100)
 
@@ -128,8 +131,41 @@ class NowPlayingViewModelTest {
         assertEquals(first, (viewModel.uiState.value as NowPlayingUiState.Playing).next)
     }
 
+    @Test
+    fun `shows the song's length by default`() = runTest {
+        val viewModel = playing()
+
+        assertFalse((viewModel.uiState.value as NowPlayingUiState.Playing).showRemainingTime)
+    }
+
+    @Test
+    fun `tapping the time switches to the time left and back, and keeps the choice`() = runTest {
+        val viewModel = playing()
+
+        viewModel.onTimeClick()
+
+        assertTrue((viewModel.uiState.value as NowPlayingUiState.Playing).showRemainingTime)
+        assertTrue(preferences.userPreferences.value.showRemainingTime)
+
+        viewModel.onTimeClick()
+
+        assertFalse((viewModel.uiState.value as NowPlayingUiState.Playing).showRemainingTime)
+        assertFalse(preferences.userPreferences.value.showRemainingTime)
+    }
+
+    @Test
+    fun `starts from the saved choice`() = runTest {
+        val saved = FakeUserPreferencesRepository(UserPreferences(showRemainingTime = true))
+        val viewModel = NowPlayingViewModel(playback, saved)
+        collect(viewModel)
+
+        playback.play(listOf(first, second), startIndex = 0, QueueSource.AllSongs)
+
+        assertTrue((viewModel.uiState.value as NowPlayingUiState.Playing).showRemainingTime)
+    }
+
     private fun TestScope.playing(): NowPlayingViewModel {
-        val viewModel = NowPlayingViewModel(playback)
+        val viewModel = NowPlayingViewModel(playback, preferences)
         collect(viewModel)
         playback.play(listOf(first, second), startIndex = 0, QueueSource.AllSongs)
         return viewModel

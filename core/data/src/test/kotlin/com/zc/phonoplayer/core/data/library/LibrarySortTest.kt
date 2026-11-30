@@ -1,5 +1,6 @@
 package com.zc.phonoplayer.core.data.library
 
+import com.zc.phonoplayer.core.model.AlbumSortOrder
 import com.zc.phonoplayer.core.model.ArtistSortOrder
 import com.zc.phonoplayer.core.model.SortOrder
 import com.zc.phonoplayer.core.testing.data.testAlbum
@@ -88,7 +89,7 @@ class LibrarySortTest {
     fun `sorts albums by title with untitled albums last`() {
         val albums = listOf(testAlbum(1, title = null), testAlbum(2, title = "beta"), testAlbum(3, title = "Alpha"))
 
-        val sorted = albums.sortedWith(albumOrder(SortOrder.Title, collator))
+        val sorted = albums.sortedWith(albumOrder(AlbumSortOrder.Title, collator))
 
         assertEquals(listOf(3L, 2L, 1L), sorted.map { it.id.value })
     }
@@ -102,9 +103,23 @@ class LibrarySortTest {
             testAlbum(4, artist = "Alpha", year = null),
         )
 
-        val sorted = albums.sortedWith(albumOrder(SortOrder.Artist, collator))
+        val sorted = albums.sortedWith(albumOrder(AlbumSortOrder.Artist, collator))
 
         assertEquals(listOf(3L, 2L, 4L, 1L), sorted.map { it.id.value })
+    }
+
+    @Test
+    fun `sorts albums by year, newest first, undated last`() {
+        val albums = listOf(
+            testAlbum(1, year = 1998),
+            testAlbum(2, year = null),
+            testAlbum(3, year = 2024),
+            testAlbum(4, year = 2011),
+        )
+
+        val sorted = albums.sortedWith(albumOrder(AlbumSortOrder.Year, collator))
+
+        assertEquals(listOf(3L, 4L, 1L, 2L), sorted.map { it.id.value })
     }
 
     @Test
@@ -115,7 +130,7 @@ class LibrarySortTest {
             testAlbum(3, dateAdded = Instant.ofEpochSecond(2_000)),
         )
 
-        val sorted = albums.sortedWith(albumOrder(SortOrder.RecentlyAdded, collator))
+        val sorted = albums.sortedWith(albumOrder(AlbumSortOrder.RecentlyAdded, collator))
 
         assertEquals(listOf(2L, 3L, 1L), sorted.map { it.id.value })
     }

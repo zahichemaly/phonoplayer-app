@@ -5,7 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.zc.phonoplayer.core.data.repository.LibraryRepository
 import com.zc.phonoplayer.core.data.repository.UserPreferencesRepository
 import com.zc.phonoplayer.core.model.AlbumId
-import com.zc.phonoplayer.core.model.SortOrder
+import com.zc.phonoplayer.core.model.AlbumSortOrder
 import com.zc.phonoplayer.core.playback.PlaybackController
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -44,7 +44,7 @@ internal class AlbumsViewModel @Inject constructor(
         .catch<AlbumsUiState> { emit(AlbumsUiState.Error) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), AlbumsUiState.Loading)
 
-    fun onSortOrderChange(sortOrder: SortOrder) {
+    fun onSortOrderChange(sortOrder: AlbumSortOrder) {
         viewModelScope.launch { userPreferences.setAlbumsSortOrder(sortOrder) }
     }
 

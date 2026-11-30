@@ -14,6 +14,8 @@ internal sealed interface NowPlayingUiState {
      *
      * @property next what plays after [song], for the Up next pill.
      * @property format the codec and sample rate, once the player knows them.
+     * @property showRemainingTime show the time left under the seek bar,
+     *   rather than the song's length (the person's saved choice).
      */
     data class Playing(
         val song: Song,
@@ -23,5 +25,6 @@ internal sealed interface NowPlayingUiState {
         val repeatMode: RepeatMode,
         val next: Song?,
         val format: AudioFormat?,
+        val showRemainingTime: Boolean = false,
     ) : NowPlayingUiState
 }

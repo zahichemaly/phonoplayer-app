@@ -4,6 +4,7 @@ import app.cash.turbine.test
 import app.cash.turbine.turbineScope
 import com.zc.phonoplayer.core.data.testdoubles.FakeLocalMusicSource
 import com.zc.phonoplayer.core.model.AlbumId
+import com.zc.phonoplayer.core.model.AlbumSortOrder
 import com.zc.phonoplayer.core.model.ArtistId
 import com.zc.phonoplayer.core.model.ArtistSortOrder
 import com.zc.phonoplayer.core.model.Song
@@ -86,7 +87,7 @@ class MediaStoreLibraryRepositoryTest {
             assertEquals(emptyList<Song>(), awaitItem())
             assertEquals(0, musicSource.subscriptionCount)
         }
-        repository.observeAlbums(SortOrder.Title).test {
+        repository.observeAlbums(AlbumSortOrder.Title).test {
             assertEquals(0, awaitItem().size)
         }
         repository.observeArtists(ArtistSortOrder.Name).test {
@@ -119,7 +120,7 @@ class MediaStoreLibraryRepositoryTest {
         )
         val repository = repository()
 
-        repository.observeAlbums(SortOrder.Title).test {
+        repository.observeAlbums(AlbumSortOrder.Title).test {
             assertEquals(listOf(AlbumId(1), AlbumId(2)), awaitItem().map { it.id })
         }
         repository.observeArtists(ArtistSortOrder.Name).test {
@@ -166,7 +167,7 @@ class MediaStoreLibraryRepositoryTest {
 
         turbineScope {
             val songs = repository.observeSongs(SortOrder.Title).testIn(backgroundScope)
-            val albums = repository.observeAlbums(SortOrder.Title).testIn(backgroundScope)
+            val albums = repository.observeAlbums(AlbumSortOrder.Title).testIn(backgroundScope)
             songs.awaitItem()
             albums.awaitItem()
 

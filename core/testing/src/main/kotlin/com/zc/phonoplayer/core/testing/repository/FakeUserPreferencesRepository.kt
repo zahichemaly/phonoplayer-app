@@ -1,6 +1,7 @@
 package com.zc.phonoplayer.core.testing.repository
 
 import com.zc.phonoplayer.core.data.repository.UserPreferencesRepository
+import com.zc.phonoplayer.core.model.AlbumSortOrder
 import com.zc.phonoplayer.core.model.ArtistSortOrder
 import com.zc.phonoplayer.core.model.RepeatMode
 import com.zc.phonoplayer.core.model.SortOrder
@@ -25,7 +26,7 @@ public class FakeUserPreferencesRepository(
         preferences.update { it.copy(songsSortOrder = sortOrder) }
     }
 
-    override suspend fun setAlbumsSortOrder(sortOrder: SortOrder) {
+    override suspend fun setAlbumsSortOrder(sortOrder: AlbumSortOrder) {
         preferences.update { it.copy(albumsSortOrder = sortOrder) }
     }
 
@@ -39,5 +40,9 @@ public class FakeUserPreferencesRepository(
 
     override suspend fun setRepeatMode(mode: RepeatMode) {
         preferences.update { it.copy(repeatMode = mode) }
+    }
+
+    override suspend fun setShowRemainingTime(show: Boolean) {
+        preferences.update { it.copy(showRemainingTime = show) }
     }
 }

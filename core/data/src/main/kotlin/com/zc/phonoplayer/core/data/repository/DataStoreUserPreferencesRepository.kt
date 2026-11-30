@@ -1,6 +1,7 @@
 package com.zc.phonoplayer.core.data.repository
 
 import com.zc.phonoplayer.core.datastore.UserPreferencesDataSource
+import com.zc.phonoplayer.core.model.AlbumSortOrder
 import com.zc.phonoplayer.core.model.ArtistSortOrder
 import com.zc.phonoplayer.core.model.RepeatMode
 import com.zc.phonoplayer.core.model.SortOrder
@@ -18,7 +19,8 @@ internal class DataStoreUserPreferencesRepository @Inject constructor(
 
     override suspend fun setSongsSortOrder(sortOrder: SortOrder) = save { dataSource.setSongsSortOrder(sortOrder) }
 
-    override suspend fun setAlbumsSortOrder(sortOrder: SortOrder) = save { dataSource.setAlbumsSortOrder(sortOrder) }
+    override suspend fun setAlbumsSortOrder(sortOrder: AlbumSortOrder) =
+        save { dataSource.setAlbumsSortOrder(sortOrder) }
 
     override suspend fun setArtistsSortOrder(sortOrder: ArtistSortOrder) =
         save { dataSource.setArtistsSortOrder(sortOrder) }
@@ -26,6 +28,8 @@ internal class DataStoreUserPreferencesRepository @Inject constructor(
     override suspend fun setShuffleEnabled(enabled: Boolean) = save { dataSource.setShuffleEnabled(enabled) }
 
     override suspend fun setRepeatMode(mode: RepeatMode) = save { dataSource.setRepeatMode(mode) }
+
+    override suspend fun setShowRemainingTime(show: Boolean) = save { dataSource.setShowRemainingTime(show) }
 
     /** A choice that can't be written (disk full, storage gone) is dropped: the previous one stays. */
     private suspend fun save(write: suspend () -> Unit) {

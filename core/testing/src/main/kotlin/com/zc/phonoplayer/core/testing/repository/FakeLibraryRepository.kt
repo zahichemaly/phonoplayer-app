@@ -3,6 +3,7 @@ package com.zc.phonoplayer.core.testing.repository
 import com.zc.phonoplayer.core.data.repository.LibraryRepository
 import com.zc.phonoplayer.core.model.Album
 import com.zc.phonoplayer.core.model.AlbumId
+import com.zc.phonoplayer.core.model.AlbumSortOrder
 import com.zc.phonoplayer.core.model.Artist
 import com.zc.phonoplayer.core.model.ArtistId
 import com.zc.phonoplayer.core.model.ArtistSortOrder
@@ -54,11 +55,12 @@ public class FakeLibraryRepository : LibraryRepository {
         }
     }
 
-    override fun observeAlbums(sortOrder: SortOrder): Flow<List<Album>> = albums.map { albums ->
+    override fun observeAlbums(sortOrder: AlbumSortOrder): Flow<List<Album>> = albums.map { albums ->
         when (sortOrder) {
-            SortOrder.Title -> albums.sortedBy { it.title?.lowercase() }
-            SortOrder.Artist -> albums.sortedBy { it.artist?.lowercase() }
-            SortOrder.RecentlyAdded -> albums.sortedByDescending { it.dateAdded }
+            AlbumSortOrder.Title -> albums.sortedBy { it.title?.lowercase() }
+            AlbumSortOrder.Artist -> albums.sortedBy { it.artist?.lowercase() }
+            AlbumSortOrder.Year -> albums.sortedByDescending { it.year }
+            AlbumSortOrder.RecentlyAdded -> albums.sortedByDescending { it.dateAdded }
         }
     }
 

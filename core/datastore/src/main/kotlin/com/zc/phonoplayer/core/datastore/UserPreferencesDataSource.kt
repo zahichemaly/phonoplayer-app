@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.stringPreferencesKey
+import com.zc.phonoplayer.core.model.AlbumSortOrder
 import com.zc.phonoplayer.core.model.ArtistSortOrder
 import com.zc.phonoplayer.core.model.RepeatMode
 import com.zc.phonoplayer.core.model.SortOrder
@@ -37,7 +38,7 @@ public class UserPreferencesDataSource(
         dataStore.edit { it[SongsSortOrderKey] = sortOrder.name }
     }
 
-    public suspend fun setAlbumsSortOrder(sortOrder: SortOrder) {
+    public suspend fun setAlbumsSortOrder(sortOrder: AlbumSortOrder) {
         dataStore.edit { it[AlbumsSortOrderKey] = sortOrder.name }
     }
 
@@ -52,6 +53,10 @@ public class UserPreferencesDataSource(
     public suspend fun setRepeatMode(mode: RepeatMode) {
         dataStore.edit { it[RepeatModeKey] = mode.name }
     }
+
+    public suspend fun setShowRemainingTime(show: Boolean) {
+        dataStore.edit { it[ShowRemainingTimeKey] = show }
+    }
 }
 
 // Keys are part of the file format: rename a key and the saved choice is lost.
@@ -60,6 +65,7 @@ internal val AlbumsSortOrderKey = stringPreferencesKey("albums_sort_order")
 internal val ArtistsSortOrderKey = stringPreferencesKey("artists_sort_order")
 internal val ShuffleEnabledKey = booleanPreferencesKey("shuffle_enabled")
 internal val RepeatModeKey = stringPreferencesKey("repeat_mode")
+internal val ShowRemainingTimeKey = booleanPreferencesKey("show_remaining_time")
 
 private fun Preferences.toUserPreferences(): UserPreferences {
     val defaults = UserPreferences()
@@ -69,6 +75,7 @@ private fun Preferences.toUserPreferences(): UserPreferences {
         artistsSortOrder = enumOrDefault(this[ArtistsSortOrderKey], defaults.artistsSortOrder),
         shuffleEnabled = this[ShuffleEnabledKey] ?: defaults.shuffleEnabled,
         repeatMode = enumOrDefault(this[RepeatModeKey], defaults.repeatMode),
+        showRemainingTime = this[ShowRemainingTimeKey] ?: defaults.showRemainingTime,
     )
 }
 

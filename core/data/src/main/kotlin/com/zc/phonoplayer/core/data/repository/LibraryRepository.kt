@@ -3,6 +3,7 @@ package com.zc.phonoplayer.core.data.repository
 import com.zc.phonoplayer.core.data.permission.AudioPermission
 import com.zc.phonoplayer.core.model.Album
 import com.zc.phonoplayer.core.model.AlbumId
+import com.zc.phonoplayer.core.model.AlbumSortOrder
 import com.zc.phonoplayer.core.model.Artist
 import com.zc.phonoplayer.core.model.ArtistId
 import com.zc.phonoplayer.core.model.ArtistSortOrder
@@ -21,7 +22,7 @@ import kotlinx.coroutines.flow.Flow
 public interface LibraryRepository {
     public fun observeSongs(sortOrder: SortOrder): Flow<List<Song>>
 
-    public fun observeAlbums(sortOrder: SortOrder): Flow<List<Album>>
+    public fun observeAlbums(sortOrder: AlbumSortOrder): Flow<List<Album>>
 
     public fun observeArtists(sortOrder: ArtistSortOrder): Flow<List<Artist>>
 

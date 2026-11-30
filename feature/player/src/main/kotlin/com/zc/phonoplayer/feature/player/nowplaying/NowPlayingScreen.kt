@@ -88,6 +88,7 @@ internal fun NowPlayingRoute(
         onSeek = viewModel::onSeek,
         onShuffleClick = viewModel::onShuffleClick,
         onRepeatClick = viewModel::onRepeatClick,
+        onTimeClick = viewModel::onTimeClick,
         modifier = modifier,
     )
 }
@@ -106,6 +107,7 @@ internal fun NowPlayingScreen(
     onSeek: (Float) -> Unit,
     onShuffleClick: () -> Unit,
     onRepeatClick: () -> Unit,
+    onTimeClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
@@ -137,21 +139,18 @@ internal fun NowPlayingScreen(
                         .fillMaxWidth()
                         .padding(bottom = TurntableGap),
                 )
-                Column(
+                PlayerControls(
+                    playing = playing,
+                    progress = progress,
+                    onSeek = onSeek,
+                    onTimeClick = onTimeClick,
+                    onShuffleClick = onShuffleClick,
+                    onPreviousClick = onPreviousClick,
+                    onPlayPauseClick = onPlayPauseClick,
+                    onNextClick = onNextClick,
+                    onRepeatClick = onRepeatClick,
                     modifier = Modifier.padding(horizontal = PhonoTheme.spacing.extraLarge),
-                    verticalArrangement = Arrangement.spacedBy(PhonoTheme.spacing.large),
-                ) {
-                    SongTitle(song = playing.song)
-                    SeekSection(progress = progress, format = playing.format, onSeek = onSeek)
-                    TransportRow(
-                        playing = playing,
-                        onShuffleClick = onShuffleClick,
-                        onPreviousClick = onPreviousClick,
-                        onPlayPauseClick = onPlayPauseClick,
-                        onNextClick = onNextClick,
-                        onRepeatClick = onRepeatClick,
-                    )
-                }
+                )
                 UpNextPill(
                     next = playing.next,
                     onClick = onOpenQueue,
@@ -162,6 +161,43 @@ internal fun NowPlayingScreen(
                 )
             }
         }
+    }
+}
+
+/** Under the turntable: the title, the seek bar with its times, and the transport. */
+@Composable
+private fun PlayerControls(
+    playing: NowPlayingUiState.Playing,
+    progress: () -> PlaybackProgress,
+    onSeek: (Float) -> Unit,
+    onTimeClick: () -> Unit,
+    onShuffleClick: () -> Unit,
+    onPreviousClick: () -> Unit,
+    onPlayPauseClick: () -> Unit,
+    onNextClick: () -> Unit,
+    onRepeatClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier = modifier,
+        verticalArrangement = Arrangement.spacedBy(PhonoTheme.spacing.large),
+    ) {
+        SongTitle(song = playing.song)
+        SeekSection(
+            progress = progress,
+            format = playing.format,
+            showRemainingTime = playing.showRemainingTime,
+            onSeek = onSeek,
+            onTimeClick = onTimeClick,
+        )
+        TransportRow(
+            playing = playing,
+            onShuffleClick = onShuffleClick,
+            onPreviousClick = onPreviousClick,
+            onPlayPauseClick = onPlayPauseClick,
+            onNextClick = onNextClick,
+            onRepeatClick = onRepeatClick,
+        )
     }
 }
 
@@ -361,6 +397,7 @@ private fun NowPlayingScreenPreview() {
             onSeek = {},
             onShuffleClick = {},
             onRepeatClick = {},
+            onTimeClick = {},
         )
     }
 }
@@ -387,6 +424,7 @@ private fun NowPlayingScreenPausedPreview() {
             onSeek = {},
             onShuffleClick = {},
             onRepeatClick = {},
+            onTimeClick = {},
         )
     }
 }

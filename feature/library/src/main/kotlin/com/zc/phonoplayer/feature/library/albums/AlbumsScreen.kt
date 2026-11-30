@@ -23,14 +23,14 @@ import com.zc.phonoplayer.core.designsystem.theme.PhonoTheme
 import com.zc.phonoplayer.core.designsystem.theme.PhonoplayerTheme
 import com.zc.phonoplayer.core.model.Album
 import com.zc.phonoplayer.core.model.AlbumId
-import com.zc.phonoplayer.core.model.SortOrder
+import com.zc.phonoplayer.core.model.AlbumSortOrder
 import com.zc.phonoplayer.feature.library.R
 import com.zc.phonoplayer.feature.library.components.AlbumCard
+import com.zc.phonoplayer.feature.library.components.AlbumSortChip
 import com.zc.phonoplayer.feature.library.components.LibraryActions
 import com.zc.phonoplayer.feature.library.components.LibraryHeader
 import com.zc.phonoplayer.feature.library.components.LibraryMessage
 import com.zc.phonoplayer.feature.library.components.LibraryScaffold
-import com.zc.phonoplayer.feature.library.components.SortChip
 import com.zc.phonoplayer.feature.library.components.albumCount
 import com.zc.phonoplayer.feature.library.components.artistName
 import com.zc.phonoplayer.feature.library.components.details
@@ -55,7 +55,7 @@ internal fun AlbumsRoute(
 @Composable
 internal fun AlbumsScreen(
     uiState: AlbumsUiState,
-    onSortOrderChange: (SortOrder) -> Unit,
+    onSortOrderChange: (AlbumSortOrder) -> Unit,
     onAlbumClick: (Album) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -78,7 +78,7 @@ internal fun AlbumsScreen(
                     if (uiState is AlbumsUiState.Success && uiState.albums.isNotEmpty()) {
                         LibraryActions {
                             Spacer(Modifier.weight(1f))
-                            SortChip(sortOrder = uiState.sortOrder, onSortOrderChange = onSortOrderChange)
+                            AlbumSortChip(sortOrder = uiState.sortOrder, onSortOrderChange = onSortOrderChange)
                         }
                     }
                 }
@@ -135,7 +135,7 @@ private val MinCellWidth = 140.dp
 private fun AlbumsScreenPreview() {
     PhonoplayerTheme {
         AlbumsScreen(
-            uiState = AlbumsUiState.Success(previewAlbums, SortOrder.RecentlyAdded),
+            uiState = AlbumsUiState.Success(previewAlbums, AlbumSortOrder.RecentlyAdded),
             onSortOrderChange = {},
             onAlbumClick = {},
         )
@@ -149,7 +149,7 @@ private fun AlbumsScreenPlayingPreview() {
         AlbumsScreen(
             uiState = AlbumsUiState.Success(
                 albums = previewAlbums,
-                sortOrder = SortOrder.RecentlyAdded,
+                sortOrder = AlbumSortOrder.RecentlyAdded,
                 nowPlayingAlbumId = previewAlbums[1].id,
                 isPlaying = true,
             ),
