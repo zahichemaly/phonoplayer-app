@@ -1,0 +1,71 @@
+package com.zc.phonoplayer.core.testing.repository
+
+import com.zc.phonoplayer.core.data.repository.LibraryRepository
+import com.zc.phonoplayer.core.model.Album
+import com.zc.phonoplayer.core.model.AlbumId
+import com.zc.phonoplayer.core.model.Artist
+import com.zc.phonoplayer.core.model.ArtistId
+import com.zc.phonoplayer.core.model.Song
+import com.zc.phonoplayer.core.model.SortOrder
+import kotlinx.coroutines.channels.BufferOverflow
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
+
+/**
+ * A [LibraryRepository] that tests fill with [sendSongs], [sendAlbums] and
+ * [sendArtists]. Nothing is emitted until data is sent, so tests can check a
+ * loading state first.
+ *
+ * Unlike the real repository it doesn't derive albums and artists from songs,
+ * and it sorts simply: titles and artists A–Z ignoring case, or newest first.
+ * [observeArtistAlbums] needs both songs and albums sent.
+ */
+public class FakeLibraryRepository : LibraryRepository {
+
+    private val songs = MutableSharedFlow<List<Song>>(replay = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
+    private val albums = MutableSharedFlow<List<Album>>(replay = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
+    private val artists = MutableSharedFlow<List<Artist>>(replay = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
+
+    public fun sendSongs(songs: List<Song>) {
+        this.songs.tryEmit(songs)
+    }
+
+    public fun sendAlbums(albums: List<Album>) {
+        this.albums.tryEmit(albums)
+    }
+
+    public fun sendArtists(artists: List<Artist>) {
+        this.artists.tryEmit(artists)
+    }
+
+    override fun observeSongs(sortOrder: SortOrder): Flow<List<Song>> = songs.map { songs ->
+        when (sortOrder) {
+            SortOrder.Title -> songs.sortedBy { it.title.lowercase() }
+            SortOrder.Artist -> songs.sortedBy { it.artist?.lowercase() }
+            SortOrder.RecentlyAdded -> songs.sortedByDescending { it.dateAdded }
+        }
+    }
+
+    override fun observeAlbums(sortOrder: SortOrder): Flow<List<Album>> = albums.map { albums ->
+        when (sortOrder) {
+            SortOrder.Title -> albums.sortedBy { it.title?.lowercase() }
+            SortOrder.Artist -> albums.sortedBy { it.artist?.lowercase() }
+            SortOrder.RecentlyAdded -> albums.sortedByDescending { it.dateAdded }
+        }
+    }
+
+    override fun observeArtists(): Flow<List<Artist>> = artists
+
+    override fun observeAlbum(id: AlbumId): Flow<Album?> = albums.map { albums -> albums.find { it.id == id } }
+
+    override fun observeAlbumSongs(id: AlbumId): Flow<List<Song>> = songs.map { songs ->
+        songs.filter { it.albumId == id }.sortedWith(compareBy({ it.discNumber }, { it.trackNumber }))
+    }
+
+    override fun observeArtistAlbums(id: ArtistId): Flow<List<Album>> = combine(songs, albums) { songs, albums ->
+        val albumIds = songs.filter { it.artistId == id }.mapTo(HashSet(), Song::albumId)
+        albums.filter { it.id in albumIds }
+    }
+}

@@ -1,5 +1,6 @@
 plugins {
     alias(libs.plugins.phonoplayer.android.application)
+    alias(libs.plugins.phonoplayer.hilt)
 }
 
 android {
@@ -24,6 +25,7 @@ android {
 }
 
 dependencies {
+    implementation(projects.core.data)
     implementation(projects.core.designsystem)
     implementation(projects.dsp)
     implementation(libs.androidx.activity.compose)
