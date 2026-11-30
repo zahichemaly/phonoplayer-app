@@ -110,6 +110,10 @@ public enum class PhonoVinyl { Gold, Blue, Sage, Red, Violet }
  *   surrounding text already says it (most list rows).
  * @param holeColor the color behind the disc, shown through the hole.
  * @param shadow draw the soft drop shadow. Off inside the mini player's ring.
+ * @param label content printed on a [PhonoDiscStyle.Record]'s center label,
+ *   turning with it, such as the Welcome record's lettering over a blank
+ *   brass label (`art = null`). It fills the label's bounding square. Other
+ *   styles ignore it.
  */
 @Composable
 public fun PhonoDisc(
@@ -121,6 +125,7 @@ public fun PhonoDisc(
     center: PhonoDiscCenter = PhonoDiscCenter.Hole,
     holeColor: Color = MaterialTheme.colorScheme.background,
     shadow: Boolean = true,
+    label: (@Composable BoxScope.() -> Unit)? = null,
 ) {
     val rootModifier = modifier.discSemantics(contentDescription)
     when (style) {
@@ -140,6 +145,8 @@ public fun PhonoDisc(
             holeColor = holeColor,
             shadow = if (shadow) DiscShadow.Resting else null,
             modifier = rootModifier,
+            label = label,
+            labelFraction = style.labelFraction,
         )
 
         PhonoDiscStyle.Stack -> DiscStack(
@@ -209,6 +216,7 @@ private fun DiscLayers(
     shadow: DiscShadow?,
     modifier: Modifier = Modifier,
     label: (@Composable BoxScope.() -> Unit)? = null,
+    labelFraction: Float = PAPER_LABEL_FRACTION,
 ) {
     val spin = rememberDiscSpinState(spinning)
     val colors = PhonoTheme.colors
@@ -256,7 +264,7 @@ private fun DiscLayers(
         ) {
             if (label != null) {
                 Box(
-                    modifier = Modifier.fillMaxSize(PAPER_LABEL_FRACTION),
+                    modifier = Modifier.fillMaxSize(labelFraction),
                     contentAlignment = Alignment.Center,
                 ) {
                     CompositionLocalProvider(LocalContentColor provides LabelInk) {
