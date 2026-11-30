@@ -16,5 +16,7 @@
     <string name="home_placeholder">Continue listening, recently played and your playlists will gather here.</string>
     <string name="home_open_sound_lab">Open Sound lab</string>
     <string name="playlists_title">Playlists</string>
+    <string name="settings_title">Settings</string>
+    <string name="settings_back">Back</string>
     <string name="playlists_placeholder">Playlists are on their way. Soon you can collect songs here and press them into records.</string>
 </resources>

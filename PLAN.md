@@ -45,7 +45,8 @@ Built on `develop`:
 ## P0: before the first release
 
 1. **Settings**, added to `UserPreferences` and `UserPreferencesRepository`
-   (DataStore is in place), as specced:
+   (DataStore is in place), as specced. An empty Settings screen already
+   opens from every tab's More (⋮) menu (`SettingsPlaceholder` in `:app`):
    - Theme (System / Light / Dark), Spinning records, Wallpaper colors. The
      launch screen follows the system's dark mode; when Theme isn't System,
      also call `UiModeManager.setApplicationNightMode` (Android 12+) so it
@@ -70,7 +71,9 @@ Built on `develop`:
    Go to album, Go to artist), on Songs, the Album page and the Artist page,
    and Queue's "Queued by you" section with Clear. Get the interplay with
    shuffle right.
-6. **Search** across songs, albums and artists. *Needs design.*
+6. **Search design review**: Search is built (every tab's Search button;
+   songs, albums and artists, ignoring case and accents) from the existing
+   design language. Review it in the canvas; consider recent searches.
 7. **Library robustness**:
    - Designed empty, loading and error states. *Needs design.*
    - Large libraries: list performance and MediaStore query cost with

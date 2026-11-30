@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.FlowRowScope
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.asPaddingValues
@@ -61,22 +62,29 @@ internal fun libraryContentPadding(rowInset: Dp = 0.dp): PaddingValues {
     )
 }
 
-/** A tab's title, with its count below once the library has loaded. */
+/**
+ * A tab's title, with its count below once the library has loaded, and
+ * [actions] at the top right (Search and More).
+ */
 @Composable
 internal fun LibraryHeader(
     title: String,
     count: String?,
     modifier: Modifier = Modifier,
+    actions: @Composable () -> Unit = {},
 ) {
-    Column(modifier = modifier.fillMaxWidth()) {
-        Text(text = title, style = MaterialTheme.typography.displayLarge)
-        if (count != null) {
-            Text(
-                text = count,
-                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+    Row(modifier = modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(text = title, style = MaterialTheme.typography.displayLarge)
+            if (count != null) {
+                Text(
+                    text = count,
+                    style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
+        actions()
     }
 }
 

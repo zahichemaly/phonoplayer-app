@@ -7,6 +7,7 @@ import com.zc.phonoplayer.core.model.AlbumSortOrder
 import com.zc.phonoplayer.core.model.Artist
 import com.zc.phonoplayer.core.model.ArtistId
 import com.zc.phonoplayer.core.model.ArtistSortOrder
+import com.zc.phonoplayer.core.model.SearchResults
 import com.zc.phonoplayer.core.model.Song
 import com.zc.phonoplayer.core.model.SongId
 import com.zc.phonoplayer.core.model.SortOrder
@@ -43,6 +44,12 @@ public interface LibraryRepository {
      * each album's songs in disc and track order.
      */
     public fun observeArtistSongs(id: ArtistId): Flow<List<Song>>
+
+    /**
+     * What matches [query] among the songs, albums and artists, ignoring case
+     * and accents; nothing for a blank query. See `LibrarySearch` for the order.
+     */
+    public fun search(query: String): Flow<SearchResults>
 
     /**
      * The library's songs with these IDs, in the order given (duplicates

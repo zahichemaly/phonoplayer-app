@@ -144,6 +144,20 @@ class MediaStoreLibraryRepositoryTest {
     }
 
     @Test
+    fun `searches the library, and again when it changes`() = runTest {
+        musicSource.send(listOf(testSong(1, title = "Harbour Lights"), testSong(2, title = "Fog Signal")))
+        val repository = repository()
+
+        repository.search("harbour").test {
+            assertEquals(listOf(1L), awaitItem().songs.map { it.id.value })
+
+            musicSource.send(listOf(testSong(1, title = "Harbour Lights"), testSong(3, title = "Harbour Wall")))
+
+            assertEquals(listOf(1L, 3L), awaitItem().songs.map { it.id.value })
+        }
+    }
+
+    @Test
     fun `finds songs by ID in the order asked, skipping songs not in the library`() = runTest {
         musicSource.send(listOf(testSong(1), testSong(2), testSong(3)))
 

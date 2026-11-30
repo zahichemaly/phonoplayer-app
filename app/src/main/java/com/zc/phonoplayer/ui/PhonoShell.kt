@@ -21,10 +21,13 @@ import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.ui.NavDisplay
 import com.zc.phonoplayer.core.designsystem.component.PhonoFloatingBars
+import com.zc.phonoplayer.core.designsystem.component.PhonoHeaderActions
 import com.zc.phonoplayer.core.designsystem.component.PhonoNavigationBar
 import com.zc.phonoplayer.core.designsystem.component.PhonoNavigationBarItem
 import com.zc.phonoplayer.feature.library.navigation.AlbumDetailKey
 import com.zc.phonoplayer.feature.library.navigation.ArtistDetailKey
+import com.zc.phonoplayer.feature.library.navigation.SearchKey
+import com.zc.phonoplayer.feature.library.navigation.SlidingPage
 import com.zc.phonoplayer.feature.library.navigation.libraryEntries
 import com.zc.phonoplayer.feature.player.navigation.NowPlayingKey
 import com.zc.phonoplayer.feature.player.navigation.QueueKey
@@ -37,11 +40,13 @@ import com.zc.phonoplayer.miniplayer.MiniPlayerViewModel
 import com.zc.phonoplayer.navigation.HomeKey
 import com.zc.phonoplayer.navigation.Navigator
 import com.zc.phonoplayer.navigation.PlaylistsKey
+import com.zc.phonoplayer.navigation.SettingsKey
 import com.zc.phonoplayer.navigation.SoundLabKey
 import com.zc.phonoplayer.navigation.TopLevelDestination
 import com.zc.phonoplayer.navigation.rememberNavigationState
 import com.zc.phonoplayer.navigation.toEntries
 import com.zc.phonoplayer.playlists.PlaylistsPlaceholder
+import com.zc.phonoplayer.settings.SettingsPlaceholder
 
 /**
  * The tabs: each top-level destination keeps its own back stack, and the
@@ -105,11 +110,21 @@ internal fun PhonoShell(
 
 /** Every destination in the app, each wired to [navigator]. */
 private fun appEntryProvider(navigator: Navigator): (NavKey) -> NavEntry<NavKey> = entryProvider {
-    entry<HomeKey> { HomePlaceholder(onOpenSoundLabClick = { navigator.navigate(SoundLabKey) }) }
+    // The buttons at the top right of every tab.
+    val headerActions: @Composable () -> Unit = {
+        PhonoHeaderActions(
+            onSearchClick = { navigator.navigate(SearchKey) },
+            onSettingsClick = { navigator.navigate(SettingsKey) },
+        )
+    }
+    entry<HomeKey> {
+        HomePlaceholder(onOpenSoundLabClick = { navigator.navigate(SoundLabKey) }, headerActions = headerActions)
+    }
     libraryEntries(
         onOpenAlbum = { id -> navigator.navigate(AlbumDetailKey(id.value)) },
         onOpenArtist = { id -> navigator.navigate(ArtistDetailKey(id.value)) },
         onBack = navigator::goBack,
+        headerActions = headerActions,
     )
     playerEntries(
         onClose = navigator::goBack,
@@ -117,6 +132,7 @@ private fun appEntryProvider(navigator: Navigator): (NavKey) -> NavEntry<NavKey>
         onOpenAlbum = { id -> navigator.replaceCurrent(AlbumDetailKey(id.value)) },
         onOpenArtist = { id -> navigator.replaceCurrent(ArtistDetailKey(id.value)) },
     )
-    entry<PlaylistsKey> { PlaylistsPlaceholder() }
+    entry<PlaylistsKey> { PlaylistsPlaceholder(headerActions = headerActions) }
+    entry<SettingsKey>(metadata = SlidingPage) { SettingsPlaceholder(onBackClick = navigator::goBack) }
     entry<SoundLabKey> { SoundLabScreen() }
 }

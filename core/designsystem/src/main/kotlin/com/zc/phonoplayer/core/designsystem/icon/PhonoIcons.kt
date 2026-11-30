@@ -27,6 +27,7 @@ public object PhonoIcons {
     @DrawableRes public val More: Int = R.drawable.phono_ic_more
     @DrawableRes public val Sort: Int = R.drawable.phono_ic_sort
     @DrawableRes public val Plus: Int = R.drawable.phono_ic_plus
+    @DrawableRes public val Close: Int = R.drawable.phono_ic_close
     @DrawableRes public val DragHandle: Int = R.drawable.phono_ic_drag_handle
     @DrawableRes public val Check: Int = R.drawable.phono_ic_check
     @DrawableRes public val Lock: Int = R.drawable.phono_ic_lock

@@ -131,9 +131,25 @@ same layers, bottom to top:
 
 Artboard file names are in brackets.
 
+### Every tab: Search and More
+- Each tab (Home, Songs, Albums, Artists, Playlists) has two 44 dp Card-fill
+  buttons at the top right of its header, level with the title: Search and
+  More (⋮). More opens a menu with Settings. (This replaces the Settings
+  gear the Home artboard shows.)
+
+### Search (built ahead of a design; review it in the canvas)
+- Back and a pill search field (Card fill, search icon, clear button) at the
+  top; the keyboard opens with the screen and hides when results scroll.
+- As you type: Artists and Albums, each a row that scrolls sideways (Stacks
+  and 116 dp picture discs), then Songs as Songs-tab rows. Matching ignores
+  case and accents, every word must match, and names starting with the
+  query come first. "No results" when nothing matches.
+- A song plays the matching songs from it; an album or artist opens its page.
+- No floating bars, to keep clear of the keyboard.
+
 ### Home (`Main`)
-- Overline "1,284 songs on this phone", greeting "Good evening", Search and
-  Settings buttons (44 dp, Card fill).
+- Overline "1,284 songs on this phone", greeting "Good evening", and the
+  Search and More buttons.
 - **Continue listening card:** 168 dp, 28 dp corners, a glow tinted by the
   album color, and a 208 dp Record bleeding off the right edge and spinning.
   Overline, album title, "artist · Track 4 of 11", and a brass Resume button.
@@ -256,7 +272,7 @@ element transition from an Albums grid disc to the Album hero would fit
 
 ## Not designed yet
 
-- Search
+- Search (a first version is built; see above)
 - Artist page and playlist page (Artists and Playlists items link to the
   Album screen in the prototype)
 - Empty, loading and error states, beyond the Welcome screen

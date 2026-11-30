@@ -16,11 +16,13 @@ import com.zc.phonoplayer.ui.PlaceholderScreen
 internal fun HomePlaceholder(
     onOpenSoundLabClick: () -> Unit,
     modifier: Modifier = Modifier,
+    headerActions: @Composable () -> Unit = {},
 ) {
     PlaceholderScreen(
         title = stringResource(R.string.home_title),
         body = stringResource(R.string.home_placeholder),
         modifier = modifier,
+        headerActions = headerActions,
     ) {
         PhonoTonalButton(
             text = stringResource(R.string.home_open_sound_lab),

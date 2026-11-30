@@ -37,6 +37,7 @@ import com.zc.phonoplayer.feature.library.preview.previewSongs
 
 @Composable
 internal fun SongsRoute(
+    headerActions: @Composable () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: SongsViewModel = hiltViewModel(),
 ) {
@@ -49,6 +50,7 @@ internal fun SongsRoute(
         // Song options (add to playlist, go to album…) aren't designed yet.
         onSongMoreClick = {},
         modifier = modifier,
+        headerActions = headerActions,
     )
 }
 
@@ -60,6 +62,7 @@ internal fun SongsScreen(
     onSongClick: (Song) -> Unit,
     onSongMoreClick: (Song) -> Unit,
     modifier: Modifier = Modifier,
+    headerActions: @Composable () -> Unit = {},
 ) {
     LibraryScaffold(modifier = modifier) { innerPadding ->
         LazyColumn(
@@ -73,6 +76,7 @@ internal fun SongsScreen(
                     title = stringResource(R.string.library_songs_title),
                     count = (uiState as? SongsUiState.Success)?.let { songCount(it.songs.size) },
                     modifier = Modifier.padding(horizontal = RowInset),
+                    actions = headerActions,
                 )
             }
             when (uiState) {

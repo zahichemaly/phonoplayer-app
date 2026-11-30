@@ -70,6 +70,13 @@
     <string name="library_empty_albums_body">Albums appear as soon as there is music on this phone.</string>
     <string name="library_empty_artists_title">No artists yet</string>
     <string name="library_empty_artists_body">Artists appear as soon as there is music on this phone.</string>
+    <!-- Search. -->
+    <string name="library_search_hint">Songs, albums and artists</string>
+    <string name="library_search_clear">Clear search</string>
+    <string name="library_search_no_results_title">No results</string>
+    <!-- %1$s is what was searched for. -->
+    <string name="library_search_no_results_body">Nothing on this phone matches “%1$s”.</string>
+
     <string name="library_error_title">Couldn’t read your music</string>
     <string name="library_error_body">Something went wrong while reading the music on this phone.</string>
 </resources>

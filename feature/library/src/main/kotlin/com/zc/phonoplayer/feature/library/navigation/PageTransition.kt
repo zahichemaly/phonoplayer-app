@@ -18,9 +18,10 @@ import androidx.navigationevent.NavigationEvent
  * and the screen behind drifts back. A predictive back swipe drags the page
  * away from the edge the swipe started at, following the finger.
  *
- * Tabs keep their crossfade: this is set only on the pages' entries.
+ * Tabs keep their crossfade: this is set only on the pages' entries. Pages
+ * outside this feature (Settings) use it too, so every page moves alike.
  */
-internal val SlidingPage: Map<String, Any> =
+public val SlidingPage: Map<String, Any> =
     NavDisplay.transitionSpec {
         slideIntoContainer(SlideDirection.Start, PageMotion) togetherWith
             slideOutOfContainer(SlideDirection.Start, PageMotion) { it / PARALLAX_FRACTION }

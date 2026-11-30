@@ -15,6 +15,7 @@ import com.zc.phonoplayer.core.model.AlbumSortOrder
 import com.zc.phonoplayer.core.model.Artist
 import com.zc.phonoplayer.core.model.ArtistId
 import com.zc.phonoplayer.core.model.ArtistSortOrder
+import com.zc.phonoplayer.core.model.SearchResults
 import com.zc.phonoplayer.core.model.Song
 import com.zc.phonoplayer.core.model.SongId
 import com.zc.phonoplayer.core.model.SortOrder
@@ -76,6 +77,8 @@ internal class MediaStoreLibraryRepository @Inject constructor(
     override fun observeArtistAlbums(id: ArtistId): Flow<List<Album>> = select { it.artistAlbums(id) }
 
     override fun observeArtistSongs(id: ArtistId): Flow<List<Song>> = select { it.artistSongs(id) }
+
+    override fun search(query: String): Flow<SearchResults> = select { it.search.search(query) }
 
     override suspend fun getSongs(ids: List<SongId>): List<Song> {
         val library = index.first()

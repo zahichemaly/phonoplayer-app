@@ -39,6 +39,7 @@ import com.zc.phonoplayer.feature.library.preview.previewAlbums
 
 @Composable
 internal fun AlbumsRoute(
+    headerActions: @Composable () -> Unit,
     onAlbumClick: (AlbumId) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: AlbumsViewModel = hiltViewModel(),
@@ -49,6 +50,7 @@ internal fun AlbumsRoute(
         onSortOrderChange = viewModel::onSortOrderChange,
         onAlbumClick = { album -> onAlbumClick(album.id) },
         modifier = modifier,
+        headerActions = headerActions,
     )
 }
 
@@ -58,6 +60,7 @@ internal fun AlbumsScreen(
     onSortOrderChange: (AlbumSortOrder) -> Unit,
     onAlbumClick: (Album) -> Unit,
     modifier: Modifier = Modifier,
+    headerActions: @Composable () -> Unit = {},
 ) {
     LibraryScaffold(modifier = modifier) { innerPadding ->
         LazyVerticalGrid(
@@ -74,6 +77,7 @@ internal fun AlbumsScreen(
                     LibraryHeader(
                         title = stringResource(R.string.library_albums_title),
                         count = (uiState as? AlbumsUiState.Success)?.let { albumCount(it.albums.size) },
+                        actions = headerActions,
                     )
                     if (uiState is AlbumsUiState.Success && uiState.albums.isNotEmpty()) {
                         LibraryActions {

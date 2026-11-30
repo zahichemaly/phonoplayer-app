@@ -2,6 +2,7 @@ package com.zc.phonoplayer.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -11,6 +12,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import com.zc.phonoplayer.core.designsystem.theme.PhonoTheme
 
@@ -20,6 +22,7 @@ internal fun PlaceholderScreen(
     title: String,
     body: String,
     modifier: Modifier = Modifier,
+    headerActions: @Composable () -> Unit = {},
     action: (@Composable () -> Unit)? = null,
 ) {
     Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
@@ -29,7 +32,14 @@ internal fun PlaceholderScreen(
                 .padding(horizontal = PhonoTheme.spacing.gutter, vertical = PhonoTheme.spacing.medium),
             verticalArrangement = Arrangement.spacedBy(PhonoTheme.spacing.large),
         ) {
-            Text(text = title, style = MaterialTheme.typography.displayLarge)
+            Row(verticalAlignment = Alignment.Top) {
+                Text(
+                    text = title,
+                    modifier = Modifier.weight(1f),
+                    style = MaterialTheme.typography.displayLarge,
+                )
+                headerActions()
+            }
             Text(
                 text = body,
                 style = MaterialTheme.typography.bodyLarge,

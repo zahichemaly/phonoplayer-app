@@ -7,6 +7,7 @@ import com.zc.phonoplayer.core.model.AlbumSortOrder
 import com.zc.phonoplayer.core.model.Artist
 import com.zc.phonoplayer.core.model.ArtistId
 import com.zc.phonoplayer.core.model.ArtistSortOrder
+import com.zc.phonoplayer.core.model.SearchResults
 import com.zc.phonoplayer.core.model.Song
 import com.zc.phonoplayer.core.model.SongId
 import com.zc.phonoplayer.core.model.SortOrder
@@ -25,6 +26,7 @@ import kotlinx.coroutines.flow.map
  * Unlike the real repository it doesn't derive albums and artists from songs,
  * and it sorts simply: titles and names A–Z ignoring case, newest first, or
  * most songs first.
+ * [search] needs songs, albums and artists all sent.
  * [observeArtistAlbums] needs both songs and albums sent, and keeps the
  * albums' order; [observeArtistSongs] keeps the songs' order. [getSongs] waits
  * until songs are sent, like the real repository waits for the library.
@@ -87,6 +89,24 @@ public class FakeLibraryRepository : LibraryRepository {
 
     override fun observeArtistSongs(id: ArtistId): Flow<List<Song>> = songs.map { songs ->
         songs.filter { it.artistId == id }
+    }
+
+    /** Simpler than the real search: names containing the query, ignoring case, in the order sent. */
+    override fun search(query: String): Flow<SearchResults> = combine(
+        songs,
+        albums,
+        artists,
+    ) { songs, albums, artists ->
+        val q = query.trim()
+        if (q.isEmpty()) {
+            SearchResults.Empty
+        } else {
+            SearchResults(
+                songs = songs.filter { it.title.contains(q, ignoreCase = true) },
+                albums = albums.filter { it.title.orEmpty().contains(q, ignoreCase = true) },
+                artists = artists.filter { it.name.orEmpty().contains(q, ignoreCase = true) },
+            )
+        }
     }
 
     override suspend fun getSongs(ids: List<SongId>): List<Song> {

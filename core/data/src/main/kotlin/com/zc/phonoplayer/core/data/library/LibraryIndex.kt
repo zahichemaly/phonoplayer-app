@@ -17,7 +17,7 @@ import kotlin.time.Duration
  */
 internal class LibraryIndex(
     val songs: List<Song>,
-    collator: Collator = Collator.getInstance(),
+    private val collator: Collator = Collator.getInstance(),
 ) {
     private val songsById: Map<SongId, Song> = songs.associateBy(Song::id)
 
@@ -53,6 +53,9 @@ internal class LibraryIndex(
     val albums: List<Album> = albumsById.values.toList()
 
     val artists: List<Artist> = artistsById.values.sortedWith(artistOrder(ArtistSortOrder.Name, collator))
+
+    /** Searching this snapshot; what it searches by is worked out on the first search. */
+    val search: LibrarySearch by lazy { LibrarySearch(this, collator) }
 
     fun song(id: SongId): Song? = songsById[id]
 

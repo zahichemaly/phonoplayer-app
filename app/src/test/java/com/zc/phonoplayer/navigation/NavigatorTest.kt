@@ -6,6 +6,7 @@ import androidx.navigation3.runtime.NavKey
 import com.zc.phonoplayer.feature.library.navigation.AlbumDetailKey
 import com.zc.phonoplayer.feature.library.navigation.AlbumsKey
 import com.zc.phonoplayer.feature.library.navigation.ArtistDetailKey
+import com.zc.phonoplayer.feature.library.navigation.SearchKey
 import com.zc.phonoplayer.feature.library.navigation.SongsKey
 import com.zc.phonoplayer.feature.player.navigation.NowPlayingKey
 import com.zc.phonoplayer.feature.player.navigation.QueueKey
@@ -63,6 +64,16 @@ class NavigatorTest {
         assertFalse(state.showsFloatingBars)
 
         navigator.navigate(QueueKey)
+        assertFalse(state.showsFloatingBars)
+    }
+
+    @Test
+    fun `search and settings hide the bars`() {
+        navigator.navigate(SearchKey)
+        assertFalse(state.showsFloatingBars)
+
+        navigator.goBack()
+        navigator.navigate(SettingsKey)
         assertFalse(state.showsFloatingBars)
     }
 
