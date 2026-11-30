@@ -24,4 +24,5 @@ dependencyResolutionManagement {
 
 rootProject.name = "Phonoplayer"
 include(":app")
+include(":dsp")
  
