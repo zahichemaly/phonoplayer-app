@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Android 12+ launch screen: the launcher icon on the theme's background. -->
+    <style name="Theme.Phonoplayer" parent="Base.Theme.Phonoplayer">
+        <item name="android:windowSplashScreenBackground">@color/phono_window_background</item>
+    </style>
+</resources>

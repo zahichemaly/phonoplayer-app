@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The window behind the app, and the launch screen: the dark theme's Background. -->
+    <color name="phono_window_background">#FF0F0E0D</color>
+</resources>

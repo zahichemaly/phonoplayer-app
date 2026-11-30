@@ -33,7 +33,10 @@ Built on `develop`:
 ## P0: before the first release
 
 1. **Settings** (DataStore, `UserPreferencesRepository`), as specced:
-   - Theme (System / Light / Dark), Spinning records, Wallpaper colors.
+   - Theme (System / Light / Dark), Spinning records, Wallpaper colors. The
+     launch screen follows the system's dark mode; when Theme isn't System,
+     also call `UiModeManager.setApplicationNightMode` (Android 12+) so it
+     follows the app's choice.
    - The gramophone card: switch, Intensity, Surface noise, Wow and flutter,
      Hold to compare, and More controls (tone, horn, drive, speed).
    - Playback: Gapless (on), Crossfade (off).
@@ -62,9 +65,9 @@ Built on `develop`:
      today), rescan, and the Settings "Library" section. *Needs design.*
    - A decision on "Choose folders instead" from the Welcome screen.
 8. **Release engineering**:
-   - The final launcher icon and the 512 px Play Store icon (with the
-     designer), and a notification small icon.
-   - A splash-screen theme with no white flash in dark mode.
+   - A notification small icon (a one-color record). The launcher icon, the
+     512 px Play Store icon (`app/src/main/ic_launcher-playstore.png`) and a
+     launch screen that follows light and dark mode are done.
    - A release build with R8 verified (Navigation 3 key serialization, Hilt,
      Media3), signing, and versioning.
    - Play Console listing, privacy policy and data-safety form (the library

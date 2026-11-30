@@ -1,5 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <style name="Theme.Phonoplayer" parent="android:Theme.Material.Light.NoActionBar" />
+    <!-- The window shows before Compose draws, so it carries the theme's background color. -->
+    <style name="Base.Theme.Phonoplayer" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/phono_window_background</item>
+    </style>
+
+    <style name="Theme.Phonoplayer" parent="Base.Theme.Phonoplayer" />
 </resources>
