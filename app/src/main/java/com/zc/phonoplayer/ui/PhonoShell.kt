@@ -83,6 +83,7 @@ internal fun PhonoShell(
                                 state = state,
                                 progress = { miniPlayerProgress.value },
                                 onClick = { navigator.navigate(NowPlayingKey) },
+                                onPreviousClick = miniPlayerViewModel::onPreviousClick,
                                 onPlayPauseClick = miniPlayerViewModel::onPlayPauseClick,
                                 onNextClick = miniPlayerViewModel::onNextClick,
                             )

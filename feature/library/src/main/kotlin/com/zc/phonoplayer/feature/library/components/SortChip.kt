@@ -21,6 +21,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.zc.phonoplayer.core.designsystem.component.PhonoChip
 import com.zc.phonoplayer.core.designsystem.icon.PhonoIcons
+import com.zc.phonoplayer.core.model.ArtistSortOrder
 import com.zc.phonoplayer.core.model.SortOrder
 import com.zc.phonoplayer.feature.library.R
 
@@ -31,26 +32,60 @@ internal fun SortChip(
     onSortOrderChange: (SortOrder) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    SortMenuChip(
+        selected = sortOrder,
+        options = SortOrder.entries,
+        label = { it.label() },
+        onSelect = onSortOrderChange,
+        modifier = modifier,
+    )
+}
+
+/** The sort chip over Artists, with a menu of the artist sort orders. */
+@Composable
+internal fun ArtistSortChip(
+    sortOrder: ArtistSortOrder,
+    onSortOrderChange: (ArtistSortOrder) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    SortMenuChip(
+        selected = sortOrder,
+        options = ArtistSortOrder.entries,
+        label = { it.label() },
+        onSelect = onSortOrderChange,
+        modifier = modifier,
+    )
+}
+
+/** A chip showing the [selected] order that opens a menu of the [options], the selected one checked. */
+@Composable
+private fun <T> SortMenuChip(
+    selected: T,
+    options: List<T>,
+    label: @Composable (T) -> String,
+    onSelect: (T) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     var expanded by remember { mutableStateOf(false) }
-    val label = sortOrder.label()
-    val description = stringResource(R.string.library_sort_by, label)
+    val selectedLabel = label(selected)
+    val description = stringResource(R.string.library_sort_by, selectedLabel)
     Box(modifier = modifier) {
         PhonoChip(
-            label = label,
+            label = selectedLabel,
             onClick = { expanded = true },
             modifier = Modifier.semantics { contentDescription = description },
             icon = painterResource(PhonoIcons.Sort),
         )
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-            SortOrder.entries.forEach { order ->
-                val isSelected = order == sortOrder
+            options.forEach { option ->
+                val isSelected = option == selected
                 DropdownMenuItem(
-                    text = { Text(order.label()) },
+                    text = { Text(label(option)) },
                     onClick = {
                         expanded = false
-                        onSortOrderChange(order)
+                        onSelect(option)
                     },
-                    modifier = Modifier.semantics { selected = isSelected },
+                    modifier = Modifier.semantics { this.selected = isSelected },
                     trailingIcon = if (isSelected) {
                         {
                             Icon(
@@ -75,5 +110,14 @@ private fun SortOrder.label(): String = stringResource(
         SortOrder.Title -> R.string.library_sort_title
         SortOrder.Artist -> R.string.library_sort_artist
         SortOrder.RecentlyAdded -> R.string.library_sort_recently_added
+    },
+)
+
+@Composable
+private fun ArtistSortOrder.label(): String = stringResource(
+    when (this) {
+        ArtistSortOrder.Name -> R.string.library_sort_name
+        ArtistSortOrder.RecentlyAdded -> R.string.library_sort_recently_added
+        ArtistSortOrder.MostSongs -> R.string.library_sort_most_songs
     },
 )

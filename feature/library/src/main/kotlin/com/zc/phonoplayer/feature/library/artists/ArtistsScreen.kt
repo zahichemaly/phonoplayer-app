@@ -3,6 +3,7 @@ package com.zc.phonoplayer.feature.library.artists
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -33,7 +34,10 @@ import com.zc.phonoplayer.core.designsystem.component.rememberArtworkPainter
 import com.zc.phonoplayer.core.designsystem.theme.PhonoTheme
 import com.zc.phonoplayer.core.designsystem.theme.PhonoplayerTheme
 import com.zc.phonoplayer.core.model.Artist
+import com.zc.phonoplayer.core.model.ArtistSortOrder
 import com.zc.phonoplayer.feature.library.R
+import com.zc.phonoplayer.feature.library.components.ArtistSortChip
+import com.zc.phonoplayer.feature.library.components.LibraryActions
 import com.zc.phonoplayer.feature.library.components.LibraryHeader
 import com.zc.phonoplayer.feature.library.components.LibraryItem
 import com.zc.phonoplayer.feature.library.components.LibraryMessage
@@ -54,6 +58,7 @@ internal fun ArtistsRoute(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     ArtistsScreen(
         uiState = uiState,
+        onSortOrderChange = viewModel::onSortOrderChange,
         // The Artist screen isn't designed yet.
         onArtistClick = {},
         modifier = modifier,
@@ -63,6 +68,7 @@ internal fun ArtistsRoute(
 @Composable
 internal fun ArtistsScreen(
     uiState: ArtistsUiState,
+    onSortOrderChange: (ArtistSortOrder) -> Unit,
     onArtistClick: (Artist) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -77,11 +83,18 @@ internal fun ArtistsScreen(
             verticalArrangement = Arrangement.spacedBy(PhonoTheme.spacing.extraLarge),
         ) {
             fullWidthItem(key = "header", contentType = "header") {
-                LibraryHeader(
-                    title = stringResource(R.string.library_artists_title),
-                    count = (uiState as? ArtistsUiState.Success)?.let { artistCount(it.artists.size) },
-                    modifier = Modifier.padding(bottom = PhonoTheme.spacing.small),
-                )
+                Column(modifier = Modifier.padding(bottom = PhonoTheme.spacing.small)) {
+                    LibraryHeader(
+                        title = stringResource(R.string.library_artists_title),
+                        count = (uiState as? ArtistsUiState.Success)?.let { artistCount(it.artists.size) },
+                    )
+                    if (uiState is ArtistsUiState.Success && uiState.artists.isNotEmpty()) {
+                        LibraryActions {
+                            Spacer(Modifier.weight(1f))
+                            ArtistSortChip(sortOrder = uiState.sortOrder, onSortOrderChange = onSortOrderChange)
+                        }
+                    }
+                }
             }
             when (uiState) {
                 ArtistsUiState.Loading -> Unit
@@ -189,7 +202,11 @@ private const val STACK_ASPECT_RATIO = 1.25f
 @Composable
 private fun ArtistsScreenPreview() {
     PhonoplayerTheme {
-        ArtistsScreen(uiState = ArtistsUiState.Success(previewArtists), onArtistClick = {})
+        ArtistsScreen(
+            uiState = ArtistsUiState.Success(previewArtists, ArtistSortOrder.Name),
+            onSortOrderChange = {},
+            onArtistClick = {},
+        )
     }
 }
 
@@ -197,6 +214,10 @@ private fun ArtistsScreenPreview() {
 @Composable
 private fun ArtistsScreenEmptyPreview() {
     PhonoplayerTheme {
-        ArtistsScreen(uiState = ArtistsUiState.Success(emptyList()), onArtistClick = {})
+        ArtistsScreen(
+            uiState = ArtistsUiState.Success(emptyList(), ArtistSortOrder.Name),
+            onSortOrderChange = {},
+            onArtistClick = {},
+        )
     }
 }

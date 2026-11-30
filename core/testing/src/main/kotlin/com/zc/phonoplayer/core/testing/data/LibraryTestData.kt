@@ -71,10 +71,12 @@ public fun testArtist(
     albumCount: Int = 1,
     songCount: Int = 10,
     artworkAlbumId: Long = 1,
+    dateAdded: Instant = Instant.EPOCH,
 ): Artist = Artist(
     id = ArtistId(id),
     name = name,
     albumCount = albumCount,
     songCount = songCount,
     artworkUri = "content://media/external/audio/albumart/$artworkAlbumId",
+    dateAdded = dateAdded,
 )

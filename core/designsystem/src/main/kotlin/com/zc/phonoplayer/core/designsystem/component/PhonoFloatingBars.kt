@@ -133,6 +133,7 @@ private fun PhonoFloatingBarsPreview() {
                         isPlaying = true,
                         progress = { 0.38f },
                         onClick = {},
+                        onPreviousClick = {},
                         onPlayPauseClick = {},
                         onNextClick = {},
                     )

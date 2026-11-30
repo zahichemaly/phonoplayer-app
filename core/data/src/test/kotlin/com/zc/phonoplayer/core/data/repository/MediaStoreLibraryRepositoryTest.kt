@@ -5,6 +5,7 @@ import app.cash.turbine.turbineScope
 import com.zc.phonoplayer.core.data.testdoubles.FakeLocalMusicSource
 import com.zc.phonoplayer.core.model.AlbumId
 import com.zc.phonoplayer.core.model.ArtistId
+import com.zc.phonoplayer.core.model.ArtistSortOrder
 import com.zc.phonoplayer.core.model.Song
 import com.zc.phonoplayer.core.model.SongId
 import com.zc.phonoplayer.core.model.SortOrder
@@ -88,7 +89,7 @@ class MediaStoreLibraryRepositoryTest {
         repository.observeAlbums(SortOrder.Title).test {
             assertEquals(0, awaitItem().size)
         }
-        repository.observeArtists().test {
+        repository.observeArtists(ArtistSortOrder.Name).test {
             assertEquals(0, awaitItem().size)
         }
     }
@@ -121,7 +122,7 @@ class MediaStoreLibraryRepositoryTest {
         repository.observeAlbums(SortOrder.Title).test {
             assertEquals(listOf(AlbumId(1), AlbumId(2)), awaitItem().map { it.id })
         }
-        repository.observeArtists().test {
+        repository.observeArtists(ArtistSortOrder.Name).test {
             assertEquals(listOf(ArtistId(1), ArtistId(2)), awaitItem().map { it.id })
         }
         repository.observeAlbum(AlbumId(2)).test {

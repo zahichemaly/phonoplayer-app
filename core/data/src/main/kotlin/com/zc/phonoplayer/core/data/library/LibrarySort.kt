@@ -2,6 +2,7 @@ package com.zc.phonoplayer.core.data.library
 
 import com.zc.phonoplayer.core.model.Album
 import com.zc.phonoplayer.core.model.Artist
+import com.zc.phonoplayer.core.model.ArtistSortOrder
 import com.zc.phonoplayer.core.model.Song
 import com.zc.phonoplayer.core.model.SortOrder
 import java.text.Collator
@@ -58,8 +59,16 @@ internal fun newestAlbumFirst(collator: Collator = Collator.getInstance()): Comp
         .thenBy(names(collator)) { it.title }
         .thenBy { it.id.value }
 
-internal fun artistOrder(collator: Collator = Collator.getInstance()): Comparator<Artist> =
-    compareBy<Artist, String?>(names(collator)) { it.name }
-        .thenBy { it.id.value }
+internal fun artistOrder(
+    sortOrder: ArtistSortOrder,
+    collator: Collator = Collator.getInstance(),
+): Comparator<Artist> {
+    val names = names(collator)
+    return when (sortOrder) {
+        ArtistSortOrder.Name -> compareBy<Artist, String?>(names) { it.name }
+        ArtistSortOrder.RecentlyAdded -> compareByDescending<Artist> { it.dateAdded }.thenBy(names) { it.name }
+        ArtistSortOrder.MostSongs -> compareByDescending<Artist> { it.songCount }.thenBy(names) { it.name }
+    }.thenBy { it.id.value }
+}
 
 private fun names(collator: Collator): Comparator<String?> = nullsLast<String>(collator)

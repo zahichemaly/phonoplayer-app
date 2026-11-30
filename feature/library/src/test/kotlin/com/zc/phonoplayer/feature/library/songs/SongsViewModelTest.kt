@@ -98,19 +98,6 @@ class SongsViewModelTest {
     }
 
     @Test
-    fun `Play plays the songs as shown, from the top, with shuffle off`() = runTest {
-        val viewModel = loadedViewModel()
-        viewModel.onShuffleClick()
-
-        viewModel.onPlayClick()
-
-        assertEquals(listOf(newer, older), playback.queuedSongs)
-        assertEquals(0, playback.currentIndex)
-        assertFalse(playback.shuffleEnabled)
-        assertEquals(QueueSource.AllSongs, playback.queue.value.source)
-    }
-
-    @Test
     fun `Shuffle plays the songs as shown with shuffle on`() = runTest {
         val viewModel = loadedViewModel()
 
@@ -118,6 +105,7 @@ class SongsViewModelTest {
 
         assertEquals(listOf(newer, older), playback.queuedSongs)
         assertTrue(playback.shuffleEnabled)
+        assertEquals(QueueSource.AllSongs, playback.queue.value.source)
     }
 
     @Test
@@ -147,7 +135,6 @@ class SongsViewModelTest {
         val viewModel = SongsViewModel(repository, playback, SavedStateHandle())
         collect(viewModel)
 
-        viewModel.onPlayClick()
         viewModel.onShuffleClick()
 
         assertEquals(emptyList<Any>(), playback.queuedSongs)

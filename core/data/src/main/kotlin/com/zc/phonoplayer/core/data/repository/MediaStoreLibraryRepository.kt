@@ -5,6 +5,7 @@ import com.zc.phonoplayer.core.common.coroutines.Dispatcher
 import com.zc.phonoplayer.core.common.coroutines.PhonoDispatchers
 import com.zc.phonoplayer.core.data.library.LibraryIndex
 import com.zc.phonoplayer.core.data.library.albumOrder
+import com.zc.phonoplayer.core.data.library.artistOrder
 import com.zc.phonoplayer.core.data.library.songOrder
 import com.zc.phonoplayer.core.data.permission.AudioPermission
 import com.zc.phonoplayer.core.media.source.LocalMusicSource
@@ -12,6 +13,7 @@ import com.zc.phonoplayer.core.model.Album
 import com.zc.phonoplayer.core.model.AlbumId
 import com.zc.phonoplayer.core.model.Artist
 import com.zc.phonoplayer.core.model.ArtistId
+import com.zc.phonoplayer.core.model.ArtistSortOrder
 import com.zc.phonoplayer.core.model.Song
 import com.zc.phonoplayer.core.model.SongId
 import com.zc.phonoplayer.core.model.SortOrder
@@ -61,7 +63,8 @@ internal class MediaStoreLibraryRepository @Inject constructor(
     override fun observeAlbums(sortOrder: SortOrder): Flow<List<Album>> =
         select { it.albums.sortedWith(albumOrder(sortOrder)) }
 
-    override fun observeArtists(): Flow<List<Artist>> = select { it.artists }
+    override fun observeArtists(sortOrder: ArtistSortOrder): Flow<List<Artist>> =
+        select { it.artists.sortedWith(artistOrder(sortOrder)) }
 
     override fun observeAlbum(id: AlbumId): Flow<Album?> = select { it.album(id) }
 

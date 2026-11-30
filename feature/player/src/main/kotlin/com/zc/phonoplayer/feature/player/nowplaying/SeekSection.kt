@@ -11,6 +11,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.zc.phonoplayer.core.designsystem.component.PhonoSeekBar
@@ -49,7 +50,10 @@ internal fun SeekSection(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(text = elapsed, style = timeStyle, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            formatLabel(format)?.let { label -> FormatChip(label) }
+            // The chip keeps its place (invisible) while the next song's format is read,
+            // so the row's height, and the turntable above, don't change on a skip.
+            val label = formatLabel(format)
+            FormatChip(label = label.orEmpty(), modifier = Modifier.alpha(if (label != null) 1f else 0f))
             Text(
                 text = stringResource(R.string.player_remaining, remaining),
                 style = timeStyle,

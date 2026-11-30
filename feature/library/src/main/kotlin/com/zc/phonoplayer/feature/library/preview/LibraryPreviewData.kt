@@ -67,6 +67,7 @@ private fun previewArtist(id: Long, name: String?, albums: Int, songs: Int) = Ar
     albumCount = albums,
     songCount = songs,
     artworkUri = artworkUri(id),
+    dateAdded = Instant.EPOCH,
 )
 
 internal val previewArtists: List<Artist> = listOf(

@@ -5,6 +5,7 @@ import com.zc.phonoplayer.core.model.Album
 import com.zc.phonoplayer.core.model.AlbumId
 import com.zc.phonoplayer.core.model.Artist
 import com.zc.phonoplayer.core.model.ArtistId
+import com.zc.phonoplayer.core.model.ArtistSortOrder
 import com.zc.phonoplayer.core.model.Song
 import com.zc.phonoplayer.core.model.SongId
 import com.zc.phonoplayer.core.model.SortOrder
@@ -22,8 +23,7 @@ public interface LibraryRepository {
 
     public fun observeAlbums(sortOrder: SortOrder): Flow<List<Album>>
 
-    /** Artists A–Z, unknown artist last. */
-    public fun observeArtists(): Flow<List<Artist>>
+    public fun observeArtists(sortOrder: ArtistSortOrder): Flow<List<Artist>>
 
     /** The album, or `null` when it's not (or no longer) in the library. */
     public fun observeAlbum(id: AlbumId): Flow<Album?>

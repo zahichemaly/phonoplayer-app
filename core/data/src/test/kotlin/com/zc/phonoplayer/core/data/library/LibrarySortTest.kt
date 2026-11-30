@@ -1,5 +1,6 @@
 package com.zc.phonoplayer.core.data.library
 
+import com.zc.phonoplayer.core.model.ArtistSortOrder
 import com.zc.phonoplayer.core.model.SortOrder
 import com.zc.phonoplayer.core.testing.data.testAlbum
 import com.zc.phonoplayer.core.testing.data.testArtist
@@ -123,8 +124,34 @@ class LibrarySortTest {
     fun `sorts artists A to Z with the unknown artist last`() {
         val artists = listOf(testArtist(1, name = null), testArtist(2, name = "zed"), testArtist(3, name = "Abba"))
 
-        val sorted = artists.sortedWith(artistOrder(collator))
+        val sorted = artists.sortedWith(artistOrder(ArtistSortOrder.Name, collator))
 
         assertEquals(listOf(3L, 2L, 1L), sorted.map { it.id.value })
+    }
+
+    @Test
+    fun `sorts recently added artists by their newest song, then A to Z`() {
+        val artists = listOf(
+            testArtist(1, name = "Zed", dateAdded = Instant.ofEpochSecond(2_000)),
+            testArtist(2, name = "Mira", dateAdded = Instant.ofEpochSecond(1_000)),
+            testArtist(3, name = "Abba", dateAdded = Instant.ofEpochSecond(2_000)),
+        )
+
+        val sorted = artists.sortedWith(artistOrder(ArtistSortOrder.RecentlyAdded, collator))
+
+        assertEquals(listOf(3L, 1L, 2L), sorted.map { it.id.value })
+    }
+
+    @Test
+    fun `sorts artists with the most songs first, then A to Z`() {
+        val artists = listOf(
+            testArtist(1, name = "Zed", songCount = 12),
+            testArtist(2, name = "Mira", songCount = 3),
+            testArtist(3, name = "Abba", songCount = 12),
+        )
+
+        val sorted = artists.sortedWith(artistOrder(ArtistSortOrder.MostSongs, collator))
+
+        assertEquals(listOf(3L, 1L, 2L), sorted.map { it.id.value })
     }
 }

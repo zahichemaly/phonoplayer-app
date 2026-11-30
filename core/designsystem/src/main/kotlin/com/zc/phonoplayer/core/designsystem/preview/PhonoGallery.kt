@@ -112,6 +112,7 @@ private fun GalleryBars(
                 isPlaying = playing,
                 progress = { 0.38f },
                 onClick = {},
+                onPreviousClick = {},
                 onPlayPauseClick = onPlayPauseClick,
                 onNextClick = {},
             )

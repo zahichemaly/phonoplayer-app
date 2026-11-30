@@ -87,8 +87,8 @@ internal fun AlbumsScreen(
                     )
                     if (uiState is AlbumsUiState.Success && uiState.albums.isNotEmpty()) {
                         LibraryActions {
-                            SortChip(sortOrder = uiState.sortOrder, onSortOrderChange = onSortOrderChange)
                             Spacer(Modifier.weight(1f))
+                            SortChip(sortOrder = uiState.sortOrder, onSortOrderChange = onSortOrderChange)
                         }
                     }
                 }

@@ -1,12 +1,15 @@
 package com.zc.phonoplayer.feature.library.artists
 
+import androidx.lifecycle.SavedStateHandle
 import app.cash.turbine.test
+import com.zc.phonoplayer.core.model.ArtistSortOrder
 import com.zc.phonoplayer.core.testing.data.testArtist
 import com.zc.phonoplayer.core.testing.repository.FakeLibraryRepository
 import com.zc.phonoplayer.core.testing.rule.MainDispatcherRule
 import com.zc.phonoplayer.feature.library.FailingLibraryRepository
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -19,37 +22,67 @@ class ArtistsViewModelTest {
     val mainDispatcherRule = MainDispatcherRule()
 
     private val repository = FakeLibraryRepository()
+    private val mira = testArtist(id = 1, name = "Mira Okafor", songCount = 4)
+    private val juniper = testArtist(id = 2, name = "Juniper Lane", songCount = 12)
 
     @Test
-    fun `shows the artists once the library emits`() = runTest {
-        val viewModel = ArtistsViewModel(repository)
-        val artists = listOf(testArtist(id = 1, name = "Juniper Lane"), testArtist(id = 2, name = "Mira Okafor"))
+    fun `shows the artists A to Z once the library emits`() = runTest {
+        val viewModel = ArtistsViewModel(repository, SavedStateHandle())
 
         viewModel.uiState.test {
             assertEquals(ArtistsUiState.Loading, awaitItem())
 
-            repository.sendArtists(artists)
+            repository.sendArtists(listOf(mira, juniper))
 
-            assertEquals(ArtistsUiState.Success(artists), awaitItem())
+            assertEquals(ArtistsUiState.Success(listOf(juniper, mira), ArtistSortOrder.Name), awaitItem())
         }
     }
 
     @Test
+    fun `changing the sort order sorts the artists again`() = runTest {
+        val viewModel = ArtistsViewModel(repository, SavedStateHandle())
+        collect(viewModel)
+        repository.sendArtists(listOf(mira, juniper))
+
+        viewModel.onSortOrderChange(ArtistSortOrder.MostSongs)
+
+        assertEquals(
+            ArtistsUiState.Success(listOf(juniper, mira), ArtistSortOrder.MostSongs),
+            viewModel.uiState.value,
+        )
+    }
+
+    @Test
+    fun `starts from the saved sort order`() = runTest {
+        val savedState = SavedStateHandle(mapOf("sortOrder" to ArtistSortOrder.RecentlyAdded))
+        val viewModel = ArtistsViewModel(repository, savedState)
+        collect(viewModel)
+
+        repository.sendArtists(listOf(mira))
+
+        assertEquals(ArtistsUiState.Success(listOf(mira), ArtistSortOrder.RecentlyAdded), viewModel.uiState.value)
+    }
+
+    @Test
     fun `follows changes to the library`() = runTest {
-        val viewModel = ArtistsViewModel(repository)
-        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
-        repository.sendArtists(listOf(testArtist(id = 1)))
+        val viewModel = ArtistsViewModel(repository, SavedStateHandle())
+        collect(viewModel)
+        repository.sendArtists(listOf(mira))
 
         repository.sendArtists(emptyList())
 
-        assertEquals(ArtistsUiState.Success(emptyList()), viewModel.uiState.value)
+        assertEquals(ArtistsUiState.Success(emptyList(), ArtistSortOrder.Name), viewModel.uiState.value)
     }
 
     @Test
     fun `shows an error when the library can't be read`() = runTest {
-        val viewModel = ArtistsViewModel(FailingLibraryRepository())
-        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
+        val viewModel = ArtistsViewModel(FailingLibraryRepository(), SavedStateHandle())
+        collect(viewModel)
 
         assertEquals(ArtistsUiState.Error, viewModel.uiState.value)
+    }
+
+    private fun TestScope.collect(viewModel: ArtistsViewModel) {
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
     }
 }

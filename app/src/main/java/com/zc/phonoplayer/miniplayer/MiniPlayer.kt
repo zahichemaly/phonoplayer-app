@@ -20,6 +20,7 @@ internal fun MiniPlayer(
     state: MiniPlayerUiState.Showing,
     progress: () -> Float,
     onClick: () -> Unit,
+    onPreviousClick: () -> Unit,
     onPlayPauseClick: () -> Unit,
     onNextClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -31,6 +32,7 @@ internal fun MiniPlayer(
         isPlaying = state.isPlaying,
         progress = progress,
         onClick = onClick,
+        onPreviousClick = onPreviousClick,
         onPlayPauseClick = onPlayPauseClick,
         onNextClick = onNextClick,
         modifier = modifier,
@@ -50,6 +52,7 @@ private fun MiniPlayerPreview() {
             ),
             progress = { 0.4f },
             onClick = {},
+            onPreviousClick = {},
             onPlayPauseClick = {},
             onNextClick = {},
         )

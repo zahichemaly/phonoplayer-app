@@ -31,7 +31,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.zc.phonoplayer.core.designsystem.component.PhonoButton
 import com.zc.phonoplayer.core.designsystem.component.PhonoDisc
 import com.zc.phonoplayer.core.designsystem.component.PhonoEqualizerBars
-import com.zc.phonoplayer.core.designsystem.component.PhonoTonalButton
 import com.zc.phonoplayer.core.designsystem.component.rememberArtworkPainter
 import com.zc.phonoplayer.core.designsystem.icon.PhonoIcons
 import com.zc.phonoplayer.core.designsystem.theme.PhonoTheme
@@ -64,7 +63,6 @@ internal fun SongsRoute(
         uiState = uiState,
         onSortOrderChange = viewModel::onSortOrderChange,
         onShuffleClick = viewModel::onShuffleClick,
-        onPlayClick = viewModel::onPlayClick,
         onSongClick = viewModel::onSongClick,
         // Song options (add to playlist, go to album…) aren't designed yet.
         onSongMoreClick = {},
@@ -77,7 +75,6 @@ internal fun SongsScreen(
     uiState: SongsUiState,
     onSortOrderChange: (SortOrder) -> Unit,
     onShuffleClick: () -> Unit,
-    onPlayClick: () -> Unit,
     onSongClick: (Song) -> Unit,
     onSongMoreClick: (Song) -> Unit,
     modifier: Modifier = Modifier,
@@ -119,7 +116,6 @@ internal fun SongsScreen(
                                 sortOrder = uiState.sortOrder,
                                 onSortOrderChange = onSortOrderChange,
                                 onShuffleClick = onShuffleClick,
-                                onPlayClick = onPlayClick,
                                 modifier = Modifier.padding(
                                     start = RowInset,
                                     end = RowInset,
@@ -153,13 +149,12 @@ private fun LazyListScope.songRows(
     }
 }
 
-/** Shuffle and Play, and the sort chip at the end. */
+/** Shuffle, and the sort chip at the end. */
 @Composable
 private fun SongsActions(
     sortOrder: SortOrder,
     onSortOrderChange: (SortOrder) -> Unit,
     onShuffleClick: () -> Unit,
-    onPlayClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     LibraryActions(modifier = modifier) {
@@ -167,11 +162,6 @@ private fun SongsActions(
             text = stringResource(R.string.library_shuffle),
             onClick = onShuffleClick,
             icon = painterResource(PhonoIcons.Shuffle),
-        )
-        PhonoTonalButton(
-            text = stringResource(R.string.library_play),
-            onClick = onPlayClick,
-            icon = painterResource(PhonoIcons.Play),
         )
         Spacer(Modifier.weight(1f))
         SortChip(sortOrder = sortOrder, onSortOrderChange = onSortOrderChange)
@@ -280,7 +270,6 @@ private fun SongsScreenPreview() {
             uiState = SongsUiState.Success(previewSongs, SortOrder.RecentlyAdded),
             onSortOrderChange = {},
             onShuffleClick = {},
-            onPlayClick = {},
             onSongClick = {},
             onSongMoreClick = {},
         )
@@ -300,7 +289,6 @@ private fun SongsScreenPlayingPreview() {
             ),
             onSortOrderChange = {},
             onShuffleClick = {},
-            onPlayClick = {},
             onSongClick = {},
             onSongMoreClick = {},
         )
@@ -315,7 +303,6 @@ private fun SongsScreenEmptyPreview() {
             uiState = SongsUiState.Success(emptyList(), SortOrder.RecentlyAdded),
             onSortOrderChange = {},
             onShuffleClick = {},
-            onPlayClick = {},
             onSongClick = {},
             onSongMoreClick = {},
         )

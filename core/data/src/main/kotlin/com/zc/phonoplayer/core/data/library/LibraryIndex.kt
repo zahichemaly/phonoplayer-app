@@ -4,6 +4,7 @@ import com.zc.phonoplayer.core.model.Album
 import com.zc.phonoplayer.core.model.AlbumId
 import com.zc.phonoplayer.core.model.Artist
 import com.zc.phonoplayer.core.model.ArtistId
+import com.zc.phonoplayer.core.model.ArtistSortOrder
 import com.zc.phonoplayer.core.model.Song
 import com.zc.phonoplayer.core.model.SongId
 import java.text.Collator
@@ -47,9 +48,10 @@ internal class LibraryIndex(
                 albumCount = artistAlbums.size,
                 songCount = artistSongs.size,
                 artworkUri = artistAlbums.first().artworkUri,
+                dateAdded = artistSongs.maxOf(Song::dateAdded),
             )
         }
-        .sortedWith(artistOrder(collator))
+        .sortedWith(artistOrder(ArtistSortOrder.Name, collator))
 
     fun song(id: SongId): Song? = songsById[id]
 

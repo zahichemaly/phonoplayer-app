@@ -9,7 +9,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
@@ -24,6 +24,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -121,7 +122,8 @@ internal fun NowPlayingScreen(
                     isPlaying = playing.isPlaying,
                     modifier = Modifier
                         .weight(1f)
-                        .fillMaxWidth(),
+                        .fillMaxWidth()
+                        .padding(bottom = TurntableGap),
                 )
                 Column(
                     modifier = Modifier.padding(horizontal = PhonoTheme.spacing.extraLarge),
@@ -143,7 +145,7 @@ internal fun NowPlayingScreen(
                     onClick = onOpenQueue,
                     modifier = Modifier.padding(
                         horizontal = PhonoTheme.spacing.gutter,
-                        vertical = PhonoTheme.spacing.extraLarge,
+                        vertical = PhonoTheme.spacing.large,
                     ),
                 )
             }
@@ -229,18 +231,32 @@ private fun ColumnScope.SourceTitle(
     )
 }
 
+/**
+ * The title, up to two lines, and the artist. The title always gets two lines
+ * of room, with a one-line title sitting on the artist line, so the turntable
+ * above keeps its size from song to song.
+ */
 @Composable
 private fun SongTitle(
     song: Song,
     modifier: Modifier = Modifier,
 ) {
+    val titleStyle = MaterialTheme.typography.headlineLarge
+    val titleHeight = with(LocalDensity.current) { (titleStyle.lineHeight * TITLE_MAX_LINES).toDp() }
     Column(modifier = modifier.fillMaxWidth()) {
-        Text(
-            text = song.title,
-            style = MaterialTheme.typography.headlineLarge,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = titleHeight),
+            contentAlignment = Alignment.BottomStart,
+        ) {
+            Text(
+                text = song.title,
+                style = titleStyle,
+                maxLines = TITLE_MAX_LINES,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
         Text(
             text = artistName(song.artist),
             style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium),
@@ -257,8 +273,12 @@ private fun ringLabel(song: Song): String =
 
 /** How much of the height the album's light covers. */
 private const val AMBIENT_HEIGHT = 0.75f
+private const val TITLE_MAX_LINES = 2
 private val TurntableMaxWidth = 364.dp
 private val TurntableMargin = 13.dp
+
+/** Room between the record (its faint outer ring and shadow reach past it) and the title. */
+private val TurntableGap = 20.dp
 private val SkipSize = 56.dp
 private val SkipIconSize = 30.dp
 private val PlaySize = 80.dp

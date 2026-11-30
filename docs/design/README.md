@@ -116,8 +116,8 @@ same layers, bottom to top:
   Text secondary) with a content description.
 - **Mini player:** a 64 dp glass pill 10 dp above the nav bar. Left: a 44 dp
   spinning picture disc inside a 50 dp ring that shows track progress (brass
-  arc over Outline). Then title (14 / 600) and artist (12), and Play / pause
-  and Next buttons. Tapping the left part opens Now Playing.
+  arc over Outline). Then title (14 / 600) and artist (12), and Previous,
+  Play / pause and Next buttons. Tapping the left part opens Now Playing.
 - **Glass:** the Glass color with a 22 dp background blur. Real blur of
   content behind a view needs Android 12 (`RenderEffect`); with `minSdk` 27,
   use a library such as Haze or fall back to the Glass color alone on
@@ -142,8 +142,9 @@ Artboard file names are in brackets.
 - **Your playlists:** a carousel of 92 dp colored vinyl.
 
 ### Songs
-- Title and count, Shuffle (brass pill) and Play (Card pill), and a sort chip
-  ("Recently added").
+- Title and count, Shuffle (brass pill), and a sort chip ("Recently added")
+  on the right. The sort chip is as tall as the button (44 dp) and sits on the
+  right on every tab.
 - 64 dp rows: picture disc 48, title, "artist · album", duration, and a more
   button.
 - The current song's row gets a Brass soft background (20 dp corners), a brass
@@ -151,14 +152,15 @@ Artboard file names are in brackets.
   duration.
 
 ### Albums
-- Title and count, sort chip, and a Grid / List toggle (the list layout isn't
-  designed yet).
+- Title and count, sort chip (right), and a Grid / List toggle (the list
+  layout isn't designed yet).
 - Two-column grid of 156 dp picture discs with title and "artist · year"
   centered below.
 - The current album spins and has a 2 dp brass ring 6 dp outside the disc.
 
 ### Artists
-- Filter chips (All artists / Album artists) and an A–Z sort chip.
+- Filter chips (All artists / Album artists) and a sort chip (right): A–Z,
+  Recently added (by the artist's newest song), Most songs.
 - Two-column grid of Stacks with name and "N albums · N songs".
 
 ### Playlists
@@ -186,7 +188,10 @@ Artboard file names are in brackets.
   SIDE A · 33⅓ RPM". A tonearm (brass pivot top right, silver arm and
   headshell) rests on the outer grooves while playing and swings 16° off the
   record when paused (0.9 s ease-out).
-- Title (26) and artist, and a Like toggle (brass and filled when liked).
+- Title (26, up to two lines) and artist, and a Like toggle (brass and filled
+  when liked). The title always gets two lines of room, a one-line title
+  sitting on the artist line, so the turntable keeps its size from song to
+  song; the same goes for the format chip while a song's format loads.
 - **Seek bar:** 4 dp track, brass fill, 14 dp thumb. Below it: elapsed time,
   a format chip ("FLAC · 44.1 kHz") and remaining time.
 - **Controls:** Shuffle, Previous, Play / pause (80 dp brass circle), Next,

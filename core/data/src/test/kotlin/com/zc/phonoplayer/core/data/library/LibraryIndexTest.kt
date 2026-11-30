@@ -124,6 +124,20 @@ class LibraryIndexTest {
     }
 
     @Test
+    fun `dates an artist by their most recently added song`() {
+        val index = LibraryIndex(
+            listOf(
+                testSong(1, artistId = 1, dateAdded = Instant.ofEpochSecond(1_000)),
+                testSong(2, artistId = 1, dateAdded = Instant.ofEpochSecond(3_000)),
+                testSong(3, artistId = 1, dateAdded = Instant.ofEpochSecond(2_000)),
+            ),
+            collator,
+        )
+
+        assertEquals(Instant.ofEpochSecond(3_000), index.artists.single().dateAdded)
+    }
+
+    @Test
     fun `lists an artist's albums newest first and uses the newest cover`() {
         val index = LibraryIndex(
             listOf(

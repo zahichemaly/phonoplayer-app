@@ -36,6 +36,10 @@ internal class MiniPlayerViewModel @Inject constructor(
             initialValue = playbackController.progress.value.fraction,
         )
 
+    fun onPreviousClick() {
+        playbackController.skipToPrevious()
+    }
+
     fun onPlayPauseClick() {
         playbackController.togglePlayPause()
     }

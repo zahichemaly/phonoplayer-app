@@ -19,11 +19,13 @@
     </plurals>
 
     <string name="library_shuffle">Shuffle</string>
-    <string name="library_play">Play</string>
 
     <string name="library_sort_title">Title</string>
     <string name="library_sort_artist">Artist</string>
     <string name="library_sort_recently_added">Recently added</string>
+    <!-- Artists sorted by name. -->
+    <string name="library_sort_name">A–Z</string>
+    <string name="library_sort_most_songs">Most songs</string>
     <!-- Content description of the sort chip. %1$s is the current order, such as "Recently added". -->
     <string name="library_sort_by">Sort by %1$s</string>
 

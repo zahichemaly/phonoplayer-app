@@ -5,6 +5,7 @@ import com.zc.phonoplayer.core.model.Album
 import com.zc.phonoplayer.core.model.AlbumId
 import com.zc.phonoplayer.core.model.Artist
 import com.zc.phonoplayer.core.model.ArtistId
+import com.zc.phonoplayer.core.model.ArtistSortOrder
 import com.zc.phonoplayer.core.model.Song
 import com.zc.phonoplayer.core.model.SongId
 import com.zc.phonoplayer.core.model.SortOrder
@@ -21,7 +22,8 @@ import kotlinx.coroutines.flow.map
  * loading state first.
  *
  * Unlike the real repository it doesn't derive albums and artists from songs,
- * and it sorts simply: titles and artists A–Z ignoring case, or newest first.
+ * and it sorts simply: titles and names A–Z ignoring case, newest first, or
+ * most songs first.
  * [observeArtistAlbums] needs both songs and albums sent. [getSongs] waits
  * until songs are sent, like the real repository waits for the library.
  */
@@ -59,7 +61,13 @@ public class FakeLibraryRepository : LibraryRepository {
         }
     }
 
-    override fun observeArtists(): Flow<List<Artist>> = artists
+    override fun observeArtists(sortOrder: ArtistSortOrder): Flow<List<Artist>> = artists.map { artists ->
+        when (sortOrder) {
+            ArtistSortOrder.Name -> artists.sortedBy { it.name?.lowercase() }
+            ArtistSortOrder.RecentlyAdded -> artists.sortedByDescending { it.dateAdded }
+            ArtistSortOrder.MostSongs -> artists.sortedByDescending { it.songCount }
+        }
+    }
 
     override fun observeAlbum(id: AlbumId): Flow<Album?> = albums.map { albums -> albums.find { it.id == id } }
 

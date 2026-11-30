@@ -47,11 +47,6 @@ internal class SongsViewModel @Inject constructor(
         savedStateHandle[SORT_ORDER_KEY] = sortOrder
     }
 
-    /** Play: the list as shown, from the top, shuffle off. */
-    fun onPlayClick() {
-        shownSongs()?.let { playbackController.playInOrder(it, QueueSource.AllSongs) }
-    }
-
     /** Shuffle: the list as shown, shuffle on. */
     fun onShuffleClick() {
         shownSongs()?.let { playbackController.shuffle(it, QueueSource.AllSongs) }

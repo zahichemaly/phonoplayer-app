@@ -40,7 +40,8 @@ import com.zc.phonoplayer.core.designsystem.theme.PhonoTheme
 
 /**
  * The floating mini player: a 64 dp glass pill with the current track's disc
- * inside a progress ring, its title and artist, and Play / pause and Next.
+ * inside a progress ring, its title and artist, and Previous, Play / pause and
+ * Next.
  * Tapping the left part calls [onClick] (open Now Playing).
  *
  * @param art the album cover for the disc, or `null` for a blank brass label.
@@ -57,6 +58,7 @@ public fun PhonoMiniPlayer(
     isPlaying: Boolean,
     progress: () -> Float,
     onClick: () -> Unit,
+    onPreviousClick: () -> Unit,
     onPlayPauseClick: () -> Unit,
     onNextClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -81,6 +83,13 @@ public fun PhonoMiniPlayer(
                 onClick = onClick,
                 modifier = Modifier.weight(1f),
             )
+            IconButton(onClick = onPreviousClick) {
+                Icon(
+                    painter = painterResource(PhonoIcons.Previous),
+                    contentDescription = stringResource(R.string.phono_previous_track),
+                    modifier = Modifier.size(SkipIconSize),
+                )
+            }
             IconButton(onClick = onPlayPauseClick) {
                 Icon(
                     painter = painterResource(if (isPlaying) PhonoIcons.Pause else PhonoIcons.Play),
@@ -92,7 +101,7 @@ public fun PhonoMiniPlayer(
                 Icon(
                     painter = painterResource(PhonoIcons.Next),
                     contentDescription = stringResource(R.string.phono_next_track),
-                    modifier = Modifier.size(22.dp),
+                    modifier = Modifier.size(SkipIconSize),
                 )
             }
         }
@@ -188,6 +197,7 @@ private fun ProgressDisc(
 
 private val RingSize = 50.dp
 private val DiscSize = 44.dp
+private val SkipIconSize = 22.dp
 
 @PreviewLightDark
 @Composable
@@ -201,6 +211,7 @@ private fun PhonoMiniPlayerPreview() {
                 isPlaying = true,
                 progress = { 0.38f },
                 onClick = {},
+                onPreviousClick = {},
                 onPlayPauseClick = {},
                 onNextClick = {},
             )
@@ -211,6 +222,7 @@ private fun PhonoMiniPlayerPreview() {
                 isPlaying = false,
                 progress = { 0.8f },
                 onClick = {},
+                onPreviousClick = {},
                 onPlayPauseClick = {},
                 onNextClick = {},
             )

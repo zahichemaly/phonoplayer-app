@@ -94,6 +94,17 @@ class MiniPlayerViewModelTest {
         assertEquals("Northbound", (viewModel.uiState.value as MiniPlayerUiState.Showing).title)
     }
 
+    @Test
+    fun `previous moves back to the previous song`() = runTest {
+        val viewModel = MiniPlayerViewModel(playback)
+        collect(viewModel)
+        playback.play(listOf(coastline, northbound), startIndex = 1, QueueSource.AllSongs)
+
+        viewModel.onPreviousClick()
+
+        assertEquals("Coastline", (viewModel.uiState.value as MiniPlayerUiState.Showing).title)
+    }
+
     private fun TestScope.collect(viewModel: MiniPlayerViewModel) {
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.progress.collect {} }
