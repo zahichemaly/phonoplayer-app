@@ -32,7 +32,8 @@ public data class AlbumDetailKey(val albumId: Long) : NavKey
 public data class ArtistDetailKey(val artistId: Long) : NavKey
 
 /**
- * Adds the Songs, Albums and Artists tabs and the album and artist pages.
+ * Adds the Songs, Albums and Artists tabs and the album and artist pages,
+ * which slide in over the tab and slide away on Back ([SlidingPage]).
  *
  * @param onOpenAlbum opens an album's page, from the Albums tab or an artist.
  * @param onOpenArtist opens an artist's page, from the Artists tab or an album.
@@ -46,10 +47,10 @@ public fun EntryProviderScope<NavKey>.libraryEntries(
     entry<SongsKey> { SongsRoute() }
     entry<AlbumsKey> { AlbumsRoute(onAlbumClick = onOpenAlbum) }
     entry<ArtistsKey> { ArtistsRoute(onArtistClick = onOpenArtist) }
-    entry<AlbumDetailKey> { key ->
+    entry<AlbumDetailKey>(metadata = SlidingPage) { key ->
         AlbumDetailRoute(albumId = AlbumId(key.albumId), onBackClick = onBack, onArtistClick = onOpenArtist)
     }
-    entry<ArtistDetailKey> { key ->
+    entry<ArtistDetailKey>(metadata = SlidingPage) { key ->
         ArtistDetailRoute(artistId = ArtistId(key.artistId), onBackClick = onBack, onAlbumClick = onOpenAlbum)
     }
 }

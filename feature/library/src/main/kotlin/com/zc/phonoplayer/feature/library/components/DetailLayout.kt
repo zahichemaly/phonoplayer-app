@@ -26,6 +26,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.dropShadow
+import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.shadow.Shadow
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
@@ -60,6 +63,9 @@ internal fun DetailScaffold(
     Box(
         modifier = modifier
             .fillMaxSize()
+            // Marks the page's edge while it slides over the screen behind
+            // (SlidingPage); at rest the shadow falls outside the screen.
+            .dropShadow(RectangleShape, Shadow(radius = PageShadowRadius, color = PhonoTheme.colors.glassShadow))
             .background(MaterialTheme.colorScheme.background),
     ) {
         PhonoAmbientArtwork(
@@ -155,6 +161,8 @@ internal fun SectionTitle(
         overflow = TextOverflow.Ellipsis,
     )
 }
+
+private val PageShadowRadius = 24.dp
 
 /** How far down the cover's light reaches. */
 private val AmbientHeight = 520.dp

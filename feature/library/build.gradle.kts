@@ -10,4 +10,5 @@ android {
 
 dependencies {
     implementation(projects.core.playback)
+    implementation(libs.androidx.navigation3.ui)
 }
