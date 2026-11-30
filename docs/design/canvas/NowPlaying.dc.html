@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Now Playing</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}
+a:hover{color:inherit}
+svg{display:block;flex:none}
+.pp{--bg:#0F0E0D;--surface:#181614;--surface-2:#201D1A;--surface-3:#2B2723;--line:rgba(244,236,224,.14);--text:#F4EEE6;--text-2:#ABA195;--text-3:#8A8177;--accent:#E3AE64;--on-accent:#221707;--accent-soft:rgba(227,174,100,.15);--glass:rgba(34,31,28,.62);--glass-line:rgba(255,240,220,.10);--ambient:.42;background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif}
+.pp.light{--bg:#F4F0EA;--surface:#FFFFFF;--surface-2:#ECE6DE;--surface-3:#E1D9CE;--line:rgba(40,30,20,.14);--text:#1B1714;--text-2:#5E554B;--text-3:#72695E;--accent:#8E5F17;--on-accent:#FFF8EE;--accent-soft:rgba(176,122,40,.14);--glass:rgba(255,252,247,.70);--glass-line:rgba(40,30,20,.10);--ambient:.26}
+.h{font-family:'Space Grotesk',Inter,sans-serif}
+.ib{width:48px;height:48px;border:0;border-radius:50%;padding:0;display:inline-flex;align-items:center;justify-content:center;background:transparent;color:inherit;cursor:pointer;flex:none}
+.disc{position:relative;flex:none;border-radius:50%;overflow:hidden;background:#0B0A0A}
+.disc .rot,.disc .vg,.disc .label,.disc .sheen,.disc .lt{position:absolute;border-radius:50%}
+.disc .rot,.disc .sheen{inset:0}
+.disc .vg{inset:1%;background:radial-gradient(circle closest-side,rgba(0,0,0,0) 0 56%,rgba(255,255,255,.06) 56.5% 57.3%,rgba(0,0,0,0) 57.8% 70%,rgba(255,255,255,.05) 70.5% 71.2%,rgba(0,0,0,0) 71.7% 83%,rgba(255,255,255,.05) 83.5% 84.2%,rgba(0,0,0,0) 84.7% 97%,rgba(255,255,255,.08) 97.5% 98.5%,rgba(0,0,0,0) 99%),repeating-radial-gradient(circle,#0D0C0B 0 1px,#1B1A18 1px 2px)}
+.disc .label{inset:27%;box-shadow:0 0 0 3px rgba(0,0,0,.5),inset 0 0 0 1px rgba(255,255,255,.14)}
+.disc .lt{inset:27%}
+.disc .sheen{background:conic-gradient(from 20deg,rgba(255,255,255,0) 0deg,rgba(255,255,255,.16) 26deg,rgba(255,255,255,0) 58deg,rgba(255,255,255,0) 196deg,rgba(255,255,255,.10) 222deg,rgba(255,255,255,0) 252deg);pointer-events:none}
+.a1{background:radial-gradient(circle at 34% 34%,#F4DCC6 0 17%,rgba(0,0,0,0) 17.5%),radial-gradient(circle at 66% 68%,#C8467C 0 27%,rgba(0,0,0,0) 27.5%),linear-gradient(155deg,#1C2150,#45307A)}
+@keyframes pp-spin{to{transform:rotate(360deg)}}
+.spin{animation:pp-spin 1.8s linear infinite}
+.spin.paused{animation-play-state:paused}
+@media (prefers-reduced-motion:reduce){.spin{animation:none}}
+.seek{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+</style>
+</helmet>
+<div class="pp {{themeClass}}" style="width: 390px; height: 844px; position: relative; overflow: hidden">
+  <div class="a1" aria-hidden="true" style="position: absolute; left: -110px; top: -40px; width: 610px; height: 620px; border-radius: 50%; filter: blur(90px); opacity: var(--ambient)"></div>
+
+  <header style="position: absolute; left: 10px; right: 10px; top: 40px; height: 48px; display: flex; align-items: center; justify-content: space-between">
+    <a class="ib" href="Main.dc.html" aria-label="Close player"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></a>
+    <div style="display: flex; flex-direction: column; align-items: center; gap: 2px">
+      <span style="font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-2)">Playing from album</span>
+      <a href="AlbumDetail.dc.html" style="font-size: 14px; font-weight: 600">Lunar Bloom</a>
+    </div>
+    <button class="ib" aria-label="More options"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1.8" fill="currentColor"></circle><circle cx="12" cy="12" r="1.8" fill="currentColor"></circle><circle cx="12" cy="19" r="1.8" fill="currentColor"></circle></svg></button>
+  </header>
+
+  <div aria-hidden="true" style="position: absolute; left: 33px; top: 120px; width: 324px; height: 324px; border-radius: 50%; box-shadow: 0 34px 70px rgba(0,0,0,.55), 0 0 0 9px rgba(255,255,255,.035)"></div>
+  <div class="disc" role="img" aria-label="Record spinning: Lunar Bloom by Nova Reyes" style="position: absolute; left: 33px; top: 120px; width: 324px; height: 324px">
+    <div class="rot spin {{pausedClass}}" style="animation-duration: {{spinDur}}">
+      <div class="vg"></div>
+      <div class="label a1"></div>
+      <svg class="lt" viewBox="0 0 100 100" aria-hidden="true">
+        <defs><path id="np-label-path" d="M 50,50 m -40.5,0 a 40.5,40.5 0 1,1 81,0 a 40.5,40.5 0 1,1 -81,0"></path></defs>
+        <circle cx="50" cy="50" r="43" fill="none" stroke="rgba(12,10,14,.55)" stroke-width="10"></circle>
+        <text style="font: 700 5.6px 'Space Grotesk', Inter, sans-serif; letter-spacing: 1.1px; fill: #F4E7D6"><textPath href="#np-label-path" textLength="250" lengthAdjust="spacing">NOVA REYES · LUNAR BLOOM · SIDE A · {{rpmLabel}} RPM ·</textPath></text>
+      </svg>
+    </div>
+    <div class="sheen"></div>
+    <div style="position: absolute; left: 50%; top: 50%; width: 14px; height: 14px; transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(circle at 40% 35%, #F2EEE8, #9A948B 70%); box-shadow: 0 1px 3px rgba(0,0,0,.6)"></div>
+  </div>
+
+  <svg aria-hidden="true" width="120" height="290" viewBox="0 0 120 290" style="position: absolute; left: 262px; top: 92px; overflow: visible">
+    <defs>
+      <linearGradient id="np-arm" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9C958B"></stop><stop offset=".5" stop-color="#F1ECE4"></stop><stop offset="1" stop-color="#A39C92"></stop></linearGradient>
+      <radialGradient id="np-brass" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#F6D49A"></stop><stop offset="1" stop-color="#A8742C"></stop></radialGradient>
+    </defs>
+    <circle cx="90" cy="34" r="25" style="fill: var(--surface-3)" stroke="rgba(255,255,255,.08)"></circle>
+    <g style="transform-origin: 90px 34px; transform: rotate({{armDeg}}deg); transition: transform .9s cubic-bezier(.3,.7,.2,1)">
+      <rect x="80" y="2" width="20" height="18" rx="5" fill="#6F6A63"></rect>
+      <path d="M90 34 L87 188 Q86 210 68 232" fill="none" stroke="url(#np-arm)" stroke-width="5.5" stroke-linecap="round"></path>
+      <g transform="translate(64 240) rotate(38)">
+        <rect x="-9" y="-16" width="18" height="30" rx="4" fill="#D9D3CA"></rect>
+        <rect x="-6" y="6" width="12" height="9" rx="2" fill="#1F1D1B"></rect>
+        <path d="M9 -10 L19 -14" stroke="#D9D3CA" stroke-width="3" stroke-linecap="round"></path>
+      </g>
+      <circle cx="90" cy="34" r="13" fill="url(#np-brass)"></circle>
+      <circle cx="90" cy="34" r="4" fill="#5B3F15"></circle>
+    </g>
+  </svg>
+
+  <section style="position: absolute; left: 24px; right: 24px; top: 478px; display: flex; flex-direction: column">
+    <div style="display: flex; align-items: center; gap: 12px">
+      <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+        <h1 class="h" style="margin: 0; font-size: 26px; line-height: 32px; font-weight: 600; letter-spacing: -0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Midnight Arcade</h1>
+        <a href="Artists.dc.html" style="font-size: 16px; color: var(--text-2); font-weight: 500">Nova Reyes</a>
+      </div>
+      <button class="ib" aria-label="Like" aria-pressed="{{likedStr}}" onClick="{{toggleLike}}" style="color: {{likeColor}}; background: var(--glass)">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="{{likeFill}}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5s-7.5-4.4-9.2-9.1C1.6 8 3.6 4.5 7.1 4.5c2 0 3.6 1.1 4.9 2.9 1.3-1.8 2.9-2.9 4.9-2.9 3.5 0 5.5 3.5 4.3 6.9-1.7 4.7-9.2 9.1-9.2 9.1z"></path></svg>
+      </button>
+    </div>
+
+    <div style="position: relative; height: 28px; margin-top: 22px">
+      <div aria-hidden="true" style="position: absolute; left: 0; right: 0; top: 12px; height: 4px; border-radius: 2px; background: var(--line)"></div>
+      <div aria-hidden="true" style="position: absolute; left: 0; top: 12px; height: 4px; border-radius: 2px; background: var(--accent); width: {{pct}}"></div>
+      <div aria-hidden="true" style="position: absolute; top: 7px; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: var(--text); box-shadow: 0 2px 6px rgba(0,0,0,.35); left: {{pct}}"></div>
+      <label style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)" for="np-seek">Seek</label>
+      <input id="np-seek" class="seek" type="range" min="0" max="222" step="1" value="{{pos}}" onInput="{{seek}}" onChange="{{seek}}" aria-valuetext="{{elapsed}} of 3:42">
+    </div>
+    <div style="display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--text-2); font-variant-numeric: tabular-nums; margin-top: 2px">
+      <span>{{elapsed}}</span>
+      <span style="font-size: 10px; font-weight: 700; letter-spacing: 0.08em; padding: 3px 8px; border-radius: 8px; border: 1px solid var(--line); color: var(--text-2)">FLAC · 44.1 KHZ</span>
+      <span>-{{remaining}}</span>
+    </div>
+
+    <div style="display: flex; align-items: center; justify-content: space-between; margin-top: 22px">
+      <button class="ib" aria-label="Shuffle" aria-pressed="false" style="color: var(--text-2)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17h2.2c1.4 0 2.7-.7 3.5-1.9l4.6-6.2c.8-1.2 2.1-1.9 3.5-1.9H21"></path><path d="m18 4 3 3-3 3"></path><path d="M3 7h2.2c1.4 0 2.7.7 3.5 1.9"></path><path d="M21 17h-4.2c-1.4 0-2.7-.7-3.5-1.9"></path><path d="m18 14 3 3-3 3"></path></svg></button>
+      <button class="ib" aria-label="Previous track" style="width: 56px; height: 56px"><svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5.5 8.5 12 18 18.5z" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"></path><rect x="5" y="5" width="2.5" height="14" rx="1.2" fill="currentColor"></rect></svg></button>
+      <button class="ib" aria-label="{{playLabel}}" onClick="{{toggle}}" style="width: 80px; height: 80px; background: var(--accent); color: var(--on-accent); box-shadow: 0 14px 30px rgba(227,174,100,.28)">
+        <sc-if value="{{playing}}" hint-placeholder-val="{{ true }}"><svg width="34" height="34" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4.2" height="14" rx="1.3" fill="currentColor"></rect><rect x="13.8" y="5" width="4.2" height="14" rx="1.3" fill="currentColor"></rect></svg></sc-if>
+        <sc-if value="{{notPlaying}}" hint-placeholder-val="{{ false }}"><svg width="34" height="34" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.6v12.8a1 1 0 0 0 1.52.85l10.4-6.4a1 1 0 0 0 0-1.7L9.52 4.75A1 1 0 0 0 8 5.6z" fill="currentColor"></path></svg></sc-if>
+      </button>
+      <button class="ib" aria-label="Next track" style="width: 56px; height: 56px"><svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5.5 15.5 12 6 18.5z" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"></path><rect x="16.5" y="5" width="2.5" height="14" rx="1.2" fill="currentColor"></rect></svg></button>
+      <button class="ib" aria-label="Repeat all" aria-pressed="true" style="color: var(--accent); position: relative"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m17 2 4 4-4 4"></path><path d="M3 11v-1a4 4 0 0 1 4-4h14"></path><path d="m7 22-4-4 4-4"></path><path d="M21 13v1a4 4 0 0 1-4 4H3"></path></svg><span aria-hidden="true" style="position: absolute; bottom: 4px; left: 50%; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: var(--accent)"></span></button>
+    </div>
+  </section>
+
+  <footer style="position: absolute; left: 16px; right: 16px; bottom: 28px; display: flex; align-items: center; justify-content: space-between; gap: 8px">
+    <button class="ib" aria-label="Output: phone speaker" style="width: 44px; height: 44px; color: var(--text-2)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2.5"></rect><circle cx="12" cy="14" r="3"></circle><path d="M12 7.5h.01"></path></svg></button>
+    <a href="Queue.dc.html" style="flex: 1; min-width: 0; height: 48px; padding: 0 18px; border-radius: 24px; background: var(--glass); border: 1px solid var(--glass-line); display: flex; align-items: center; justify-content: center; gap: 10px; box-sizing: border-box">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h10"></path><path d="M17 14.5v6l4.5-3z" fill="currentColor"></path></svg>
+      <span style="font-size: 13px; color: var(--text-2); white-space: nowrap">Up next</span>
+      <span style="font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Neon Tides</span>
+    </a>
+    <button class="ib" aria-label="Sleep timer" style="width: 44px; height: 44px; color: var(--text-2)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"></path></svg></button>
+  </footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"rpm":{"editor":"enum","options":["33⅓","45","78"],"default":"33⅓"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  componentDidMount() {
+    this.timer = setInterval(() => {
+      const s = this.state || {};
+      if (s.paused) return;
+      const pos = s.pos == null ? 84 : s.pos;
+      this.setState({ pos: pos >= 222 ? 0 : pos + 1 });
+    }, 1000);
+  }
+  componentWillUnmount() {
+    clearInterval(this.timer);
+  }
+  renderVals() {
+    const s = this.state || {};
+    const playing = !s.paused;
+    const liked = s.liked == null ? true : s.liked;
+    const pos = s.pos == null ? 84 : s.pos;
+    const total = 222;
+    const fmt = (t) => Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0');
+    const rpm = this.props.rpm ?? '33⅓';
+    const dur = rpm === '78' ? '0.77s' : rpm === '45' ? '1.33s' : '1.8s';
+    return {
+      themeClass: (this.props.theme ?? 'dark') === 'light' ? 'light' : '',
+      playing: playing,
+      notPlaying: !playing,
+      pausedClass: playing ? '' : 'paused',
+      playLabel: playing ? 'Pause' : 'Play',
+      armDeg: playing ? 0 : -16,
+      spinDur: dur,
+      rpmLabel: rpm,
+      toggle: () => this.setState({ paused: playing }),
+      likedStr: liked ? 'true' : 'false',
+      likeColor: liked ? 'var(--accent)' : 'var(--text)',
+      likeFill: liked ? 'currentColor' : 'none',
+      toggleLike: () => this.setState({ liked: !liked }),
+      pos: pos,
+      pct: (pos / total * 100).toFixed(2) + '%',
+      elapsed: fmt(pos),
+      remaining: fmt(total - pos),
+      seek: (e) => this.setState({ pos: Number(e.target.value) })
+    };
+  }
+}
+</script>
+</body>
+</html>

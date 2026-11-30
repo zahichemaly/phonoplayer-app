@@ -1,0 +1,44 @@
+{
+  "v": 3,
+  "createdOnFiles": {"v": 1, "at": "2026-11-30T12:00:00Z"},
+  "title": "Phonoplayer Screens",
+  "launch": {"view": "canvas"},
+  "pages": [],
+  "boards": {
+    "Main.dc.html": {"x": 0, "y": 0, "w": 390, "h": 844, "title": "Home", "is_interactive": true, "radius": 36},
+    "Songs.dc.html": {"x": 470, "y": 0, "w": 390, "h": 844, "title": "Songs", "is_interactive": true, "radius": 36},
+    "Albums.dc.html": {"x": 940, "y": 0, "w": 390, "h": 844, "title": "Albums", "is_interactive": true, "radius": 36},
+    "Artists.dc.html": {"x": 1410, "y": 0, "w": 390, "h": 844, "title": "Artists", "is_interactive": true, "radius": 36},
+    "Playlists.dc.html": {"x": 1880, "y": 0, "w": 390, "h": 844, "title": "Playlists", "is_interactive": true, "radius": 36},
+    "AlbumDetail.dc.html": {"x": 0, "y": 1264, "w": 390, "h": 844, "title": "Album", "is_interactive": true, "radius": 36},
+    "NowPlaying.dc.html": {"x": 470, "y": 1264, "w": 390, "h": 844, "title": "Now Playing", "is_interactive": true, "radius": 36},
+    "Queue.dc.html": {"x": 940, "y": 1264, "w": 390, "h": 844, "title": "Queue", "is_interactive": true, "radius": 36},
+    "Foundations.dc.html": {"x": 1410, "y": 1264, "w": 860, "h": 844, "title": "Foundations"},
+    "Welcome.dc.html": {"x": 0, "y": 2528, "w": 390, "h": 844, "title": "Welcome", "is_interactive": true, "radius": 36},
+    "Settings.dc.html": {"x": 470, "y": 2528, "w": 390, "h": 844, "title": "Settings", "is_interactive": true, "radius": 36},
+    "HomeLight.dc.html": {"x": 940, "y": 2528, "w": 390, "h": 844, "title": "Home · light", "is_interactive": true, "radius": 36},
+    "NowPlayingLight.dc.html": {"x": 1410, "y": 2528, "w": 390, "h": 844, "title": "Now Playing · light", "is_interactive": true, "radius": 36}
+  },
+  "order": [
+    "Main.dc.html",
+    "Songs.dc.html",
+    "Albums.dc.html",
+    "Artists.dc.html",
+    "Playlists.dc.html",
+    "AlbumDetail.dc.html",
+    "NowPlaying.dc.html",
+    "Queue.dc.html",
+    "Foundations.dc.html",
+    "Welcome.dc.html",
+    "Settings.dc.html",
+    "HomeLight.dc.html",
+    "NowPlayingLight.dc.html"
+  ],
+  "notes": {
+    "t1": {"x": 0, "y": -300, "text": "Library", "kind": "title1", "maxW": 2270},
+    "t2": {"x": 0, "y": 964, "text": "Album, player & queue", "kind": "title1", "maxW": 1330},
+    "t3": {"x": 1410, "y": 964, "text": "Foundations", "kind": "title1", "maxW": 860},
+    "t4": {"x": 0, "y": 2228, "text": "Onboarding, settings & light theme", "kind": "title1", "maxW": 1800}
+  },
+  "designSystems": []
+}

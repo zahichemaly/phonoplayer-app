@@ -13,6 +13,21 @@ Related skills: `edge-to-edge` (insets), `adaptive` (tablets, foldables,
 landscape), `jetpack-compose-performance` (recomposition, jank),
 `navigation-3`, and `app-architecture` (Route/Screen and UiState).
 
+## Approved design
+
+The screens were designed and approved on 2026-11-30. Build to
+**`docs/design/README.md`**: color and type tokens, the `PhonoDisc` artwork
+component, the floating nav bar and mini player, every screen, motion, and
+what isn't designed yet. Exact values are in `docs/design/canvas/`, and the
+spec links the live canvas.
+
+- All artwork is circular and reads as vinyl (`PhonoDisc`). The disc for the
+  current track spins at 33⅓ rpm (1.8 s per turn) and freezes on pause.
+- Brass accent `#E3AE64` (dark) / `#8E5F17` (light) on warm neutrals:
+  background `#0F0E0D` / `#F4F0EA`, cards `#201D1A` / `#ECE6DE`.
+- Space Grotesk for headings, Inter for UI text.
+- Navigation is a floating glass pill with a floating mini player above it.
+
 ## Design system (`:core:designsystem`)
 
 All visual decisions live in one place. Feature code never hard-codes colors,
@@ -30,7 +45,8 @@ font sizes, shapes or ad-hoc dp values for spacing.
   quiet.
 - **Spacing:** a 4/8 dp grid exposed as tokens (for example
   `PhonoTheme.spacing.medium`). Screen gutters 16 dp on phones.
-- **Shape:** generous rounding for cards and artwork from `MaterialTheme.shapes`.
+- **Shape:** generous rounding for cards from `MaterialTheme.shapes`. Artwork
+  is always a circle (`PhonoDisc`).
 - **Components:** prefix design-system components with `Phono`
   (`PhonoTopAppBar`, `PhonoSlider`, `PhonoArtwork`) so they're easy to tell
   apart from raw Material ones. Features use these first and raw Material only

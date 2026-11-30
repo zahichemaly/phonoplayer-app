@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Playlists</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}
+a:hover{color:inherit}
+svg{display:block;flex:none}
+.pp{--bg:#0F0E0D;--surface:#181614;--surface-2:#201D1A;--surface-3:#2B2723;--line:rgba(244,236,224,.10);--text:#F4EEE6;--text-2:#ABA195;--text-3:#8A8177;--accent:#E3AE64;--on-accent:#221707;--accent-soft:rgba(227,174,100,.15);--glass:rgba(34,31,28,.72);--glass-line:rgba(255,240,220,.10);--scrim:15,14,13;--hole:var(--bg);background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif}
+.pp.light{--bg:#F4F0EA;--surface:#FFFFFF;--surface-2:#ECE6DE;--surface-3:#E1D9CE;--line:rgba(40,30,20,.12);--text:#1B1714;--text-2:#5E554B;--text-3:#72695E;--accent:#8E5F17;--on-accent:#FFF8EE;--accent-soft:rgba(176,122,40,.14);--glass:rgba(255,252,247,.80);--glass-line:rgba(40,30,20,.10);--scrim:244,240,234}
+.h{font-family:'Space Grotesk',Inter,sans-serif}
+.ib{width:44px;height:44px;border:0;border-radius:50%;padding:0;display:inline-flex;align-items:center;justify-content:center;background:transparent;color:inherit;cursor:pointer;flex:none}
+.glass{background:var(--glass);backdrop-filter:blur(22px) saturate(1.5);-webkit-backdrop-filter:blur(22px) saturate(1.5);border:1px solid var(--glass-line);box-shadow:0 16px 40px rgba(0,0,0,.40)}
+.pp.light .glass{box-shadow:0 14px 34px rgba(70,45,20,.16)}
+.disc{position:relative;flex:none;border-radius:50%;overflow:hidden;background:#0D0C0B;box-shadow:0 12px 28px rgba(0,0,0,.38),inset 0 0 0 1px rgba(255,255,255,.07)}
+.pp.light .disc{box-shadow:0 12px 26px rgba(70,45,20,.22),inset 0 0 0 1px rgba(0,0,0,.08)}
+.disc .art,.disc .rot,.disc .pg,.disc .sheen,.disc .ring,.disc .vg,.disc .label,.disc .hole,.disc .plabel{position:absolute;border-radius:50%}
+.disc .art,.disc .rot,.disc .pg,.disc .sheen{inset:0}
+.disc .pg{background:repeating-radial-gradient(circle,rgba(0,0,0,0) 0 1.6px,rgba(0,0,0,.13) 1.6px 2.6px)}
+.disc .plabel{inset:31%;background:#F3EBDD;color:#2A221A;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:'Space Grotesk',Inter,sans-serif;font-weight:700;box-shadow:0 0 0 1.5px rgba(0,0,0,.25)}
+.disc .sheen{background:conic-gradient(from 25deg,rgba(255,255,255,0) 0deg,rgba(255,255,255,.17) 28deg,rgba(255,255,255,0) 62deg,rgba(255,255,255,0) 200deg,rgba(255,255,255,.11) 228deg,rgba(255,255,255,0) 258deg);pointer-events:none}
+.disc .hole{left:50%;top:50%;width:9%;height:9%;transform:translate(-50%,-50%);background:#0F0E0D;box-shadow:inset 0 1px 2px rgba(0,0,0,.6)}
+.a1{background:radial-gradient(circle at 34% 34%,#F4DCC6 0 17%,rgba(0,0,0,0) 17.5%),radial-gradient(circle at 66% 68%,#C8467C 0 27%,rgba(0,0,0,0) 27.5%),linear-gradient(155deg,#1C2150,#45307A)}
+.v1{background:radial-gradient(circle closest-side,#F7CF7A,#C98F2E 80%,#8E5E16)}
+.v2{background:radial-gradient(circle closest-side,#4A70D6,#1C2C6B 85%)}
+.v3{background:radial-gradient(circle closest-side,#B3D0A9,#5F8A5B 85%)}
+.v4{background:radial-gradient(circle closest-side,#FF8462,#B8321A 85%)}
+.v5{background:radial-gradient(circle closest-side,#B999FF,#5B34B8 85%)}
+@keyframes pp-spin{to{transform:rotate(360deg)}}
+.spin{animation:pp-spin 1.8s linear infinite}
+.spin.paused{animation-play-state:paused}
+@media (prefers-reduced-motion:reduce){.spin{animation:none}}
+</style>
+</helmet>
+<div class="pp {{themeClass}}" style="width: 390px; height: 844px; position: relative; overflow: hidden">
+  <main style="position: absolute; inset: 0; padding: 56px 16px 0; box-sizing: border-box; display: flex; flex-direction: column">
+    <header style="display: flex; align-items: flex-end; justify-content: space-between; gap: 12px">
+      <div style="display: flex; flex-direction: column; gap: 2px">
+        <h1 class="h" style="margin: 0; font-size: 32px; line-height: 38px; font-weight: 600; letter-spacing: -0.02em">Playlists</h1>
+        <span style="font-size: 13px; font-weight: 500; color: var(--text-2)">5 playlists</span>
+      </div>
+      <button class="ib" aria-label="New playlist" style="background: var(--accent); color: var(--on-accent)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button>
+    </header>
+
+    <section aria-label="Liked songs" style="position: relative; height: 152px; margin-top: 20px; border-radius: 28px; overflow: hidden; background: var(--surface-2); flex: none">
+      <div aria-hidden="true" style="position: absolute; inset: 0; background: radial-gradient(circle at 85% 50%, rgba(227,174,100,.30), rgba(227,174,100,0) 60%)"></div>
+      <div class="disc v1" aria-hidden="true" style="position: absolute; width: 184px; height: 184px; right: -46px; top: -16px">
+        <div class="pg"></div>
+        <div class="plabel"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.4-9.2-9.1C1.6 8 3.6 4.5 7.1 4.5c2 0 3.6 1.1 4.9 2.9 1.3-1.8 2.9-2.9 4.9-2.9 3.5 0 5.5 3.5 4.3 6.9-1.7 4.7-9.2 9.1-9.2 9.1z" fill="#B8321A"></path></svg></div>
+        <div class="sheen"></div>
+      </div>
+      <div style="position: absolute; left: 20px; top: 20px; bottom: 20px; width: 190px; display: flex; flex-direction: column; justify-content: space-between">
+        <div style="display: flex; flex-direction: column; gap: 4px">
+          <h2 class="h" style="margin: 0; font-size: 24px; line-height: 30px; font-weight: 600; letter-spacing: -0.02em">Liked songs</h2>
+          <span style="font-size: 13px; color: var(--text-2)">86 songs · 5 h 41 min</span>
+        </div>
+        <div style="display: flex; gap: 8px">
+          <button aria-label="Play liked songs" class="ib" style="background: var(--accent); color: var(--on-accent)"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.6v12.8a1 1 0 0 0 1.52.85l10.4-6.4a1 1 0 0 0 0-1.7L9.52 4.75A1 1 0 0 0 8 5.6z" fill="currentColor"></path></svg></button>
+          <button aria-label="Shuffle liked songs" class="ib" style="background: var(--surface-3)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17h2.2c1.4 0 2.7-.7 3.5-1.9l4.6-6.2c.8-1.2 2.1-1.9 3.5-1.9H21"></path><path d="m18 4 3 3-3 3"></path><path d="M3 7h2.2c1.4 0 2.7.7 3.5 1.9"></path><path d="M21 17h-4.2c-1.4 0-2.7-.7-3.5-1.9"></path><path d="m18 14 3 3-3 3"></path></svg></button>
+        </div>
+      </div>
+    </section>
+
+    <div style="display: flex; align-items: baseline; justify-content: space-between; margin-top: 26px">
+      <h2 class="h" style="margin: 0; font-size: 20px; font-weight: 600; letter-spacing: -0.01em">Made by you</h2>
+      <button style="height: 32px; padding: 0 4px; border: 0; background: transparent; color: var(--text-2); font: 500 13px Inter, sans-serif; cursor: pointer">Recently updated</button>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 16px; row-gap: 22px; margin-top: 16px">
+      <sc-for list="{{playlists}}" as="p" hint-placeholder-count="4">
+        <a href="AlbumDetail.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 10px; min-width: 0">
+          <div class="disc {{p.vinyl}}" style="width: 140px; height: 140px">
+            <div class="pg"></div>
+            <div class="plabel" style="gap: 15px">
+              <span style="font-size: 13px; line-height: 13px; letter-spacing: 0.04em">{{p.initials}}</span>
+              <span style="font-size: 6px; line-height: 6px; font-weight: 600; letter-spacing: 0.12em; opacity: .7">{{p.count}} SONGS</span>
+            </div>
+            <div class="sheen"></div><div class="hole"></div>
+          </div>
+          <div style="display: flex; flex-direction: column; align-items: center; gap: 2px; width: 100%; min-width: 0">
+            <span style="font-size: 15px; font-weight: 600; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{p.name}}</span>
+            <span style="font-size: 13px; color: var(--text-2)">{{p.count}} songs</span>
+          </div>
+        </a>
+      </sc-for>
+    </div>
+  </main>
+
+  <div aria-hidden="true" style="position: absolute; left: 0; right: 0; bottom: 0; height: 200px; background: linear-gradient(to bottom, rgba(var(--scrim),0), rgba(var(--scrim),.9) 60%); pointer-events: none"></div>
+
+  <div class="glass" style="position: absolute; left: 16px; right: 16px; bottom: 94px; height: 64px; border-radius: 32px; display: flex; align-items: center; gap: 2px; padding: 0 8px 0 7px; box-sizing: border-box">
+    <a href="NowPlaying.dc.html" aria-label="Open player, Midnight Arcade by Nova Reyes" style="flex: 1; min-width: 0; height: 56px; display: flex; align-items: center; gap: 12px">
+      <div aria-hidden="true" style="width: 50px; height: 50px; border-radius: 50%; flex: none; display: flex; align-items: center; justify-content: center; background: conic-gradient(var(--accent) 0 38%, var(--line) 38% 100%)">
+        <div class="disc" style="width: 44px; height: 44px; box-shadow: none">
+          <div class="rot spin {{pausedClass}}"><div class="art a1"></div><div class="pg"></div></div>
+          <div class="sheen"></div><div class="hole" style="width: 11%; height: 11%; top: 50%; background: var(--bg)"></div>
+        </div>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 2px; min-width: 0">
+        <span style="font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Midnight Arcade</span>
+        <span style="font-size: 12px; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Nova Reyes</span>
+      </div>
+    </a>
+    <button class="ib" aria-label="{{playLabel}}" onClick="{{toggle}}">
+      <sc-if value="{{playing}}" hint-placeholder-val="{{ true }}"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4.2" height="14" rx="1.3" fill="currentColor"></rect><rect x="13.8" y="5" width="4.2" height="14" rx="1.3" fill="currentColor"></rect></svg></sc-if>
+      <sc-if value="{{notPlaying}}" hint-placeholder-val="{{ false }}"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.6v12.8a1 1 0 0 0 1.52.85l10.4-6.4a1 1 0 0 0 0-1.7L9.52 4.75A1 1 0 0 0 8 5.6z" fill="currentColor"></path></svg></sc-if>
+    </button>
+    <button class="ib" aria-label="Next track"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5.5 15.5 12 6 18.5z" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"></path><rect x="16.5" y="5" width="2.5" height="14" rx="1.2" fill="currentColor"></rect></svg></button>
+  </div>
+
+  <nav aria-label="Main" class="glass" style="position: absolute; left: 16px; right: 16px; bottom: 20px; height: 64px; border-radius: 32px; display: flex; align-items: center; justify-content: space-between; padding: 0 8px; box-sizing: border-box">
+    <a href="Main.dc.html" aria-label="Home" style="width: 52px; height: 48px; border-radius: 24px; display: flex; align-items: center; justify-content: center; color: var(--text-2)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.2 12 3l9 7.2V20a1 1 0 0 1-1 1h-5.5v-6h-5v6H4a1 1 0 0 1-1-1z"></path></svg></a>
+    <a href="Songs.dc.html" aria-label="Songs" style="width: 52px; height: 48px; border-radius: 24px; display: flex; align-items: center; justify-content: center; color: var(--text-2)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13"></path><circle cx="6.5" cy="18" r="2.5"></circle><circle cx="17.5" cy="16" r="2.5"></circle></svg></a>
+    <a href="Albums.dc.html" aria-label="Albums" style="width: 52px; height: 48px; border-radius: 24px; display: flex; align-items: center; justify-content: center; color: var(--text-2)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="3"></circle></svg></a>
+    <a href="Artists.dc.html" aria-label="Artists" style="width: 52px; height: 48px; border-radius: 24px; display: flex; align-items: center; justify-content: center; color: var(--text-2)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"></path></svg></a>
+    <a href="Playlists.dc.html" aria-current="page" style="height: 48px; padding: 0 16px 0 12px; border-radius: 24px; background: var(--accent-soft); color: var(--accent); display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h12M3 12h9M3 18h9"></path><path d="M20 16V5"></path><circle cx="17.5" cy="16.5" r="2.5"></circle></svg>Playlists</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const playing = !(this.state && this.state.paused);
+    return {
+      themeClass: (this.props.theme ?? 'dark') === 'light' ? 'light' : '',
+      playing: playing,
+      notPlaying: !playing,
+      pausedClass: playing ? '' : 'paused',
+      playLabel: playing ? 'Pause' : 'Play',
+      toggle: () => this.setState({ paused: playing }),
+      playlists: [
+        { vinyl: 'v2', name: 'Late Night Drive', initials: 'LN', count: 24 },
+        { vinyl: 'v3', name: 'Sunday Morning', initials: 'SM', count: 31 },
+        { vinyl: 'v4', name: 'Run Club', initials: 'RC', count: 40 },
+        { vinyl: 'v5', name: 'Deep Focus', initials: 'DF', count: 52 }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>
