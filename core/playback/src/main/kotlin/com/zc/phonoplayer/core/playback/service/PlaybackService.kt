@@ -57,7 +57,7 @@ internal class PlaybackService : MediaLibraryService() {
             .setHandleAudioBecomingNoisy(true)
             .setWakeMode(C.WAKE_MODE_LOCAL)
             .build()
-        player.setShuffleOrder(StartFirstShuffleOrder())
+        player.shuffleOrder = StartFirstShuffleOrder()
         player.addListener(ShuffleFromCurrentSong(player))
 
         session = MediaLibrarySession.Builder(this, player, PlaybackSessionCallback(libraryRepository, scope))
@@ -94,7 +94,7 @@ private class ShuffleFromCurrentSong(private val player: ExoPlayer) : Player.Lis
     override fun onShuffleModeEnabledChanged(shuffleModeEnabled: Boolean) {
         val count = player.mediaItemCount
         if (shuffleModeEnabled && count > 0) {
-            player.setShuffleOrder(StartFirstShuffleOrder.startingWith(player.currentMediaItemIndex, count))
+            player.shuffleOrder = StartFirstShuffleOrder.startingWith(player.currentMediaItemIndex, count)
         }
     }
 }
