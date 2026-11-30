@@ -135,6 +135,18 @@ internal val SpindleLight = Color(0xFFF2EEE8)
 internal val SpindleDark = Color(0xFF9A948B)
 internal val LikedRed = Color(0xFFB8321A)
 
+// Now Playing turntable (NowPlaying.dc.html). The same in both themes.
+internal val RingLabelBand = Color(0x8C0C0A0E) // rgba(12,10,14,.55)
+internal val RingLabelInk = Color(0xFFF4E7D6)
+internal val TonearmSilverDark = Color(0xFF9C958B)
+internal val TonearmSilverLight = Color(0xFFF1ECE4)
+internal val TonearmSilverEdge = Color(0xFFA39C92)
+internal val TonearmCounterweight = Color(0xFF6F6A63)
+internal val TonearmHeadshell = Color(0xFFD9D3CA)
+internal val TonearmCartridge = Color(0xFF1F1D1B)
+internal val TonearmPivotDark = Color(0xFFA8742C)
+internal val TonearmPivotCenter = Color(0xFF5B3F15)
+
 // Colored vinyl, center to edge (`.v1`–`.v5` in Playlists.dc.html).
 internal val VinylGoldStops = arrayOf(0f to Color(0xFFF7CF7A), 0.8f to Color(0xFFC98F2E), 1f to Color(0xFF8E5E16))
 internal val VinylBlueStops = arrayOf(0f to Color(0xFF4A70D6), 0.85f to Color(0xFF1C2C6B))

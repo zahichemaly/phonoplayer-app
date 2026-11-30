@@ -27,10 +27,17 @@ UI (ViewModels) ──► PlaybackController (interface, :core:playback)
   releases the `ExoPlayer`. Nothing else holds a player.
 - **The UI never sees Media3 types.** ViewModels depend on the
   `PlaybackController` interface, which exposes `nowPlaying: StateFlow<NowPlaying?>`
-  (song + isPlaying) and `progress: StateFlow<PlaybackProgress>` (position,
-  duration; ticks only while playing and collected), and commands
-  (`play(songs, startIndex)` keeps the shuffle mode, `playInOrder`, `shuffle`,
-  `togglePlayPause`, `skipToNext`, `skipToPrevious`, `seekTo`). Its
+  (song + isPlaying), `progress: StateFlow<PlaybackProgress>` (position,
+  duration; ticks only while playing and collected), `queue: StateFlow<QueueState>`
+  (up next in play order, the next song, the `QueueSource`, shuffle and
+  `RepeatMode`) and `audioFormat: StateFlow<AudioFormat?>` (codec and sample
+  rate, from the selected track), and commands (`play(songs, startIndex, source)`
+  keeps the shuffle mode, `playInOrder`, `shuffle`, `togglePlayPause`,
+  `skipToNext`, `skipToPrevious`, `seekTo`, `setShuffleEnabled`,
+  `setRepeatMode`, `skipToUpNext`, `moveUpNext`). The queue's source travels in
+  the player's playlist metadata. `moveUpNext` is a custom session command
+  (`QueueCommands`), because moving within the shuffled order means replacing
+  ExoPlayer's shuffle order, which only the service can do. Its
   implementation, `MediaControllerPlaybackController`, connects a
   `MediaController` while the state is collected, sends song IDs only, and the
   session callback resolves them to `MediaItem`s through

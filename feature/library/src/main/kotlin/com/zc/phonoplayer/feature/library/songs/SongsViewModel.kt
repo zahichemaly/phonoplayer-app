@@ -8,6 +8,7 @@ import com.zc.phonoplayer.core.model.Song
 import com.zc.phonoplayer.core.model.SongId
 import com.zc.phonoplayer.core.model.SortOrder
 import com.zc.phonoplayer.core.playback.PlaybackController
+import com.zc.phonoplayer.core.playback.QueueSource
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.SharingStarted
@@ -48,19 +49,19 @@ internal class SongsViewModel @Inject constructor(
 
     /** Play: the list as shown, from the top, shuffle off. */
     fun onPlayClick() {
-        shownSongs()?.let(playbackController::playInOrder)
+        shownSongs()?.let { playbackController.playInOrder(it, QueueSource.AllSongs) }
     }
 
     /** Shuffle: the list as shown, shuffle on. */
     fun onShuffleClick() {
-        shownSongs()?.let(playbackController::shuffle)
+        shownSongs()?.let { playbackController.shuffle(it, QueueSource.AllSongs) }
     }
 
     /** A row: the list as shown, from that song, keeping shuffle as it is. */
     fun onSongClick(song: Song) {
         val songs = shownSongs() ?: return
         val index = songs.indexOfFirst { it.id == song.id }
-        if (index >= 0) playbackController.play(songs, index)
+        if (index >= 0) playbackController.play(songs, index, QueueSource.AllSongs)
     }
 
     private fun shownSongs(): List<Song>? =
