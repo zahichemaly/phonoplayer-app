@@ -108,9 +108,8 @@ Built on `develop`:
     song row.
 19. **Localization**: a string review, translations, and a right-to-left
     layout check.
-20. **Real backdrop blur on glass** (Haze) and dependency upgrades (Kotlin,
-    Compose BOM, Coil, coroutines, serialization) once AGP bundles Kotlin
-    2.4.
+20. **Real backdrop blur on glass** (Haze). The project is now on Kotlin
+    2.4.10 with the latest stable libraries, so nothing blocks it.
 
 ## P2: later
 

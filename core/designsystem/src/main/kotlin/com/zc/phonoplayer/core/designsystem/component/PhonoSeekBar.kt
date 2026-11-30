@@ -7,9 +7,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -33,7 +33,6 @@ import com.zc.phonoplayer.core.designsystem.preview.PhonoPreviewSurface
  * @param valueDescription what the position means, read by screen readers:
  *   "1:24 of 3:42".
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 public fun PhonoSeekBar(
     fraction: Float,
@@ -42,12 +41,18 @@ public fun PhonoSeekBar(
     valueDescription: String? = null,
 ) {
     var dragged by remember { mutableStateOf<Float?>(null) }
+    val state = remember { SliderState() }
+    // Follows playback, except while the thumb is held.
+    state.value = dragged ?: fraction.coerceIn(0f, 1f)
     val active = MaterialTheme.colorScheme.primary
     val inactive = MaterialTheme.colorScheme.outlineVariant
     val thumbColor = MaterialTheme.colorScheme.onSurface
     Slider(
-        value = dragged ?: fraction.coerceIn(0f, 1f),
-        onValueChange = { dragged = it },
+        state = state,
+        onValueChange = {
+            dragged = it
+            state.value = it
+        },
         modifier = modifier.semantics { if (valueDescription != null) stateDescription = valueDescription },
         onValueChangeFinished = {
             dragged?.let(onSeek)
@@ -61,7 +66,7 @@ public fun PhonoSeekBar(
                     .background(thumbColor, CircleShape),
             )
         },
-        track = { state ->
+        track = { sliderState ->
             Canvas(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -69,8 +74,8 @@ public fun PhonoSeekBar(
             ) {
                 val corner = CornerRadius(size.height / 2f)
                 drawRoundRect(inactive, cornerRadius = corner)
-                val range = state.valueRange
-                val filled = ((state.value - range.start) / (range.endInclusive - range.start)).coerceIn(0f, 1f)
+                val range = sliderState.trackRange
+                val filled = ((sliderState.value - range.start) / (range.endInclusive - range.start)).coerceIn(0f, 1f)
                 drawRoundRect(active, size = Size(size.width * filled, size.height), cornerRadius = corner)
             }
         },

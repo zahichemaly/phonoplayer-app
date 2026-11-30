@@ -11,7 +11,9 @@ import org.gradle.api.JavaVersion
 internal fun configureKotlinAndroid(extension: CommonExtension) {
     extension.apply {
         compileSdk {
-            version = release(PhonoplayerSdk.COMPILE)
+            version = release(PhonoplayerSdk.COMPILE) {
+                minorApiLevel = PhonoplayerSdk.COMPILE_MINOR
+            }
         }
         defaultConfig.minSdk = PhonoplayerSdk.MIN
         compileOptions.sourceCompatibility = JavaVersion.VERSION_11

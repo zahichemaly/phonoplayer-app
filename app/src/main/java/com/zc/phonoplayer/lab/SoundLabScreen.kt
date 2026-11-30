@@ -25,6 +25,7 @@ import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderState
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Switch
@@ -111,7 +112,7 @@ fun SoundLabScreen(vm: SoundLabViewModel = viewModel()) {
             itemsIndexed(vm.tracks) { index, track ->
                 val current = index == vm.currentIndex
                 ListItem(
-                    headlineContent = { Text(track.title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                    onClick = { vm.play(index) },
                     leadingContent = {
                         if (current) {
                             Icon(painterResource(R.drawable.ic_play), contentDescription = "Current track")
@@ -119,8 +120,9 @@ fun SoundLabScreen(vm: SoundLabViewModel = viewModel()) {
                             Text("${index + 1}", style = MaterialTheme.typography.labelLarge)
                         }
                     },
-                    modifier = Modifier.clickable { vm.play(index) },
-                )
+                ) {
+                    Text(track.title, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
             }
         }
     }
@@ -144,9 +146,14 @@ private fun NowPlayingCard(vm: SoundLabViewModel) {
     ElevatedCard(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp)) {
             Text(title, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            val seek = remember(duration) { SliderState(trackRange = 0f..maxOf(duration, 1f)) }
+            seek.value = dragMs ?: positionMs.toFloat().coerceIn(0f, maxOf(duration, 1f))
             Slider(
-                value = dragMs ?: positionMs.toFloat().coerceIn(0f, maxOf(duration, 1f)),
-                onValueChange = { dragMs = it },
+                state = seek,
+                onValueChange = {
+                    dragMs = it
+                    seek.value = it
+                },
                 onValueChangeFinished = {
                     dragMs?.let {
                         vm.seekTo(it.toLong())
@@ -154,7 +161,6 @@ private fun NowPlayingCard(vm: SoundLabViewModel) {
                     }
                     dragMs = null
                 },
-                valueRange = 0f..maxOf(duration, 1f),
                 enabled = duration > 0f,
             )
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
@@ -272,7 +278,15 @@ private fun AmountSlider(label: String, value: Float, hint: String? = null, onCh
         if (hint != null) {
             Text(hint, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        Slider(value = value, onValueChange = onChange)
+        val state = remember { SliderState() }
+        state.value = value
+        Slider(
+            state = state,
+            onValueChange = {
+                state.value = it
+                onChange(it)
+            },
+        )
     }
 }
 

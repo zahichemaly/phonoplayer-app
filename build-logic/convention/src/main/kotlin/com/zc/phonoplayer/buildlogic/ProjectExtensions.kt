@@ -11,6 +11,9 @@ internal val Project.libs: VersionCatalog
 /** SDK levels and bytecode version shared by every Android module. */
 internal object PhonoplayerSdk {
     const val COMPILE = 37
+
+    /** Android 17 QPR1 (API 37.1): Compose 1.13 needs it to compile against. */
+    const val COMPILE_MINOR = 1
     const val TARGET = 37
     const val MIN = 27
 }
