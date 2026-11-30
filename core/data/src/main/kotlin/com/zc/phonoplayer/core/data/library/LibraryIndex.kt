@@ -5,6 +5,7 @@ import com.zc.phonoplayer.core.model.AlbumId
 import com.zc.phonoplayer.core.model.Artist
 import com.zc.phonoplayer.core.model.ArtistId
 import com.zc.phonoplayer.core.model.Song
+import com.zc.phonoplayer.core.model.SongId
 import java.text.Collator
 import kotlin.time.Duration
 
@@ -17,6 +18,8 @@ internal class LibraryIndex(
     val songs: List<Song>,
     collator: Collator = Collator.getInstance(),
 ) {
+    private val songsById: Map<SongId, Song> = songs.associateBy(Song::id)
+
     private val songsByAlbum: Map<AlbumId, List<Song>> = songs
         .groupBy(Song::albumId)
         .mapValues { (_, albumSongs) -> albumSongs.sortedWith(trackOrder(collator)) }
@@ -47,6 +50,8 @@ internal class LibraryIndex(
             )
         }
         .sortedWith(artistOrder(collator))
+
+    fun song(id: SongId): Song? = songsById[id]
 
     fun album(id: AlbumId): Album? = albumsById[id]
 

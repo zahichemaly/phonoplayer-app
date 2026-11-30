@@ -7,3 +7,7 @@ android {
     namespace = "com.zc.phonoplayer.feature.library"
     resourcePrefix = "library_"
 }
+
+dependencies {
+    implementation(projects.core.playback)
+}

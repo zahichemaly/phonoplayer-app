@@ -6,11 +6,13 @@ import com.zc.phonoplayer.core.model.AlbumId
 import com.zc.phonoplayer.core.model.Artist
 import com.zc.phonoplayer.core.model.ArtistId
 import com.zc.phonoplayer.core.model.Song
+import com.zc.phonoplayer.core.model.SongId
 import com.zc.phonoplayer.core.model.SortOrder
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
 /**
@@ -20,7 +22,8 @@ import kotlinx.coroutines.flow.map
  *
  * Unlike the real repository it doesn't derive albums and artists from songs,
  * and it sorts simply: titles and artists A–Z ignoring case, or newest first.
- * [observeArtistAlbums] needs both songs and albums sent.
+ * [observeArtistAlbums] needs both songs and albums sent. [getSongs] waits
+ * until songs are sent, like the real repository waits for the library.
  */
 public class FakeLibraryRepository : LibraryRepository {
 
@@ -67,5 +70,10 @@ public class FakeLibraryRepository : LibraryRepository {
     override fun observeArtistAlbums(id: ArtistId): Flow<List<Album>> = combine(songs, albums) { songs, albums ->
         val albumIds = songs.filter { it.artistId == id }.mapTo(HashSet(), Song::albumId)
         albums.filter { it.id in albumIds }
+    }
+
+    override suspend fun getSongs(ids: List<SongId>): List<Song> {
+        val songsById = songs.first().associateBy(Song::id)
+        return ids.mapNotNull(songsById::get)
     }
 }

@@ -1,4 +1,4 @@
-package com.zc.phonoplayer.audio
+package com.zc.phonoplayer.core.playback.effect
 
 import androidx.annotation.OptIn
 import androidx.media3.common.C
@@ -20,11 +20,11 @@ import kotlin.math.roundToInt
  * crossfaded bypass, because adding or removing processors at runtime causes dropouts.
  */
 @OptIn(UnstableApi::class)
-class GramophoneAudioProcessor : BaseAudioProcessor() {
+public class GramophoneAudioProcessor : BaseAudioProcessor() {
 
     /** Read on the playback thread, written from the UI. */
     @Volatile
-    var params: GramophoneParams = GramophoneParams()
+    public var params: GramophoneParams = GramophoneParams()
 
     private var dsp: GramophoneDsp? = null
     private var scratch = FloatArray(0)
@@ -37,21 +37,22 @@ class GramophoneAudioProcessor : BaseAudioProcessor() {
     }
 
     override fun queueInput(inputBuffer: ByteBuffer) {
-        val samples = inputBuffer.remaining() / 2
+        val samples = inputBuffer.remaining() / BYTES_PER_SAMPLE
         if (samples == 0) return
         val format = inputAudioFormat
         val dsp = dsp ?: GramophoneDsp(format.sampleRate, format.channelCount).also { dsp = it }
 
         if (scratch.size < samples) scratch = FloatArray(samples)
         val buf = scratch
-        for (i in 0 until samples) buf[i] = inputBuffer.getShort() / 32_768f
+        for (i in 0 until samples) buf[i] = inputBuffer.getShort() / PCM16_SCALE
 
         dsp.params = params
         dsp.process(buf, samples / format.channelCount)
 
-        val output = replaceOutputBuffer(samples * 2)
+        val output = replaceOutputBuffer(samples * BYTES_PER_SAMPLE)
         for (i in 0 until samples) {
-            output.putShort((buf[i] * 32_768f).roundToInt().coerceIn(-32_768, 32_767).toShort())
+            val sample = (buf[i] * PCM16_SCALE).roundToInt().coerceIn(Short.MIN_VALUE.toInt(), Short.MAX_VALUE.toInt())
+            output.putShort(sample.toShort())
         }
         output.flip()
     }
@@ -71,5 +72,12 @@ class GramophoneAudioProcessor : BaseAudioProcessor() {
     override fun onReset() {
         dsp = null
         scratch = FloatArray(0)
+    }
+
+    private companion object {
+        const val BYTES_PER_SAMPLE = 2
+
+        /** Full scale of 16-bit PCM: samples map to and from -1..1 floats. */
+        const val PCM16_SCALE = 32_768f
     }
 }

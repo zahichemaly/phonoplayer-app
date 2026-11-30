@@ -1,4 +1,4 @@
-package com.zc.phonoplayer.audio
+package com.zc.phonoplayer.core.playback.effect
 
 import android.content.Context
 import androidx.annotation.OptIn
@@ -8,11 +8,15 @@ import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.audio.AudioSink
 import androidx.media3.exoplayer.audio.DefaultAudioSink
 
-/** Builds ExoPlayer's audio sink with [processor] in its processing chain. */
+/**
+ * Builds ExoPlayer's audio sink with [processors] in its processing chain, in
+ * order. The player doesn't know which effects they are. Float output stays
+ * off, so the processors get 16-bit PCM.
+ */
 @OptIn(UnstableApi::class)
-class GramophoneRenderersFactory(
+public class EffectsRenderersFactory(
     context: Context,
-    private val processor: AudioProcessor,
+    private val processors: List<AudioProcessor>,
 ) : DefaultRenderersFactory(context) {
 
     override fun buildAudioSink(
@@ -21,6 +25,6 @@ class GramophoneRenderersFactory(
         enableAudioTrackPlaybackParams: Boolean,
     ): AudioSink =
         DefaultAudioSink.Builder(context)
-            .setAudioProcessors(arrayOf(processor))
+            .setAudioProcessors(processors.toTypedArray())
             .build()
 }

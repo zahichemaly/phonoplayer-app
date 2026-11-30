@@ -13,6 +13,7 @@ import com.zc.phonoplayer.core.model.AlbumId
 import com.zc.phonoplayer.core.model.Artist
 import com.zc.phonoplayer.core.model.ArtistId
 import com.zc.phonoplayer.core.model.Song
+import com.zc.phonoplayer.core.model.SongId
 import com.zc.phonoplayer.core.model.SortOrder
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
@@ -20,11 +21,13 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.shareIn
+import kotlinx.coroutines.withContext
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -65,6 +68,11 @@ internal class MediaStoreLibraryRepository @Inject constructor(
     override fun observeAlbumSongs(id: AlbumId): Flow<List<Song>> = select { it.albumSongs(id) }
 
     override fun observeArtistAlbums(id: ArtistId): Flow<List<Album>> = select { it.artistAlbums(id) }
+
+    override suspend fun getSongs(ids: List<SongId>): List<Song> {
+        val library = index.first()
+        return withContext(defaultDispatcher) { ids.mapNotNull(library::song) }
+    }
 
     private fun <T> select(transform: (LibraryIndex) -> T): Flow<T> =
         index.map(transform).distinctUntilChanged().flowOn(defaultDispatcher)

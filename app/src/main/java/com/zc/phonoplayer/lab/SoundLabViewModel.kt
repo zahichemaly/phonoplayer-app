@@ -19,8 +19,8 @@ import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
-import com.zc.phonoplayer.audio.GramophoneAudioProcessor
-import com.zc.phonoplayer.audio.GramophoneRenderersFactory
+import com.zc.phonoplayer.core.playback.effect.EffectsRenderersFactory
+import com.zc.phonoplayer.core.playback.effect.GramophoneAudioProcessor
 import com.zc.phonoplayer.dsp.GramophoneParams
 
 /**
@@ -36,7 +36,7 @@ class SoundLabViewModel(application: Application) : AndroidViewModel(application
 
     private val processor = GramophoneAudioProcessor()
 
-    val player: ExoPlayer = ExoPlayer.Builder(application, GramophoneRenderersFactory(application, processor))
+    val player: ExoPlayer = ExoPlayer.Builder(application, EffectsRenderersFactory(application, listOf(processor)))
         .build()
         .apply {
             setAudioAttributes(

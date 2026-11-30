@@ -6,6 +6,7 @@ import com.zc.phonoplayer.core.data.testdoubles.FakeLocalMusicSource
 import com.zc.phonoplayer.core.model.AlbumId
 import com.zc.phonoplayer.core.model.ArtistId
 import com.zc.phonoplayer.core.model.Song
+import com.zc.phonoplayer.core.model.SongId
 import com.zc.phonoplayer.core.model.SortOrder
 import com.zc.phonoplayer.core.testing.data.testSong
 import com.zc.phonoplayer.core.testing.permission.FakeAudioPermission
@@ -132,6 +133,23 @@ class MediaStoreLibraryRepositoryTest {
         repository.observeArtistAlbums(ArtistId(1)).test {
             assertEquals(listOf(AlbumId(2), AlbumId(1)), awaitItem().map { it.id })
         }
+    }
+
+    @Test
+    fun `finds songs by ID in the order asked, skipping songs not in the library`() = runTest {
+        musicSource.send(listOf(testSong(1), testSong(2), testSong(3)))
+
+        val songs = repository().getSongs(listOf(SongId(3), SongId(9), SongId(1), SongId(3)))
+
+        assertEquals(listOf(3L, 1L, 3L), songs.map { it.id.value })
+    }
+
+    @Test
+    fun `finds no songs while audio access is denied`() = runTest {
+        audioPermission.setGranted(false)
+        musicSource.send(listOf(testSong(1)))
+
+        assertEquals(emptyList<Song>(), repository().getSongs(listOf(SongId(1))))
     }
 
     @Test

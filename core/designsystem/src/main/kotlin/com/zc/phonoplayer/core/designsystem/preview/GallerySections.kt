@@ -27,6 +27,7 @@ import com.zc.phonoplayer.core.designsystem.component.PhonoDisc
 import com.zc.phonoplayer.core.designsystem.component.PhonoDiscCenter
 import com.zc.phonoplayer.core.designsystem.component.PhonoDiscDefaults
 import com.zc.phonoplayer.core.designsystem.component.PhonoDiscStyle
+import com.zc.phonoplayer.core.designsystem.component.PhonoEqualizerBars
 import com.zc.phonoplayer.core.designsystem.component.PhonoVinyl
 import com.zc.phonoplayer.core.designsystem.icon.PhonoIcons
 import com.zc.phonoplayer.core.designsystem.theme.PhonoTheme
@@ -141,6 +142,9 @@ internal fun DiscSection(spinning: Boolean) {
                 PhonoVinyl.entries.forEach { vinyl ->
                     PhonoDisc(vinyl = vinyl, contentDescription = null, modifier = Modifier.size(48.dp))
                 }
+            }
+            DiscCaption("Now playing · equalizer bars") {
+                PhonoEqualizerBars(playing = spinning)
             }
         }
     }

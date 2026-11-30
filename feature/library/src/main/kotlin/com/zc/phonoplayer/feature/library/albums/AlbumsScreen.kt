@@ -18,6 +18,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -54,8 +56,8 @@ internal fun AlbumsRoute(
     AlbumsScreen(
         uiState = uiState,
         onSortOrderChange = viewModel::onSortOrderChange,
-        // The Album screen isn't built yet.
-        onAlbumClick = {},
+        // Plays the album until the Album screen exists.
+        onAlbumClick = viewModel::onAlbumClick,
         modifier = modifier,
     )
 }
@@ -110,7 +112,13 @@ internal fun AlbumsScreen(
                         }
                     } else {
                         items(items = uiState.albums, key = { it.id.value }, contentType = { "album" }) { album ->
-                            AlbumItem(album = album, onClick = { onAlbumClick(album) })
+                            val isCurrent = album.id == uiState.nowPlayingAlbumId
+                            AlbumItem(
+                                album = album,
+                                isCurrent = isCurrent,
+                                isPlaying = isCurrent && uiState.isPlaying,
+                                onClick = { onAlbumClick(album) },
+                            )
                         }
                     }
                 }
@@ -127,20 +135,44 @@ private fun LazyGridScope.fullWidthItem(
     item(key = key, span = { GridItemSpan(maxLineSpan) }, contentType = contentType) { content() }
 }
 
-/** A 156 dp picture disc with the title and "artist · year" centered below. */
+/**
+ * A 156 dp picture disc with the title and "artist · year" centered below.
+ * The album of the song in the player ([isCurrent]) gets a brass ring around
+ * its disc, which turns while [isPlaying].
+ */
 @Composable
 private fun AlbumItem(
     album: Album,
+    isCurrent: Boolean,
+    isPlaying: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     LibraryItem(onClick = onClick, modifier = modifier.fillMaxWidth()) {
-        AlbumItemContent(album)
+        AlbumItemContent(album = album, isCurrent = isCurrent, isPlaying = isPlaying)
     }
 }
 
 @Composable
-private fun AlbumItemContent(album: Album) {
+private fun AlbumItemContent(
+    album: Album,
+    isCurrent: Boolean,
+    isPlaying: Boolean,
+) {
+    val ringColor = MaterialTheme.colorScheme.primary
+    val ring = if (isCurrent) {
+        Modifier.drawBehind {
+            // A 2 dp ring whose outer edge is 6 dp outside the disc.
+            val stroke = RingWidth.toPx()
+            drawCircle(
+                color = ringColor,
+                radius = size.minDimension / 2 + RingGap.toPx() - stroke / 2,
+                style = Stroke(stroke),
+            )
+        }
+    } else {
+        Modifier
+    }
     Column(
         modifier = Modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -151,7 +183,9 @@ private fun AlbumItemContent(album: Album) {
             contentDescription = null,
             modifier = Modifier
                 .widthIn(max = DiscSize)
-                .fillMaxWidth(),
+                .fillMaxWidth()
+                .then(ring),
+            spinning = isPlaying,
         )
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
@@ -178,6 +212,8 @@ private val DiscSize = 156.dp
 /** Two columns on phones, more on wider screens. */
 private val MinCellWidth = 140.dp
 private val CaptionGap = 10.dp
+private val RingWidth = 2.dp
+private val RingGap = 6.dp
 
 @PreviewLightDark
 @Composable
@@ -185,6 +221,23 @@ private fun AlbumsScreenPreview() {
     PhonoplayerTheme {
         AlbumsScreen(
             uiState = AlbumsUiState.Success(previewAlbums, SortOrder.RecentlyAdded),
+            onSortOrderChange = {},
+            onAlbumClick = {},
+        )
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun AlbumsScreenPlayingPreview() {
+    PhonoplayerTheme {
+        AlbumsScreen(
+            uiState = AlbumsUiState.Success(
+                albums = previewAlbums,
+                sortOrder = SortOrder.RecentlyAdded,
+                nowPlayingAlbumId = previewAlbums[1].id,
+                isPlaying = true,
+            ),
             onSortOrderChange = {},
             onAlbumClick = {},
         )
