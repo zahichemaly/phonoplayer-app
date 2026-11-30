@@ -26,22 +26,6 @@ import androidx.compose.ui.unit.dp
 import com.zc.phonoplayer.core.designsystem.preview.PreviewArt
 import com.zc.phonoplayer.core.designsystem.theme.PhonoplayerTheme
 
-/** Sizes for the floating bars, for screens that scroll under them. */
-public object PhonoFloatingBarsDefaults {
-    /** Height of the nav bar and the mini player. */
-    public val BarHeight: Dp = 64.dp
-
-    /**
-     * Bottom padding for lists under both bars, on top of the navigation bar
-     * inset, so the last row can scroll clear of them.
-     */
-    public val ContentBottomPadding: Dp = 174.dp
-
-    internal val EdgeMargin: Dp = 16.dp
-    internal val Gap: Dp = 10.dp
-    internal val ScrimHeight: Dp = 200.dp
-}
-
 /**
  * Places the [miniPlayer] 10 dp above the [navigationBar], 16 dp from the
  * screen edges and above the system navigation bar. Put it at the bottom of a
@@ -70,7 +54,7 @@ public fun PhonoFloatingBars(
                         drawRect(
                             brush = Brush.verticalGradient(
                                 0f to background.copy(alpha = 0f),
-                                0.6f to background.copy(alpha = 0.9f),
+                                SCRIM_SOLID_FROM to background.copy(alpha = 0.9f),
                                 1f to background.copy(alpha = 0.9f),
                                 startY = top,
                                 endY = size.height,
@@ -95,6 +79,25 @@ public fun PhonoFloatingBars(
         navigationBar()
     }
 }
+
+/** Sizes for the floating bars, for screens that scroll under them. */
+public object PhonoFloatingBarsDefaults {
+    /** Height of the nav bar and the mini player. */
+    public val BarHeight: Dp = 64.dp
+
+    /**
+     * Bottom padding for lists under both bars, on top of the navigation bar
+     * inset, so the last row can scroll clear of them.
+     */
+    public val ContentBottomPadding: Dp = 174.dp
+
+    internal val EdgeMargin: Dp = 16.dp
+    internal val Gap: Dp = 10.dp
+    internal val ScrimHeight: Dp = 200.dp
+}
+
+/** Where the scrim reaches its full 90 %, as a fraction of its height. */
+private const val SCRIM_SOLID_FROM = 0.6f
 
 @PreviewLightDark
 @Composable

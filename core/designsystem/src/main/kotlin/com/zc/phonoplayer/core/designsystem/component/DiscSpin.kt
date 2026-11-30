@@ -31,7 +31,8 @@ internal object DiscSpin {
         durationScale: Float,
         turnMillis: Long = TURN_MILLIS,
     ): Float {
-        if (elapsedNanos <= 0L || durationScale <= 0f || durationScale.isNaN() || turnMillis <= 0L) {
+        // `!(durationScale > 0f)` is also true for NaN.
+        if (elapsedNanos <= 0L || turnMillis <= 0L || !(durationScale > 0f)) {
             return normalize(angleDegrees)
         }
         val turns = elapsedNanos / (turnMillis * NANOS_PER_MILLI * durationScale.toDouble())

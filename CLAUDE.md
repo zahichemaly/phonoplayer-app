@@ -50,8 +50,16 @@ modules ahead of time.
 ./gradlew :dsp:test --tests "com.zc.phonoplayer.dsp.GramophoneDspTest.bandLimitRemovesLowFrequencies"
 ./gradlew :app:testDebugUnitTest --tests "com.zc.phonoplayer.ExampleUnitTest"
 ./gradlew lintDebug                          # report: app/build/reports/lint-results-debug.{html,sarif}
+./gradlew detekt                             # static analysis, every module; also part of `check`
 ./gradlew installDebug                       # then: adb shell am start -n com.zc.phonoplayer/.MainActivity
 ```
+
+Detekt (2.0 alpha, with the Compose rules) is applied by the convention
+plugins. Project overrides are in `config/detekt/detekt.yml`; reports land in
+`<module>/build/reports/detekt/`. `:app` and `:dsp` have a
+`detekt-baseline.xml` that accepts findings in existing code (the Sound lab
+prototype, the DSP); new code gets none. Fix findings rather than growing a
+baseline.
 
 Render audio through the effect on a computer, for listening tests. Paths are
 relative to the repo root; output is 16-bit WAV, time-aligned with the input:

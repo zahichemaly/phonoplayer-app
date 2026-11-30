@@ -1,0 +1,33 @@
+# Phonoplayer overrides on top of detekt's defaults (buildUponDefaultConfig).
+# Only settings that differ from the defaults belong here. Defaults:
+# https://github.com/detekt/detekt/blob/main/detekt-core/src/main/resources/default-detekt-config.yml
+# Compose rules: https://mrmans0n.github.io/compose-rules/
+
+complexity:
+  LongParameterList:
+    # Composables take a modifier, slots and optional styling parameters
+    # (Material's own components do too). Plain functions keep the default.
+    ignoreAnnotated: ['Composable']
+
+naming:
+  FunctionNaming:
+    # Composables are PascalCase.
+    ignoreAnnotated: ['Composable']
+
+style:
+  UnusedPrivateFunction:
+    # Previews are private and called only by the tooling.
+    ignoreAnnotated: ['Preview', 'PreviewLightDark']
+  MagicNumber:
+    # Defaults, plus the preview package: previews and the gallery are sample data.
+    excludes:
+      - '**/test/**'
+      - '**/androidTest/**'
+      - '**/*.kts'
+      - '**/preview/**'
+    ignoreAnnotated: ['Preview', 'PreviewLightDark']
+
+Compose:
+  CompositionLocalAllowlist:
+    # The design system's own theme tokens, read through PhonoTheme.
+    allowedCompositionLocals: LocalPhonoColors,LocalPhonoSpacing

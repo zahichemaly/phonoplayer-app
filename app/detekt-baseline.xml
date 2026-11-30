@@ -1,0 +1,19 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>LongMethod:SoundLabScreen.kt:@Composable private fun EffectCard</ID>
+    <ID>LongMethod:SoundLabScreen.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun SoundLabScreen</ID>
+    <ID>MagicNumber:GramophoneAudioProcessor.kt:GramophoneAudioProcessor$32_767</ID>
+    <ID>MagicNumber:GramophoneAudioProcessor.kt:GramophoneAudioProcessor$32_768</ID>
+    <ID>MagicNumber:GramophoneAudioProcessor.kt:GramophoneAudioProcessor$32_768f</ID>
+    <ID>MagicNumber:SoundLabScreen.kt:100</ID>
+    <ID>MagicNumber:SoundLabScreen.kt:250</ID>
+    <ID>MagicNumber:SoundLabScreen.kt:60</ID>
+    <ID>MaxLineLength:SoundLabScreen.kt:AmountSlider("Mono", p.mono, "Acoustic records were mono") { v -&gt; vm.updateParams { it.copy(mono = v) } }</ID>
+    <ID>MaxLineLength:SoundLabScreen.kt:Icon(painterResource(R.drawable.ic_add), contentDescription = null, modifier = Modifier.size(18.dp))</ID>
+    <ID>ModifierMissing:SoundLabScreen.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun SoundLabScreen</ID>
+    <ID>ViewModelForwarding:SoundLabScreen.kt:EffectCard(vm)</ID>
+    <ID>ViewModelForwarding:SoundLabScreen.kt:NowPlayingCard(vm)</ID>
+  </CurrentIssues>
+</SmellBaseline>

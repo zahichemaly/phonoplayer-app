@@ -62,9 +62,7 @@ public fun PhonoMiniPlayer(
     modifier: Modifier = Modifier,
     spinning: Boolean = isPlaying,
 ) {
-    val colorScheme = MaterialTheme.colorScheme
-    val openPlayerLabel = stringResource(R.string.phono_open_player, title, artist)
-    CompositionLocalProvider(LocalContentColor provides colorScheme.onSurface) {
+    CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface) {
         Row(
             modifier = modifier
                 .fillMaxWidth()
@@ -74,64 +72,15 @@ public fun PhonoMiniPlayer(
             horizontalArrangement = Arrangement.spacedBy(2.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Row(
-                modifier = Modifier
-                    .weight(1f)
-                    .height(56.dp)
-                    .clip(CircleShape)
-                    .clearAndSetSemantics {
-                        contentDescription = openPlayerLabel
-                        role = Role.Button
-                        onClick {
-                            onClick()
-                            true
-                        }
-                    }
-                    .clickable(onClick = onClick),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(RingSize)
-                        .drawBehind {
-                            drawCircle(colorScheme.outlineVariant)
-                            drawArc(
-                                color = colorScheme.primary,
-                                startAngle = -90f,
-                                sweepAngle = 360f * progress().coerceIn(0f, 1f),
-                                useCenter = true,
-                            )
-                        },
-                    contentAlignment = Alignment.Center,
-                ) {
-                    PhonoDisc(
-                        art = art,
-                        contentDescription = null,
-                        modifier = Modifier.size(DiscSize),
-                        spinning = spinning,
-                        shadow = false,
-                    )
-                }
-                Column(
-                    modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(2.dp),
-                ) {
-                    Text(
-                        text = title,
-                        style = MaterialTheme.typography.labelLarge,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    Text(
-                        text = artist,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-            }
+            NowPlayingTrack(
+                title = title,
+                artist = artist,
+                art = art,
+                spinning = spinning,
+                progress = progress,
+                onClick = onClick,
+                modifier = Modifier.weight(1f),
+            )
             IconButton(onClick = onPlayPauseClick) {
                 Icon(
                     painter = painterResource(if (isPlaying) PhonoIcons.Pause else PhonoIcons.Play),
@@ -147,6 +96,93 @@ public fun PhonoMiniPlayer(
                 )
             }
         }
+    }
+}
+
+/**
+ * The mini player's tappable left part: the disc in its progress ring, then
+ * the title and artist. Read by TalkBack as one "Open player" button.
+ */
+@Composable
+private fun NowPlayingTrack(
+    title: String,
+    artist: String,
+    art: Painter?,
+    spinning: Boolean,
+    progress: () -> Float,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val colorScheme = MaterialTheme.colorScheme
+    val openPlayerLabel = stringResource(R.string.phono_open_player, title, artist)
+    Row(
+        modifier = modifier
+            .height(56.dp)
+            .clip(CircleShape)
+            .clearAndSetSemantics {
+                contentDescription = openPlayerLabel
+                role = Role.Button
+                onClick {
+                    onClick()
+                    true
+                }
+            }
+            .clickable(onClick = onClick),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        ProgressDisc(art = art, spinning = spinning, progress = progress)
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.labelLarge,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                text = artist,
+                style = MaterialTheme.typography.bodySmall,
+                color = colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+}
+
+/** The current track's disc inside a ring that shows track progress. */
+@Composable
+private fun ProgressDisc(
+    art: Painter?,
+    spinning: Boolean,
+    progress: () -> Float,
+    modifier: Modifier = Modifier,
+) {
+    val colorScheme = MaterialTheme.colorScheme
+    Box(
+        modifier = modifier
+            .size(RingSize)
+            .drawBehind {
+                drawCircle(colorScheme.outlineVariant)
+                drawArc(
+                    color = colorScheme.primary,
+                    startAngle = -90f,
+                    sweepAngle = 360f * progress().coerceIn(0f, 1f),
+                    useCenter = true,
+                )
+            },
+        contentAlignment = Alignment.Center,
+    ) {
+        PhonoDisc(
+            art = art,
+            contentDescription = null,
+            modifier = Modifier.size(DiscSize),
+            spinning = spinning,
+            shadow = false,
+        )
     }
 }
 

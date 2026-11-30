@@ -17,19 +17,9 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.geometry.center
-import androidx.compose.ui.geometry.isSpecified
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.clipPath
-import androidx.compose.ui.graphics.drawscope.rotate
-import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.layout.Layout
@@ -39,26 +29,12 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.Constraints
-import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import com.zc.phonoplayer.core.designsystem.preview.PhonoPreviewSurface
 import com.zc.phonoplayer.core.designsystem.preview.PreviewArt
-import com.zc.phonoplayer.core.designsystem.theme.BrassLabelDark
-import com.zc.phonoplayer.core.designsystem.theme.BrassLabelLight
-import com.zc.phonoplayer.core.designsystem.theme.BrassLabelMid
 import com.zc.phonoplayer.core.designsystem.theme.LabelInk
-import com.zc.phonoplayer.core.designsystem.theme.LabelPaper
 import com.zc.phonoplayer.core.designsystem.theme.PhonoTheme
-import com.zc.phonoplayer.core.designsystem.theme.SpindleDark
-import com.zc.phonoplayer.core.designsystem.theme.SpindleLight
 import com.zc.phonoplayer.core.designsystem.theme.VinylBlack
-import com.zc.phonoplayer.core.designsystem.theme.VinylBlueStops
-import com.zc.phonoplayer.core.designsystem.theme.VinylGoldStops
-import com.zc.phonoplayer.core.designsystem.theme.VinylGroove
-import com.zc.phonoplayer.core.designsystem.theme.VinylGrooveSheen
-import com.zc.phonoplayer.core.designsystem.theme.VinylRedStops
-import com.zc.phonoplayer.core.designsystem.theme.VinylSageStops
-import com.zc.phonoplayer.core.designsystem.theme.VinylVioletStops
 import kotlin.math.min
 import kotlin.math.roundToInt
 
@@ -86,7 +62,9 @@ public sealed interface PhonoDiscStyle {
         val labelFraction: Float = PhonoDiscDefaults.RecordLabelFraction,
     ) : PhonoDiscStyle {
         init {
-            require(labelFraction in 0.3f..0.6f) { "labelFraction must be in 0.3..0.6, was $labelFraction" }
+            require(labelFraction in MIN_LABEL_FRACTION..MAX_LABEL_FRACTION) {
+                "labelFraction must be in $MIN_LABEL_FRACTION..$MAX_LABEL_FRACTION, was $labelFraction"
+            }
         }
     }
 
@@ -214,8 +192,6 @@ private sealed interface DiscFace {
 private fun pictureOrBlank(art: Painter?): DiscFace =
     if (art != null) DiscFace.Picture(art) else DiscFace.Record(art = null, PhonoDiscDefaults.RecordLabelFraction)
 
-private enum class DiscShadow { Resting, StackFront }
-
 private fun Modifier.discSemantics(contentDescription: String?): Modifier =
     clearAndSetSemantics {
         if (contentDescription != null) {
@@ -245,14 +221,12 @@ private fun DiscLayers(
                 val shadowBrush = shadow?.let { discShadowBrush(it, colors.discShadow, size.center, radius) }
                 val sheen = sheenBrush(size.center)
                 onDrawWithContent {
-                    shadowBrush?.let { (brush, brushCenter, brushRadius) ->
-                        drawCircle(brush, radius = brushRadius, center = brushCenter)
-                    }
+                    shadowBrush?.let { drawCircle(it.brush, radius = it.radius, center = it.center) }
                     drawCircle(VinylBlack, radius)
                     val rim = 1.dp.toPx()
                     drawCircle(colors.discRim, radius - rim / 2f, style = Stroke(rim))
                     drawContent()
-                    rotate(SHEEN_START_DEGREES) { drawCircle(sheen, radius) }
+                    drawSheen(sheen, radius)
                     drawDiscCenter(center, holeColor, radius)
                 }
             },
@@ -337,217 +311,12 @@ private fun DiscStack(
     }
 }
 
-// Rotating faces ------------------------------------------------------------
-
-private fun DrawScope.drawPictureFace(art: Painter, radius: Float) {
-    drawArtCropped(art, center, radius * 2f)
-    drawFineGrooves(radius)
-    // Thin label ring at about 34 % of the diameter.
-    val ringRadius = radius * PICTURE_RING_FRACTION
-    val light = 3.dp.toPx()
-    val dark = 1.5.dp.toPx()
-    drawCircle(Color.White.copy(alpha = 0.10f), ringRadius + light / 2f, style = Stroke(light))
-    drawCircle(Color.Black.copy(alpha = 0.25f), ringRadius + dark / 2f, style = Stroke(dark))
-}
-
-private fun DrawScope.drawRecordFace(art: Painter?, labelFraction: Float, radius: Float) {
-    val labelRadius = radius * labelFraction
-    // Vinyl with fine grooves: 1 dp bands alternating every 2 dp.
-    val vinylRadius = radius * (1f - RECORD_VINYL_INSET)
-    drawCircle(VinylGroove, vinylRadius)
-    val band = 1.dp.toPx()
-    var r = labelRadius + band * 1.5f
-    while (r < vinylRadius) {
-        drawCircle(VinylGrooveSheen, r, style = Stroke(band))
-        r += band * 2f
-    }
-    // Faint track gaps.
-    TRACK_GAPS.forEach { (from, to) ->
-        val width = (vinylRadius * (to - from)).coerceAtLeast(1f)
-        drawCircle(Color.White.copy(alpha = 0.05f), vinylRadius * (from + to) / 2f, style = Stroke(width))
-    }
-    // Center label: the cover, or blank brass when there's no cover.
-    if (art != null) {
-        val labelPath = Path().apply { addOval(Rect(center, labelRadius)) }
-        clipPath(labelPath) { drawArtCropped(art, center, labelRadius * 2f) }
-    } else {
-        drawCircle(brassLabelBrush(labelRadius), labelRadius)
-    }
-    val rim = 2.dp.toPx()
-    drawCircle(Color.Black.copy(alpha = 0.45f), labelRadius + rim / 2f, style = Stroke(rim))
-    val highlight = 1.dp.toPx()
-    drawCircle(Color.White.copy(alpha = 0.12f), labelRadius - highlight / 2f, style = Stroke(highlight))
-}
-
-private fun DrawScope.drawVinylFace(vinyl: PhonoVinyl, radius: Float) {
-    drawCircle(Brush.radialGradient(colorStops = vinyl.stops, center = center, radius = radius), radius)
-    drawFineGrooves(radius)
-    val labelRadius = radius * PAPER_LABEL_FRACTION
-    val ring = 1.5.dp.toPx()
-    drawCircle(Color.Black.copy(alpha = 0.25f), labelRadius + ring / 2f, style = Stroke(ring))
-    drawCircle(LabelPaper, labelRadius)
-}
-
-private val PhonoVinyl.stops: Array<Pair<Float, Color>>
-    get() = when (this) {
-        PhonoVinyl.Gold -> VinylGoldStops
-        PhonoVinyl.Blue -> VinylBlueStops
-        PhonoVinyl.Sage -> VinylSageStops
-        PhonoVinyl.Red -> VinylRedStops
-        PhonoVinyl.Violet -> VinylVioletStops
-    }
-
-/** Groove rings over art or color: 1 dp at 13 % black, every 2.6 dp. */
-private fun DrawScope.drawFineGrooves(radius: Float) {
-    val width = 1.dp.toPx()
-    val period = 2.6.dp.toPx()
-    val color = Color.Black.copy(alpha = 0.13f)
-    var r = 1.6.dp.toPx() + width / 2f
-    while (r < radius) {
-        drawCircle(color, r, style = Stroke(width))
-        r += period
-    }
-}
-
-/** Draws [art] centered on [center], scaled to cover a [diameter] square. */
-private fun DrawScope.drawArtCropped(art: Painter, center: Offset, diameter: Float) {
-    val intrinsic = art.intrinsicSize
-    val drawSize = if (intrinsic.isSpecified && intrinsic.width > 0f && intrinsic.height > 0f) {
-        val scale = maxOf(diameter / intrinsic.width, diameter / intrinsic.height)
-        Size(intrinsic.width * scale, intrinsic.height * scale)
-    } else {
-        Size(diameter, diameter)
-    }
-    translate(center.x - drawSize.width / 2f, center.y - drawSize.height / 2f) {
-        with(art) { draw(drawSize) }
-    }
-}
-
-/** The blank brass label (`.label` on Welcome): lit from the upper left. */
-private fun DrawScope.brassLabelBrush(labelRadius: Float): Brush {
-    // CSS: radial-gradient(circle at 40% 35%, …) sized to the farthest corner.
-    val box = labelRadius * 2f
-    val gradientCenter = Offset(center.x - labelRadius + box * 0.40f, center.y - labelRadius + box * 0.35f)
-    return Brush.radialGradient(
-        0f to BrassLabelLight,
-        0.7f to BrassLabelMid,
-        1f to BrassLabelDark,
-        center = gradientCenter,
-        radius = box * 0.885f,
-    )
-}
-
-// Static layers -------------------------------------------------------------
-
-/** Two soft wedges of light, around 20–60° and 200–250°. Never rotates. */
-private fun sheenBrush(center: Offset): Brush {
-    val clear = Color.White.copy(alpha = 0f)
-    return Brush.sweepGradient(
-        0f to clear,
-        28f / 360f to Color.White.copy(alpha = 0.17f),
-        62f / 360f to clear,
-        200f / 360f to clear,
-        228f / 360f to Color.White.copy(alpha = 0.11f),
-        258f / 360f to clear,
-        1f to clear,
-        center = center,
-    )
-}
-
-private fun DrawScope.drawDiscCenter(center: PhonoDiscCenter, holeColor: Color, radius: Float) {
-    when (center) {
-        PhonoDiscCenter.Hole -> {
-            val holeRadius = radius * HOLE_FRACTION
-            drawCircle(holeColor, holeRadius)
-            // Inset shadow from the top edge, then a faint light ring.
-            drawCircle(
-                brush = Brush.verticalGradient(
-                    0f to Color.Black.copy(alpha = 0.55f),
-                    0.45f to Color.Black.copy(alpha = 0f),
-                    startY = this.center.y - holeRadius,
-                    endY = this.center.y + holeRadius,
-                ),
-                radius = holeRadius,
-            )
-            val ring = 1.dp.toPx()
-            drawCircle(Color.White.copy(alpha = 0.14f), holeRadius + ring / 2f, style = Stroke(ring))
-        }
-
-        PhonoDiscCenter.Spindle -> {
-            val spindleRadius = maxOf(radius * SPINDLE_FRACTION, 3.dp.toPx())
-            drawCircle(
-                color = Color.Black.copy(alpha = 0.45f),
-                radius = spindleRadius + 1.dp.toPx(),
-                center = this.center + Offset(0f, 1.dp.toPx()),
-            )
-            val box = spindleRadius * 2f
-            drawCircle(
-                brush = Brush.radialGradient(
-                    0f to SpindleLight,
-                    0.7f to SpindleDark,
-                    1f to SpindleDark,
-                    center = this.center + Offset(box * 0.40f - spindleRadius, box * 0.35f - spindleRadius),
-                    radius = box * 0.885f,
-                ),
-                radius = spindleRadius,
-            )
-        }
-
-        PhonoDiscCenter.None -> Unit
-    }
-}
-
-/**
- * A soft circular drop shadow, drawn as a radial gradient that follows a
- * Gaussian blur's falloff. Scales with the disc: about 0 / 12 / 28 dp on a
- * 156 dp disc, smaller on list-sized discs.
- */
-private fun Density.discShadowBrush(
-    kind: DiscShadow,
-    color: Color,
-    discCenter: Offset,
-    radius: Float,
-): Triple<Brush, Offset, Float> {
-    val diameter = radius * 2f
-    val (dx, dy, blur, strength) = when (kind) {
-        DiscShadow.Resting -> listOf(
-            0f,
-            (diameter * 0.077f).coerceIn(3.dp.toPx(), 12.dp.toPx()),
-            (diameter * 0.18f).coerceIn(8.dp.toPx(), 28.dp.toPx()),
-            1f,
-        )
-        DiscShadow.StackFront -> listOf(diameter * 0.078f, diameter * 0.0625f, diameter * 0.17f, 1.2f)
-    }
-    val sigma = blur / 2f
-    val outer = radius + 3f * sigma
-    val alpha = (color.alpha * strength).coerceAtMost(1f)
-    fun at(distance: Float, level: Float) =
-        ((radius + distance).coerceAtLeast(0f) / outer) to color.copy(alpha = alpha * level)
-    val brushCenter = discCenter + Offset(dx, dy)
-    val brush = Brush.radialGradient(
-        at(-2f * sigma, 0.977f),
-        at(-sigma, 0.841f),
-        at(0f, 0.5f),
-        at(sigma, 0.159f),
-        at(2f * sigma, 0.023f),
-        1f to color.copy(alpha = 0f),
-        center = brushCenter,
-        radius = outer,
-    )
-    return Triple(brush, brushCenter, outer)
-}
-
-private const val SHEEN_START_DEGREES = 25f - 90f // CSS conic angles start at 12 o'clock
-private const val PICTURE_RING_FRACTION = 0.34f
-private const val PAPER_LABEL_FRACTION = 0.38f
-private const val RECORD_VINYL_INSET = 0.03f
-private const val HOLE_FRACTION = 0.11f
-private const val SPINDLE_FRACTION = 0.043f
+private const val MIN_LABEL_FRACTION = 0.3f
+private const val MAX_LABEL_FRACTION = 0.6f
 private const val STACK_ASPECT_RATIO = 1.25f
 private const val STACK_BACK_SCALE = 0.875f
 private const val STACK_BACK_OFFSET_X = 0.375f
 private const val STACK_BACK_OFFSET_Y = 0.0625f
-private val TRACK_GAPS = listOf(0.586f to 0.596f, 0.746f to 0.756f, 0.886f to 0.894f)
 
 // Previews ------------------------------------------------------------------
 
@@ -588,7 +357,12 @@ private fun PhonoDiscVariantsPreview() {
                 style = PhonoDiscStyle.Record(PhonoDiscDefaults.NowPlayingLabelFraction),
                 center = PhonoDiscCenter.Spindle,
             )
-            PhonoDisc(vinyl = PhonoVinyl.Gold, contentDescription = null, modifier = Modifier.size(96.dp), center = PhonoDiscCenter.None) {
+            PhonoDisc(
+                vinyl = PhonoVinyl.Gold,
+                contentDescription = null,
+                modifier = Modifier.size(96.dp),
+                center = PhonoDiscCenter.None,
+            ) {
                 PhonoDiscDefaults.LikedLabel()
             }
             PhonoDisc(art = null, contentDescription = null, modifier = Modifier.size(72.dp))

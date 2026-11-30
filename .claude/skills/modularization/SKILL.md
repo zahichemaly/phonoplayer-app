@@ -80,6 +80,7 @@ Shared build configuration lives in convention plugins in an included build,
 | `phonoplayer.hilt` | Hilt + KSP |
 | `phonoplayer.android.room` | Room + KSP + exported schema directory |
 | `phonoplayer.jvm.library` | Pure Kotlin modules (`:core:model`, `:dsp`) |
+| `phonoplayer.detekt` | Detekt + Compose rules, `config/detekt/detekt.yml`, per-module `detekt-baseline.xml`. Applied by the Android plugins; apply it directly to JVM modules |
 
 **If `build-logic/` doesn't exist yet**, create it before the second Android
 library module:

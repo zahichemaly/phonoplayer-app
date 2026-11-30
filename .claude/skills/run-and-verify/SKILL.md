@@ -12,13 +12,16 @@ verified and what wasn't.
 ## 1. Build, test, lint
 
 ```bash
-./gradlew assembleDebug test lintDebug
+./gradlew assembleDebug test lintDebug detekt
 ```
 
 - Count the tests that ran in `**/build/test-results/**/*.xml`.
 - Read new lint findings in `app/build/reports/lint-results-debug.sarif`. Fix the
   ones the change introduced. Template leftovers (unused colors, newer versions
   available) can be noted, not fixed.
+- Detekt must pass. Findings are in `<module>/build/reports/detekt/detekt.sarif`.
+  Fix them, or tune `config/detekt/detekt.yml` when a rule doesn't fit a
+  Compose idiom. Don't add new code to a `detekt-baseline.xml`.
 
 ## 2. Device
 

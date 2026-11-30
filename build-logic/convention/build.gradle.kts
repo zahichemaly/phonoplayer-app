@@ -8,6 +8,7 @@ dependencies {
     compileOnly(libs.android.gradle.plugin)
     compileOnly(libs.kotlin.gradle.plugin)
     compileOnly(libs.compose.compiler.gradle.plugin)
+    compileOnly(libs.detekt.gradle.plugin)
 }
 
 gradlePlugin {
@@ -23,6 +24,10 @@ gradlePlugin {
         register("androidLibraryCompose") {
             id = "phonoplayer.android.library.compose"
             implementationClass = "AndroidLibraryComposeConventionPlugin"
+        }
+        register("detekt") {
+            id = "phonoplayer.detekt"
+            implementationClass = "DetektConventionPlugin"
         }
     }
 }

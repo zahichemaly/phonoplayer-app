@@ -1,0 +1,45 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>CyclomaticComplexMethod:GramophoneDsp.kt:GramophoneDsp$private fun processBlock</ID>
+    <ID>CyclomaticComplexMethod:Render.kt:private fun parseParams: GramophoneParams</ID>
+    <ID>CyclomaticComplexMethod:Wav.kt:Wav$fun read: Audio</ID>
+    <ID>LongMethod:GramophoneDsp.kt:GramophoneDsp$private fun processBlock</ID>
+    <ID>MagicNumber:GramophoneDsp.kt:GramophoneDsp$0.02</ID>
+    <ID>MagicNumber:GramophoneDsp.kt:GramophoneDsp$0.25</ID>
+    <ID>MagicNumber:GramophoneDsp.kt:GramophoneDsp$0.3</ID>
+    <ID>MagicNumber:GramophoneDsp.kt:GramophoneDsp$0.33</ID>
+    <ID>MagicNumber:GramophoneDsp.kt:GramophoneDsp$0.35</ID>
+    <ID>MagicNumber:GramophoneDsp.kt:GramophoneDsp$0.85</ID>
+    <ID>MagicNumber:GramophoneDsp.kt:GramophoneDsp$11</ID>
+    <ID>MagicNumber:GramophoneDsp.kt:GramophoneDsp$13</ID>
+    <ID>MagicNumber:GramophoneDsp.kt:GramophoneDsp$17</ID>
+    <ID>MagicNumber:GramophoneDsp.kt:GramophoneDsp$1e-12</ID>
+    <ID>MagicNumber:GramophoneDsp.kt:GramophoneDsp$53</ID>
+    <ID>MagicNumber:GramophoneDsp.kt:GramophoneDsp$7</ID>
+    <ID>MagicNumber:GramophoneDsp.kt:HornFilter$0.45</ID>
+    <ID>MagicNumber:Render.kt:1000</ID>
+    <ID>MagicNumber:Wav.kt:Wav$0xFF</ID>
+    <ID>MagicNumber:Wav.kt:Wav$0xFFFF</ID>
+    <ID>MagicNumber:Wav.kt:Wav$0xFFFFFFFFL</ID>
+    <ID>MagicNumber:Wav.kt:Wav$12</ID>
+    <ID>MagicNumber:Wav.kt:Wav$128</ID>
+    <ID>MagicNumber:Wav.kt:Wav$128f</ID>
+    <ID>MagicNumber:Wav.kt:Wav$14</ID>
+    <ID>MagicNumber:Wav.kt:Wav$16</ID>
+    <ID>MagicNumber:Wav.kt:Wav$24</ID>
+    <ID>MagicNumber:Wav.kt:Wav$26</ID>
+    <ID>MagicNumber:Wav.kt:Wav$2_147_483_648f</ID>
+    <ID>MagicNumber:Wav.kt:Wav$32</ID>
+    <ID>MagicNumber:Wav.kt:Wav$32_767</ID>
+    <ID>MagicNumber:Wav.kt:Wav$32_768</ID>
+    <ID>MagicNumber:Wav.kt:Wav$32_768f</ID>
+    <ID>MagicNumber:Wav.kt:Wav$36</ID>
+    <ID>MagicNumber:Wav.kt:Wav$4</ID>
+    <ID>MagicNumber:Wav.kt:Wav$8</ID>
+    <ID>MagicNumber:Wav.kt:Wav$8_388_608f</ID>
+    <ID>MaxLineLength:Wav.kt:Wav$require(buf.remaining() &gt;= 12 &amp;&amp; tag(buf, 0) == "RIFF" &amp;&amp; tag(buf, 8) == "WAVE") { "${file.name} is not a WAV file" }</ID>
+    <ID>ThrowsCount:Render.kt:private fun parseParams: GramophoneParams</ID>
+  </CurrentIssues>
+</SmellBaseline>

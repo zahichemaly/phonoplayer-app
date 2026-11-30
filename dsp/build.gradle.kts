@@ -5,6 +5,7 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 // through the offline WAV renderer (`./gradlew :dsp:run --args="..."`).
 plugins {
     alias(libs.plugins.kotlin.jvm)
+    alias(libs.plugins.phonoplayer.detekt)
     application
 }
 

@@ -97,7 +97,10 @@ public object PhonoDiscDefaults {
             painter = painterResource(PhonoIcons.HeartFilled),
             contentDescription = null,
             tint = LikedRed,
-            modifier = modifier.fillMaxSize(0.37f),
+            modifier = modifier.fillMaxSize(LIKED_HEART_FRACTION),
         )
     }
 }
+
+/** The heart's size as a fraction of the paper label (26 dp on a 184 dp disc). */
+private const val LIKED_HEART_FRACTION = 0.37f
