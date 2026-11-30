@@ -10,7 +10,7 @@ an optional "gramophone" sound effect that makes playback sound like an acoustic
 78 rpm record. After listening tests, the effect is a nice-to-have that will
 live in Settings, not the app's main hook.
 
-The app is being rewritten from scratch on the `rewrite` branch. `master` holds
+The app is being rewritten from scratch on the `develop` branch. `master` holds
 the old, unrelated codebase. Don't copy from it.
 
 **Today the repo contains:**
