@@ -1,0 +1,154 @@
+package com.zc.phonoplayer.core.data.repository
+
+import app.cash.turbine.test
+import app.cash.turbine.turbineScope
+import com.zc.phonoplayer.core.data.testdoubles.FakeLocalMusicSource
+import com.zc.phonoplayer.core.model.AlbumId
+import com.zc.phonoplayer.core.model.ArtistId
+import com.zc.phonoplayer.core.model.Song
+import com.zc.phonoplayer.core.model.SortOrder
+import com.zc.phonoplayer.core.testing.data.testSong
+import com.zc.phonoplayer.core.testing.permission.FakeAudioPermission
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertEquals
+import org.junit.Test
+import java.time.Instant
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class MediaStoreLibraryRepositoryTest {
+
+    private val musicSource = FakeLocalMusicSource()
+    private val audioPermission = FakeAudioPermission(granted = true)
+
+    private fun TestScope.repository() = MediaStoreLibraryRepository(
+        musicSource = musicSource,
+        audioPermission = audioPermission,
+        defaultDispatcher = UnconfinedTestDispatcher(testScheduler),
+        appScope = backgroundScope,
+    )
+
+    @Test
+    fun `emits the device's songs in the requested order`() = runTest {
+        musicSource.send(
+            listOf(
+                testSong(1, title = "b", dateAdded = Instant.ofEpochSecond(2_000)),
+                testSong(2, title = "a", dateAdded = Instant.ofEpochSecond(1_000)),
+            ),
+        )
+        val repository = repository()
+
+        repository.observeSongs(SortOrder.Title).test {
+            assertEquals(listOf(2L, 1L), awaitItem().map { it.id.value })
+        }
+        repository.observeSongs(SortOrder.RecentlyAdded).test {
+            assertEquals(listOf(1L, 2L), awaitItem().map { it.id.value })
+        }
+    }
+
+    @Test
+    fun `re-emits when the device library changes`() = runTest {
+        musicSource.send(listOf(testSong(1)))
+
+        repository().observeSongs(SortOrder.Title).test {
+            assertEquals(1, awaitItem().size)
+
+            musicSource.send(listOf(testSong(1), testSong(2)))
+
+            assertEquals(2, awaitItem().size)
+        }
+    }
+
+    @Test
+    fun `doesn't re-emit when MediaStore reports a change that leaves the library the same`() = runTest {
+        musicSource.send(listOf(testSong(1)))
+
+        repository().observeSongs(SortOrder.Title).test {
+            awaitItem()
+
+            musicSource.send(listOf(testSong(1)))
+
+            expectNoEvents()
+        }
+    }
+
+    @Test
+    fun `is empty and doesn't query MediaStore while audio access is denied`() = runTest {
+        audioPermission.setGranted(false)
+        musicSource.send(listOf(testSong(1)))
+        val repository = repository()
+
+        repository.observeSongs(SortOrder.Title).test {
+            assertEquals(emptyList<Song>(), awaitItem())
+            assertEquals(0, musicSource.subscriptionCount)
+        }
+        repository.observeAlbums(SortOrder.Title).test {
+            assertEquals(0, awaitItem().size)
+        }
+        repository.observeArtists().test {
+            assertEquals(0, awaitItem().size)
+        }
+    }
+
+    @Test
+    fun `loads the library once audio access is granted`() = runTest {
+        audioPermission.setGranted(false)
+        musicSource.send(listOf(testSong(1)))
+
+        repository().observeSongs(SortOrder.Title).test {
+            assertEquals(emptyList<Song>(), awaitItem())
+
+            audioPermission.setGranted(true)
+
+            assertEquals(listOf(testSong(1)), awaitItem())
+        }
+    }
+
+    @Test
+    fun `serves albums, artists and their contents from the same library`() = runTest {
+        musicSource.send(
+            listOf(
+                testSong(1, artistId = 1, albumId = 1, year = 1990),
+                testSong(2, artistId = 1, albumId = 2, year = 2000),
+                testSong(3, artistId = 2, albumId = 2, year = 2000),
+            ),
+        )
+        val repository = repository()
+
+        repository.observeAlbums(SortOrder.Title).test {
+            assertEquals(listOf(AlbumId(1), AlbumId(2)), awaitItem().map { it.id })
+        }
+        repository.observeArtists().test {
+            assertEquals(listOf(ArtistId(1), ArtistId(2)), awaitItem().map { it.id })
+        }
+        repository.observeAlbum(AlbumId(2)).test {
+            assertEquals(2, awaitItem()?.songCount)
+        }
+        repository.observeAlbumSongs(AlbumId(2)).test {
+            assertEquals(listOf(2L, 3L), awaitItem().map { it.id.value })
+        }
+        repository.observeArtistAlbums(ArtistId(1)).test {
+            assertEquals(listOf(AlbumId(2), AlbumId(1)), awaitItem().map { it.id })
+        }
+    }
+
+    @Test
+    fun `shares one MediaStore observation between collectors`() = runTest {
+        musicSource.send(listOf(testSong(1)))
+        val repository = repository()
+
+        turbineScope {
+            val songs = repository.observeSongs(SortOrder.Title).testIn(backgroundScope)
+            val albums = repository.observeAlbums(SortOrder.Title).testIn(backgroundScope)
+            songs.awaitItem()
+            albums.awaitItem()
+
+            assertEquals(1, musicSource.subscriptionCount)
+
+            songs.cancelAndIgnoreRemainingEvents()
+            albums.cancelAndIgnoreRemainingEvents()
+        }
+    }
+}

@@ -29,5 +29,13 @@ gradlePlugin {
             id = "phonoplayer.detekt"
             implementationClass = "DetektConventionPlugin"
         }
+        register("hilt") {
+            id = "phonoplayer.hilt"
+            implementationClass = "HiltConventionPlugin"
+        }
+        register("jvmLibrary") {
+            id = "phonoplayer.jvm.library"
+            implementationClass = "JvmLibraryConventionPlugin"
+        }
     }
 }

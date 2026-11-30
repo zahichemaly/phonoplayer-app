@@ -1,0 +1,35 @@
+package com.zc.phonoplayer.core.data.repository
+
+import com.zc.phonoplayer.core.data.permission.AudioPermission
+import com.zc.phonoplayer.core.model.Album
+import com.zc.phonoplayer.core.model.AlbumId
+import com.zc.phonoplayer.core.model.Artist
+import com.zc.phonoplayer.core.model.ArtistId
+import com.zc.phonoplayer.core.model.Song
+import com.zc.phonoplayer.core.model.SortOrder
+import kotlinx.coroutines.flow.Flow
+
+/**
+ * The music on the device: songs, and the albums and artists they make up.
+ *
+ * Every flow emits the current state once collected and again when the
+ * library changes (files added, removed or retagged). While the app can't
+ * read audio files (see [AudioPermission]) the library is empty.
+ */
+public interface LibraryRepository {
+    public fun observeSongs(sortOrder: SortOrder): Flow<List<Song>>
+
+    public fun observeAlbums(sortOrder: SortOrder): Flow<List<Album>>
+
+    /** Artists A–Z, unknown artist last. */
+    public fun observeArtists(): Flow<List<Artist>>
+
+    /** The album, or `null` when it's not (or no longer) in the library. */
+    public fun observeAlbum(id: AlbumId): Flow<Album?>
+
+    /** The album's songs in disc and track order. */
+    public fun observeAlbumSongs(id: AlbumId): Flow<List<Song>>
+
+    /** The albums with at least one song by the artist, newest first. */
+    public fun observeArtistAlbums(id: ArtistId): Flow<List<Album>>
+}
