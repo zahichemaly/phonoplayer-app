@@ -16,6 +16,11 @@ internal fun QueueSource.toPlaylistMetadata(): MediaMetadata = when (this) {
         .setMediaType(MediaMetadata.MEDIA_TYPE_ALBUM)
         .build()
 
+    is QueueSource.Artist -> MediaMetadata.Builder()
+        .setTitle(name)
+        .setMediaType(MediaMetadata.MEDIA_TYPE_ARTIST)
+        .build()
+
     QueueSource.AllSongs -> MediaMetadata.Builder()
         .setMediaType(MediaMetadata.MEDIA_TYPE_MIXED)
         .build()
@@ -24,6 +29,7 @@ internal fun QueueSource.toPlaylistMetadata(): MediaMetadata = when (this) {
 @androidx.annotation.OptIn(UnstableApi::class)
 internal fun MediaMetadata.toQueueSource(): QueueSource? = when (mediaType) {
     MediaMetadata.MEDIA_TYPE_ALBUM -> QueueSource.Album(title?.toString())
+    MediaMetadata.MEDIA_TYPE_ARTIST -> QueueSource.Artist(title?.toString())
     MediaMetadata.MEDIA_TYPE_MIXED -> QueueSource.AllSongs
     else -> null
 }

@@ -157,12 +157,50 @@ class LibraryIndexTest {
     }
 
     @Test
+    fun `finds an artist by ID`() {
+        val index = LibraryIndex(
+            listOf(
+                testSong(1, artistId = 1, artist = "Nova Reyes", albumId = 1),
+                testSong(2, artistId = 1, artist = "Nova Reyes", albumId = 2),
+                testSong(3, artistId = 2, artist = "Mira Okafor", albumId = 3),
+            ),
+            collator,
+        )
+
+        val artist = index.artist(ArtistId(1))!!
+
+        assertEquals("Nova Reyes", artist.name)
+        assertEquals(2, artist.albumCount)
+        assertEquals(2, artist.songCount)
+    }
+
+    @Test
+    fun `lists an artist's songs album by album, newest album first, in track order`() {
+        val index = LibraryIndex(
+            listOf(
+                testSong(1, artistId = 1, albumId = 10, year = 1990, trackNumber = 2),
+                testSong(2, artistId = 1, albumId = 10, year = 1990, trackNumber = 1),
+                testSong(3, artistId = 1, albumId = 20, year = 2010, trackNumber = 5),
+                testSong(4, artistId = 2, albumId = 20, year = 2010, trackNumber = 1),
+                testSong(5, artistId = 1, albumId = 20, year = 2010, trackNumber = 3),
+            ),
+            collator,
+        )
+
+        val songs = index.artistSongs(ArtistId(1))
+
+        assertEquals(listOf(5L, 3L, 2L, 1L), songs.map { it.id.value })
+    }
+
+    @Test
     fun `finds nothing for an unknown album or artist`() {
         val index = LibraryIndex(listOf(testSong(1)), collator)
 
         assertNull(index.album(AlbumId(99)))
         assertTrue(index.albumSongs(AlbumId(99)).isEmpty())
+        assertNull(index.artist(ArtistId(99)))
         assertTrue(index.artistAlbums(ArtistId(99)).isEmpty())
+        assertTrue(index.artistSongs(ArtistId(99)).isEmpty())
     }
 
     @Test

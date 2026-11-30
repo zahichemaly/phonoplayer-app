@@ -31,8 +31,17 @@ public interface LibraryRepository {
     /** The album's songs in disc and track order. */
     public fun observeAlbumSongs(id: AlbumId): Flow<List<Song>>
 
+    /** The artist, or `null` when they're not (or no longer) in the library. */
+    public fun observeArtist(id: ArtistId): Flow<Artist?>
+
     /** The albums with at least one song by the artist, newest first. */
     public fun observeArtistAlbums(id: ArtistId): Flow<List<Album>>
+
+    /**
+     * The artist's songs, album by album in the order of [observeArtistAlbums],
+     * each album's songs in disc and track order.
+     */
+    public fun observeArtistSongs(id: ArtistId): Flow<List<Song>>
 
     /**
      * The library's songs with these IDs, in the order given (duplicates

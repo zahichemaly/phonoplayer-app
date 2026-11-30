@@ -28,6 +28,7 @@ internal val DarkGlassBorder = Color(0x1AFFF0DC) // #FFF0DC at 10%
 internal val DarkGlassShadow = Color(0x66000000) // black at 40%
 internal val DarkDiscShadow = Color(0x61000000) // black at 38%
 internal val DarkDiscRim = Color(0x12FFFFFF) // white at 7%
+internal val DarkSleeveShadow = Color(0x80000000) // black at 50%
 
 // Light
 internal val LightBackground = Color(0xFFF4F0EA)
@@ -48,6 +49,7 @@ internal val LightGlassBorder = Color(0x1A281E14) // #281E14 at 10%
 internal val LightGlassShadow = Color(0x29462D14) // warm brown at 16%
 internal val LightDiscShadow = Color(0x38462D14) // warm brown at 22%
 internal val LightDiscRim = Color(0x14000000) // black at 8%
+internal val LightSleeveShadow = Color(0x38462D14) // warm brown at 22%, like the disc shadow
 
 /**
  * Brand dark scheme. One accent: brass is primary, and secondary and tertiary
@@ -134,6 +136,11 @@ internal val BrassLabelDark = Color(0xFF9A6620)
 internal val SpindleLight = Color(0xFFF2EEE8)
 internal val SpindleDark = Color(0xFF9A948B)
 internal val LikedRed = Color(0xFFB8321A)
+
+// Album sleeve (the album hero in AlbumDetail.dc.html), over the cover. The same in both themes.
+internal val SleeveEdge = Color(0x1AFFFFFF) // white at 10%
+internal val SleeveRingWear = Color(0x14FFFFFF) // white at 8%
+internal val SleeveGloss = Color(0x24FFFFFF) // white at 14%
 
 // Now Playing turntable (NowPlaying.dc.html). The same in both themes.
 internal val RingLabelBand = Color(0x8C0C0A0E) // rgba(12,10,14,.55)

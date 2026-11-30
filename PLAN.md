@@ -4,7 +4,7 @@ The remaining work to make Phonoplayer a production-ready music player,
 grouped by priority. Update this file when a feature lands or priorities
 change.
 
-Last updated 2026-11-30 (`develop` at 98421b9).
+Last updated 2026-11-30 (`develop` at 7f20d5c, plus the album and artist pages).
 
 ## Where it stands
 
@@ -14,6 +14,11 @@ Built on `develop`:
 - Welcome screen that asks for access to audio files, with denial and
   Settings handling.
 - Songs, Albums and Artists, with sorting, cover art and current-song states.
+- Album page (sleeve and sliding record hero, numbered tracks, Play and
+  Shuffle) and Artist page (Stack hero, albums carousel, songs, Play and
+  Shuffle). Albums and Artists open them; an album's artist and Now
+  Playing's "Playing from …" header link to them. The floating bars stay
+  over both, and tapping the selected tab returns to its root.
 - Playback: Media3 service, `PlaybackController`, media notification and lock
   screen, mini player.
 - Now Playing (turntable, tonearm, seek, shuffle, repeat, format chip) and
@@ -50,12 +55,13 @@ Built on `develop`:
    position; restore them on launch; implement `onPlaybackResumption`, so a
    headset or Bluetooth play button restarts the last queue after the app
    was killed.
-4. **Album screen** (`AlbumDetail`): sleeve and sliding record hero, track
-   list, Play and Shuffle. Album taps open it instead of playing straight
-   away, and Now Playing's "Playing from album" header links to it.
+4. **Album screen leftovers**: the Search and More buttons in its top bar
+   (Search follows item 6; More needs design), and the Like button with
+   Liked songs (item 11). The screen itself is done.
 5. **Song actions**: the more menu on song rows (Play next, Add to queue,
-   Go to album, Go to artist), and Queue's "Queued by you" section with
-   Clear. Get the interplay with shuffle right.
+   Go to album, Go to artist), on Songs, the Album page and the Artist page,
+   and Queue's "Queued by you" section with Clear. Get the interplay with
+   shuffle right.
 6. **Search** across songs, albums and artists. *Needs design.*
 7. **Library robustness**:
    - Designed empty, loading and error states. *Needs design.*
@@ -94,8 +100,10 @@ Built on `develop`:
 12. **Home** as specced (`Main`): greeting and song count, the Continue
     listening card, Recently played, Your playlists. Needs play-history
     storage.
-13. **Artist page**: an artist's albums and songs; Artists filter chips (All
-    artists / Album artists) and sort. *Needs design.*
+13. **Artist page review and Artists filters**: the Artist page is built
+    from the existing design language but was never designed; review it in
+    the canvas and add it to `docs/design/README.md`. Then the Artists
+    filter chips (All artists / Album artists).
 14. **Albums grid / list toggle** (*the list needs design*), and remembering
     each list's sort order across launches.
 15. **Sleep timer and output switcher** on Now Playing.

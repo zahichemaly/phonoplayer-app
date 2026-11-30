@@ -14,10 +14,11 @@ internal fun artistName(name: String?): String = name ?: stringResource(R.string
 @Composable
 internal fun albumTitle(title: String?): String = title ?: stringResource(R.string.player_unknown_album)
 
-/** Where the queue came from, as a name: the album's title, or "Songs". */
+/** Where the queue came from, as a name: the album's title, the artist's name, or "Songs". */
 @Composable
 internal fun sourceName(source: QueueSource): String = when (source) {
     is QueueSource.Album -> albumTitle(source.title)
+    is QueueSource.Artist -> artistName(source.name)
     QueueSource.AllSongs -> stringResource(R.string.player_source_songs)
 }
 

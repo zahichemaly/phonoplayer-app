@@ -19,6 +19,35 @@
     </plurals>
 
     <string name="library_shuffle">Shuffle</string>
+    <string name="library_play">Play</string>
+    <string name="library_back">Back</string>
+
+    <!-- A total length, as on the Album screen: "41 min". %1$s is the count of minutes. -->
+    <plurals name="library_minutes">
+        <item quantity="one">%1$s min</item>
+        <item quantity="other">%1$s min</item>
+    </plurals>
+    <!-- A total length of whole hours: "2 hr". -->
+    <plurals name="library_hours">
+        <item quantity="one">%1$s hr</item>
+        <item quantity="other">%1$s hr</item>
+    </plurals>
+    <!-- A total length over an hour: "1 hr 12 min". %1$s is hours, %2$s minutes. -->
+    <string name="library_hours_minutes">%1$s hr %2$s min</string>
+
+    <!-- Album screen. -->
+    <!-- Over each disc's tracks on an album with more than one disc. %1$s is the disc number. -->
+    <string name="library_disc">Disc %1$s</string>
+    <!-- Click label of the album's artist, read by screen readers as "Double-tap to open artist". -->
+    <string name="library_open_artist">Open artist</string>
+    <string name="library_album_not_found_title">Album not found</string>
+    <string name="library_album_not_found_body">It’s no longer on this phone.</string>
+
+    <!-- Artist screen. -->
+    <string name="library_artist_albums">Albums</string>
+    <string name="library_artist_songs">Songs</string>
+    <string name="library_artist_not_found_title">Artist not found</string>
+    <string name="library_artist_not_found_body">Their music is no longer on this phone.</string>
 
     <string name="library_sort_title">Title</string>
     <string name="library_sort_artist">Artist</string>

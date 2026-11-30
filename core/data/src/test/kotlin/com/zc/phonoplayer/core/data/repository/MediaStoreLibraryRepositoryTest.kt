@@ -134,6 +134,12 @@ class MediaStoreLibraryRepositoryTest {
         repository.observeArtistAlbums(ArtistId(1)).test {
             assertEquals(listOf(AlbumId(2), AlbumId(1)), awaitItem().map { it.id })
         }
+        repository.observeArtist(ArtistId(1)).test {
+            assertEquals(2, awaitItem()?.songCount)
+        }
+        repository.observeArtistSongs(ArtistId(1)).test {
+            assertEquals(listOf(2L, 1L), awaitItem().map { it.id.value })
+        }
     }
 
     @Test

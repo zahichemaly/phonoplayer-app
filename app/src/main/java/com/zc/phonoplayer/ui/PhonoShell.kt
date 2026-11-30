@@ -16,12 +16,15 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.ui.NavDisplay
 import com.zc.phonoplayer.core.designsystem.component.PhonoFloatingBars
 import com.zc.phonoplayer.core.designsystem.component.PhonoNavigationBar
 import com.zc.phonoplayer.core.designsystem.component.PhonoNavigationBarItem
+import com.zc.phonoplayer.feature.library.navigation.AlbumDetailKey
+import com.zc.phonoplayer.feature.library.navigation.ArtistDetailKey
 import com.zc.phonoplayer.feature.library.navigation.libraryEntries
 import com.zc.phonoplayer.feature.player.navigation.NowPlayingKey
 import com.zc.phonoplayer.feature.player.navigation.QueueKey
@@ -42,9 +45,11 @@ import com.zc.phonoplayer.playlists.PlaylistsPlaceholder
 
 /**
  * The tabs: each top-level destination keeps its own back stack, and the
- * floating navigation bar shows over a tab's root, with the mini player
- * above it while something is queued. The mini player opens Now Playing on
- * top of the current tab, and Now Playing opens Queue.
+ * floating navigation bar shows over the tabs and the pages opened from them
+ * (an album, an artist), with the mini player above it while something is
+ * queued. The mini player opens Now Playing on top of the current tab, and
+ * Now Playing opens Queue, or the album or artist it's playing from in its
+ * place.
  */
 @Composable
 internal fun PhonoShell(
@@ -56,15 +61,7 @@ internal fun PhonoShell(
     val miniPlayerProgress = miniPlayerViewModel.progress.collectAsStateWithLifecycle()
     val navigationState = rememberNavigationState(startKey = HomeKey, topLevelKeys = TopLevelDestination.keys)
     val navigator = remember(navigationState) { Navigator(navigationState) }
-    val entryProvider = remember(navigator) {
-        entryProvider<NavKey> {
-            entry<HomeKey> { HomePlaceholder(onOpenSoundLabClick = { navigator.navigate(SoundLabKey) }) }
-            libraryEntries()
-            playerEntries(onClose = navigator::goBack, onOpenQueue = { navigator.navigate(QueueKey) })
-            entry<PlaylistsKey> { PlaylistsPlaceholder() }
-            entry<SoundLabKey> { SoundLabScreen() }
-        }
-    }
+    val entryProvider = remember(navigator) { appEntryProvider(navigator) }
 
     Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Box {
@@ -74,7 +71,7 @@ internal fun PhonoShell(
                 transitionSpec = { fadeIn() togetherWith fadeOut() },
                 popTransitionSpec = { fadeIn() togetherWith fadeOut() },
             )
-            if (navigationState.isAtTopLevel) {
+            if (navigationState.showsFloatingBars) {
                 PhonoFloatingBars(
                     modifier = Modifier.align(Alignment.BottomCenter),
                     miniPlayer = (miniPlayer as? MiniPlayerUiState.Showing)?.let { state ->
@@ -104,4 +101,22 @@ internal fun PhonoShell(
             }
         }
     }
+}
+
+/** Every destination in the app, each wired to [navigator]. */
+private fun appEntryProvider(navigator: Navigator): (NavKey) -> NavEntry<NavKey> = entryProvider {
+    entry<HomeKey> { HomePlaceholder(onOpenSoundLabClick = { navigator.navigate(SoundLabKey) }) }
+    libraryEntries(
+        onOpenAlbum = { id -> navigator.navigate(AlbumDetailKey(id.value)) },
+        onOpenArtist = { id -> navigator.navigate(ArtistDetailKey(id.value)) },
+        onBack = navigator::goBack,
+    )
+    playerEntries(
+        onClose = navigator::goBack,
+        onOpenQueue = { navigator.navigate(QueueKey) },
+        onOpenAlbum = { id -> navigator.replaceCurrent(AlbumDetailKey(id.value)) },
+        onOpenArtist = { id -> navigator.replaceCurrent(ArtistDetailKey(id.value)) },
+    )
+    entry<PlaylistsKey> { PlaylistsPlaceholder() }
+    entry<SoundLabKey> { SoundLabScreen() }
 }

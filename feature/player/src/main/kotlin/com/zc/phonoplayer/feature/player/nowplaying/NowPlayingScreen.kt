@@ -38,6 +38,8 @@ import com.zc.phonoplayer.core.designsystem.component.PhonoTurntable
 import com.zc.phonoplayer.core.designsystem.component.rememberArtworkPainter
 import com.zc.phonoplayer.core.designsystem.theme.PhonoTheme
 import com.zc.phonoplayer.core.designsystem.theme.PhonoplayerTheme
+import com.zc.phonoplayer.core.model.AlbumId
+import com.zc.phonoplayer.core.model.ArtistId
 import com.zc.phonoplayer.core.model.Song
 import com.zc.phonoplayer.core.playback.AudioFormat
 import com.zc.phonoplayer.core.playback.PlaybackProgress
@@ -60,6 +62,8 @@ import kotlin.time.Duration.Companion.seconds
 internal fun NowPlayingRoute(
     onClose: () -> Unit,
     onOpenQueue: () -> Unit,
+    onOpenAlbum: (AlbumId) -> Unit,
+    onOpenArtist: (ArtistId) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: NowPlayingViewModel = hiltViewModel(),
 ) {
@@ -76,6 +80,8 @@ internal fun NowPlayingRoute(
         progress = { progress.value },
         onClose = onClose,
         onOpenQueue = onOpenQueue,
+        onOpenAlbum = onOpenAlbum,
+        onOpenArtist = onOpenArtist,
         onPlayPauseClick = viewModel::onPlayPauseClick,
         onPreviousClick = viewModel::onPreviousClick,
         onNextClick = viewModel::onNextClick,
@@ -92,6 +98,8 @@ internal fun NowPlayingScreen(
     progress: () -> PlaybackProgress,
     onClose: () -> Unit,
     onOpenQueue: () -> Unit,
+    onOpenAlbum: (AlbumId) -> Unit,
+    onOpenArtist: (ArtistId) -> Unit,
     onPlayPauseClick: () -> Unit,
     onPreviousClick: () -> Unit,
     onNextClick: () -> Unit,
@@ -114,9 +122,13 @@ internal fun NowPlayingScreen(
                     .fillMaxSize()
                     .windowInsetsPadding(WindowInsets.safeDrawing),
             ) {
-                PlayerTopBar(closeDescription = stringResource(R.string.player_close), onClose = onClose) {
-                    SourceTitle(source = playing.source, song = playing.song)
-                }
+                SourceTopBar(
+                    source = playing.source,
+                    song = playing.song,
+                    onClose = onClose,
+                    onOpenAlbum = onOpenAlbum,
+                    onOpenArtist = onOpenArtist,
+                )
                 TurntableArea(
                     song = playing.song,
                     isPlaying = playing.isPlaying,
@@ -205,7 +217,44 @@ private fun TransportRow(
     }
 }
 
-/** "PLAYING FROM ALBUM" over the album, "PLAYING FROM" over "Songs", or "NOW PLAYING" over the song's album. */
+/**
+ * The top bar, titled with where the queue came from. Tapping the title
+ * opens the album, or the artist for an artist's queue; "Songs" opens nothing.
+ */
+@Composable
+private fun SourceTopBar(
+    source: QueueSource?,
+    song: Song,
+    onClose: () -> Unit,
+    onOpenAlbum: (AlbumId) -> Unit,
+    onOpenArtist: (ArtistId) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val onTitleClick: (() -> Unit)? = when (source) {
+        is QueueSource.Album, null -> { -> onOpenAlbum(song.albumId) }
+        is QueueSource.Artist -> { -> onOpenArtist(song.artistId) }
+        QueueSource.AllSongs -> null
+    }
+    val titleClickLabel = when (source) {
+        is QueueSource.Album, null -> stringResource(R.string.player_open_album)
+        is QueueSource.Artist -> stringResource(R.string.player_open_artist)
+        QueueSource.AllSongs -> null
+    }
+    PlayerTopBar(
+        closeDescription = stringResource(R.string.player_close),
+        onClose = onClose,
+        modifier = modifier,
+        onTitleClick = onTitleClick,
+        titleClickLabel = titleClickLabel,
+    ) {
+        SourceTitle(source = source, song = song)
+    }
+}
+
+/**
+ * "PLAYING FROM ALBUM" over the album, "PLAYING FROM ARTIST" over the artist,
+ * "PLAYING FROM" over "Songs", or "NOW PLAYING" over the song's album.
+ */
 @Composable
 private fun ColumnScope.SourceTitle(
     source: QueueSource?,
@@ -214,6 +263,7 @@ private fun ColumnScope.SourceTitle(
     val overline = stringResource(
         when (source) {
             is QueueSource.Album -> R.string.player_playing_from_album
+            is QueueSource.Artist -> R.string.player_playing_from_artist
             QueueSource.AllSongs -> R.string.player_playing_from
             null -> R.string.player_now_playing
         },
@@ -303,6 +353,8 @@ private fun NowPlayingScreenPreview() {
             progress = { PlaybackProgress(84.seconds, 222.seconds) },
             onClose = {},
             onOpenQueue = {},
+            onOpenAlbum = {},
+            onOpenArtist = {},
             onPlayPauseClick = {},
             onPreviousClick = {},
             onNextClick = {},
@@ -327,6 +379,8 @@ private fun NowPlayingScreenPausedPreview() {
             progress = { PlaybackProgress(84.seconds, 222.seconds) },
             onClose = {},
             onOpenQueue = {},
+            onOpenAlbum = {},
+            onOpenArtist = {},
             onPlayPauseClick = {},
             onPreviousClick = {},
             onNextClick = {},

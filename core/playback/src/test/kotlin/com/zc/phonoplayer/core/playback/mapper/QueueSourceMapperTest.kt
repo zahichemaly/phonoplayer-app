@@ -22,6 +22,20 @@ class QueueSourceMapperTest {
     }
 
     @Test
+    fun `an artist survives the trip through playlist metadata`() {
+        val source = QueueSource.Artist("Nova Reyes")
+
+        assertEquals(source, source.toPlaylistMetadata().toQueueSource())
+    }
+
+    @Test
+    fun `an unknown artist stays unnamed`() {
+        val source = QueueSource.Artist(null)
+
+        assertEquals(source, source.toPlaylistMetadata().toQueueSource())
+    }
+
+    @Test
     fun `all songs survives the trip through playlist metadata`() {
         assertEquals(QueueSource.AllSongs, QueueSource.AllSongs.toPlaylistMetadata().toQueueSource())
     }

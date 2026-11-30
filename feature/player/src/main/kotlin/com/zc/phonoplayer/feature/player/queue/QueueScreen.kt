@@ -174,7 +174,7 @@ private fun UpNextList(
         contentPadding = PaddingValues(
             start = PhonoTheme.spacing.gutter,
             end = PhonoTheme.spacing.gutter,
-            top = PhonoTheme.spacing.small,
+            top = CardShadowRoom,
             bottom = navigationBar + ListBottomPadding,
         ),
     ) {
@@ -281,6 +281,13 @@ private val PillButtonSize = 48.dp
 private val PillPlaySize = 56.dp
 private val PillIconSize = 26.dp
 private val ScrimHeight = 170.dp
+
+/**
+ * Room above the now-playing card for its glass shadow, which reaches about
+ * 24 dp above it. The list clips at its top edge, so with less room the shadow
+ * ends in a straight line across the screen.
+ */
+private val CardShadowRoom = 24.dp
 
 /** Room under the last row for the floating controls. */
 private val ListBottomPadding = 120.dp

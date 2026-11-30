@@ -15,6 +15,7 @@ import androidx.compose.ui.graphics.Color
  * @property glassShadow the soft drop shadow under glass.
  * @property discShadow the drop shadow under a [PhonoDisc][com.zc.phonoplayer.core.designsystem.component.PhonoDisc].
  * @property discRim the 1 dp highlight around a disc's edge.
+ * @property sleeveShadow the shadow an album sleeve casts on the record beside it.
  */
 @Immutable
 public data class PhonoColors(
@@ -24,6 +25,7 @@ public data class PhonoColors(
     val glassShadow: Color,
     val discShadow: Color,
     val discRim: Color,
+    val sleeveShadow: Color,
 )
 
 internal val DarkPhonoColors = PhonoColors(
@@ -33,6 +35,7 @@ internal val DarkPhonoColors = PhonoColors(
     glassShadow = DarkGlassShadow,
     discShadow = DarkDiscShadow,
     discRim = DarkDiscRim,
+    sleeveShadow = DarkSleeveShadow,
 )
 
 internal val LightPhonoColors = PhonoColors(
@@ -42,6 +45,7 @@ internal val LightPhonoColors = PhonoColors(
     glassShadow = LightGlassShadow,
     discShadow = LightDiscShadow,
     discRim = LightDiscRim,
+    sleeveShadow = LightSleeveShadow,
 )
 
 /**

@@ -24,7 +24,8 @@ import kotlinx.coroutines.flow.map
  * Unlike the real repository it doesn't derive albums and artists from songs,
  * and it sorts simply: titles and names A–Z ignoring case, newest first, or
  * most songs first.
- * [observeArtistAlbums] needs both songs and albums sent. [getSongs] waits
+ * [observeArtistAlbums] needs both songs and albums sent, and keeps the
+ * albums' order; [observeArtistSongs] keeps the songs' order. [getSongs] waits
  * until songs are sent, like the real repository waits for the library.
  */
 public class FakeLibraryRepository : LibraryRepository {
@@ -75,9 +76,15 @@ public class FakeLibraryRepository : LibraryRepository {
         songs.filter { it.albumId == id }.sortedWith(compareBy({ it.discNumber }, { it.trackNumber }))
     }
 
+    override fun observeArtist(id: ArtistId): Flow<Artist?> = artists.map { artists -> artists.find { it.id == id } }
+
     override fun observeArtistAlbums(id: ArtistId): Flow<List<Album>> = combine(songs, albums) { songs, albums ->
         val albumIds = songs.filter { it.artistId == id }.mapTo(HashSet(), Song::albumId)
         albums.filter { it.id in albumIds }
+    }
+
+    override fun observeArtistSongs(id: ArtistId): Flow<List<Song>> = songs.map { songs ->
+        songs.filter { it.artistId == id }
     }
 
     override suspend fun getSongs(ids: List<SongId>): List<Song> {

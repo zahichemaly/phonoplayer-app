@@ -5,7 +5,10 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalInspectionMode
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.isSpecified
 import coil3.compose.AsyncImagePainter
 import coil3.compose.LocalPlatformContext
 import coil3.compose.rememberAsyncImagePainter
@@ -26,19 +29,31 @@ import com.zc.phonoplayer.core.designsystem.preview.PreviewArt
  * with covers.
  */
 @Composable
-public fun rememberArtworkPainter(artworkUri: String?): Painter? = when {
-    LocalInspectionMode.current -> artworkUri?.let(PreviewArt::forKey)?.painter
-    artworkUri == null -> null
-    else -> rememberCoverPainter(artworkUri)
+public fun rememberArtworkPainter(artworkUri: String?): Painter? = rememberArtworkPainter(artworkUri, Dp.Unspecified)
+
+/**
+ * Like [rememberArtworkPainter], loaded at [size] rather than at the size of
+ * the first place it's drawn. Use it for a painter drawn at several sizes.
+ */
+@Composable
+internal fun rememberArtworkPainter(artworkUri: String?, size: Dp): Painter? {
+    val sizePx = with(LocalDensity.current) { if (size.isSpecified) size.roundToPx() else 0 }
+    return when {
+        LocalInspectionMode.current -> artworkUri?.let(PreviewArt::forKey)?.painter
+        artworkUri == null -> null
+        else -> rememberCoverPainter(artworkUri, sizePx)
+    }
 }
 
+/** @param sizePx the size to load the cover at, or 0 for the size it's first drawn at. */
 @Composable
-private fun rememberCoverPainter(artworkUri: String): Painter? {
+private fun rememberCoverPainter(artworkUri: String, sizePx: Int): Painter? {
     val context = LocalPlatformContext.current
-    val request = remember(context, artworkUri) {
+    val request = remember(context, artworkUri, sizePx) {
         ImageRequest.Builder(context)
             .data(artworkUri)
             .crossfade(true)
+            .apply { if (sizePx > 0) size(sizePx) }
             .build()
     }
     val painter = rememberAsyncImagePainter(request)

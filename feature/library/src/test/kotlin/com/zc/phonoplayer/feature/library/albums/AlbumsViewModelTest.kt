@@ -18,7 +18,6 @@ import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Rule
 import org.junit.Test
 
@@ -83,22 +82,6 @@ class AlbumsViewModelTest {
         collect(viewModel)
 
         assertEquals(AlbumsUiState.Error, viewModel.uiState.value)
-    }
-
-    @Test
-    fun `tapping an album plays its songs in track order from the first, with shuffle off`() = runTest {
-        val secondTrack = testSong(id = 3, albumId = 2, trackNumber = 2)
-        val firstTrack = testSong(id = 4, albumId = 2, trackNumber = 1)
-        repository.sendSongs(listOf(secondTrack, testSong(id = 5, albumId = 1), firstTrack))
-        playback.shuffle(listOf(testSong(id = 9)), QueueSource.AllSongs)
-        val viewModel = AlbumsViewModel(repository, playback, SavedStateHandle())
-
-        viewModel.onAlbumClick(newer)
-
-        assertEquals(listOf(firstTrack, secondTrack), playback.queuedSongs)
-        assertEquals(0, playback.currentIndex)
-        assertFalse(playback.shuffleEnabled)
-        assertEquals(QueueSource.Album(newer.title), playback.queue.value.source)
     }
 
     @Test

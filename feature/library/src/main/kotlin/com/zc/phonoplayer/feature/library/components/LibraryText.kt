@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.zc.phonoplayer.feature.library.R
+import kotlin.time.Duration
 
 // Text shared by the library tabs.
 
@@ -29,3 +30,14 @@ internal fun albumCount(count: Int): String =
 @Composable
 internal fun artistCount(count: Int): String =
     pluralStringResource(R.plurals.library_artist_count, count, count.toCountText())
+
+/** A total length in words: "41 min", "2 hr", "1 hr 12 min". */
+@Composable
+internal fun totalTime(duration: Duration): String {
+    val (hours, minutes) = duration.toHoursAndMinutes()
+    return when {
+        hours == 0 -> pluralStringResource(R.plurals.library_minutes, minutes, minutes.toCountText())
+        minutes == 0 -> pluralStringResource(R.plurals.library_hours, hours, hours.toCountText())
+        else -> stringResource(R.string.library_hours_minutes, hours.toCountText(), minutes.toCountText())
+    }
+}

@@ -2,7 +2,11 @@ package com.zc.phonoplayer.feature.library.navigation
 
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
+import com.zc.phonoplayer.core.model.AlbumId
+import com.zc.phonoplayer.core.model.ArtistId
+import com.zc.phonoplayer.feature.library.albumdetail.AlbumDetailRoute
 import com.zc.phonoplayer.feature.library.albums.AlbumsRoute
+import com.zc.phonoplayer.feature.library.artistdetail.ArtistDetailRoute
 import com.zc.phonoplayer.feature.library.artists.ArtistsRoute
 import com.zc.phonoplayer.feature.library.songs.SongsRoute
 import kotlinx.serialization.Serializable
@@ -19,9 +23,33 @@ public data object AlbumsKey : NavKey
 @Serializable
 public data object ArtistsKey : NavKey
 
-/** Adds the Songs, Albums and Artists destinations. */
-public fun EntryProviderScope<NavKey>.libraryEntries() {
+/** An album's page, for the [AlbumId] with this value. */
+@Serializable
+public data class AlbumDetailKey(val albumId: Long) : NavKey
+
+/** An artist's page, for the [ArtistId] with this value. */
+@Serializable
+public data class ArtistDetailKey(val artistId: Long) : NavKey
+
+/**
+ * Adds the Songs, Albums and Artists tabs and the album and artist pages.
+ *
+ * @param onOpenAlbum opens an album's page, from the Albums tab or an artist.
+ * @param onOpenArtist opens an artist's page, from the Artists tab or an album.
+ * @param onBack leaves an album or artist page.
+ */
+public fun EntryProviderScope<NavKey>.libraryEntries(
+    onOpenAlbum: (AlbumId) -> Unit,
+    onOpenArtist: (ArtistId) -> Unit,
+    onBack: () -> Unit,
+) {
     entry<SongsKey> { SongsRoute() }
-    entry<AlbumsKey> { AlbumsRoute() }
-    entry<ArtistsKey> { ArtistsRoute() }
+    entry<AlbumsKey> { AlbumsRoute(onAlbumClick = onOpenAlbum) }
+    entry<ArtistsKey> { ArtistsRoute(onArtistClick = onOpenArtist) }
+    entry<AlbumDetailKey> { key ->
+        AlbumDetailRoute(albumId = AlbumId(key.albumId), onBackClick = onBack, onArtistClick = onOpenArtist)
+    }
+    entry<ArtistDetailKey> { key ->
+        ArtistDetailRoute(artistId = ArtistId(key.artistId), onBackClick = onBack, onAlbumClick = onOpenAlbum)
+    }
 }

@@ -8,6 +8,8 @@ import androidx.compose.animation.togetherWith
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.ui.NavDisplay
+import com.zc.phonoplayer.core.model.AlbumId
+import com.zc.phonoplayer.core.model.ArtistId
 import com.zc.phonoplayer.feature.player.nowplaying.NowPlayingRoute
 import com.zc.phonoplayer.feature.player.queue.QueueRoute
 import kotlinx.serialization.Serializable
@@ -27,13 +29,22 @@ public data object QueueKey : NavKey
  * @param onClose closes the screen on top (the collapse chevron, or when
  *   nothing is queued any more).
  * @param onOpenQueue opens Queue from Now Playing.
+ * @param onOpenAlbum opens the album from Now Playing's "Playing from album".
+ * @param onOpenArtist opens the artist from Now Playing's "Playing from artist".
  */
 public fun EntryProviderScope<NavKey>.playerEntries(
     onClose: () -> Unit,
     onOpenQueue: () -> Unit,
+    onOpenAlbum: (AlbumId) -> Unit,
+    onOpenArtist: (ArtistId) -> Unit,
 ) {
     entry<NowPlayingKey>(metadata = SlideUpSheet) {
-        NowPlayingRoute(onClose = onClose, onOpenQueue = onOpenQueue)
+        NowPlayingRoute(
+            onClose = onClose,
+            onOpenQueue = onOpenQueue,
+            onOpenAlbum = onOpenAlbum,
+            onOpenArtist = onOpenArtist,
+        )
     }
     entry<QueueKey>(metadata = SlideUpSheet) {
         QueueRoute(onClose = onClose)

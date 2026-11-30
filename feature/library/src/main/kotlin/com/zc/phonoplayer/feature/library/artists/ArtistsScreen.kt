@@ -34,6 +34,7 @@ import com.zc.phonoplayer.core.designsystem.component.rememberArtworkPainter
 import com.zc.phonoplayer.core.designsystem.theme.PhonoTheme
 import com.zc.phonoplayer.core.designsystem.theme.PhonoplayerTheme
 import com.zc.phonoplayer.core.model.Artist
+import com.zc.phonoplayer.core.model.ArtistId
 import com.zc.phonoplayer.core.model.ArtistSortOrder
 import com.zc.phonoplayer.feature.library.R
 import com.zc.phonoplayer.feature.library.components.ArtistSortChip
@@ -52,6 +53,7 @@ import com.zc.phonoplayer.feature.library.preview.previewArtists
 
 @Composable
 internal fun ArtistsRoute(
+    onArtistClick: (ArtistId) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: ArtistsViewModel = hiltViewModel(),
 ) {
@@ -59,8 +61,7 @@ internal fun ArtistsRoute(
     ArtistsScreen(
         uiState = uiState,
         onSortOrderChange = viewModel::onSortOrderChange,
-        // The Artist screen isn't designed yet.
-        onArtistClick = {},
+        onArtistClick = { artist -> onArtistClick(artist.id) },
         modifier = modifier,
     )
 }

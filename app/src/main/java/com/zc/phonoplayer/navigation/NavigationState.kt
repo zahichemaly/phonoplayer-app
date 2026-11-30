@@ -59,9 +59,9 @@ internal class NavigationState(
     val currentKey: NavKey
         get() = backStacks.getValue(topLevelKey).last()
 
-    /** Whether a tab's root is on screen, where the floating bars show. */
-    val isAtTopLevel: Boolean
-        get() = currentKey == topLevelKey
+    /** Whether the floating nav bar and mini player show over the destination on screen. */
+    val showsFloatingBars: Boolean
+        get() = currentKey !in FullScreenKeys
 
     /** The stacks on screen: the start tab's, with the selected tab's on top. */
     val stacksInUse: List<NavKey>

@@ -37,10 +37,8 @@ internal class LibraryIndex(
                 .sortedWith(newestAlbumFirst(collator))
         }
 
-    val albums: List<Album> = albumsById.values.toList()
-
-    val artists: List<Artist> = songsByArtist
-        .map { (id, artistSongs) ->
+    private val artistsById: Map<ArtistId, Artist> = songsByArtist
+        .mapValues { (id, artistSongs) ->
             val artistAlbums = albumsByArtist.getValue(id)
             Artist(
                 id = id,
@@ -51,7 +49,10 @@ internal class LibraryIndex(
                 dateAdded = artistSongs.maxOf(Song::dateAdded),
             )
         }
-        .sortedWith(artistOrder(ArtistSortOrder.Name, collator))
+
+    val albums: List<Album> = albumsById.values.toList()
+
+    val artists: List<Artist> = artistsById.values.sortedWith(artistOrder(ArtistSortOrder.Name, collator))
 
     fun song(id: SongId): Song? = songsById[id]
 
@@ -59,7 +60,13 @@ internal class LibraryIndex(
 
     fun albumSongs(id: AlbumId): List<Song> = songsByAlbum[id].orEmpty()
 
+    fun artist(id: ArtistId): Artist? = artistsById[id]
+
     fun artistAlbums(id: ArtistId): List<Album> = albumsByArtist[id].orEmpty()
+
+    /** The artist's songs album by album, as in [artistAlbums], each album in track order. */
+    fun artistSongs(id: ArtistId): List<Song> =
+        artistAlbums(id).flatMap { album -> albumSongs(album.id).filter { it.artistId == id } }
 }
 
 /** Builds an album from its songs, given in track order. */

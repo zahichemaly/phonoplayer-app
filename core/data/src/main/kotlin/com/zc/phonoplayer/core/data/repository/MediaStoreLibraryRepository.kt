@@ -70,7 +70,11 @@ internal class MediaStoreLibraryRepository @Inject constructor(
 
     override fun observeAlbumSongs(id: AlbumId): Flow<List<Song>> = select { it.albumSongs(id) }
 
+    override fun observeArtist(id: ArtistId): Flow<Artist?> = select { it.artist(id) }
+
     override fun observeArtistAlbums(id: ArtistId): Flow<List<Album>> = select { it.artistAlbums(id) }
+
+    override fun observeArtistSongs(id: ArtistId): Flow<List<Song>> = select { it.artistSongs(id) }
 
     override suspend fun getSongs(ids: List<SongId>): List<Song> {
         val library = index.first()
