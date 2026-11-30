@@ -1,6 +1,6 @@
 package com.zc.phonoplayer.feature.player.components
 
-import com.zc.phonoplayer.core.playback.RepeatMode
+import com.zc.phonoplayer.core.model.RepeatMode
 import java.text.NumberFormat
 import java.util.Locale
 import kotlin.time.Duration

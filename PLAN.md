@@ -21,6 +21,13 @@ Built on `develop`:
   over both, and tapping the selected tab returns to its root.
 - Playback: Media3 service, `PlaybackController`, media notification and lock
   screen, mini player.
+- Saved choices: each tab's sort order, and shuffle and repeat, last from
+  one launch to the next (Preferences DataStore in `:core:datastore`, behind
+  `UserPreferencesRepository`).
+- Queue persistence: the queue (in its shuffled order), song, position and
+  source come back paused at launch, and a headset or Bluetooth play button
+  resumes them after the app was killed (`QueueKeeper`,
+  `PlaybackStateRepository`, Media3's `MediaButtonReceiver`).
 - Now Playing (turntable, tonearm, seek, shuffle, repeat, format chip) and
   Queue (tap to play, drag to reorder).
 - The gramophone effect in the audio path, switched off; the Sound lab
@@ -37,7 +44,8 @@ Built on `develop`:
 
 ## P0: before the first release
 
-1. **Settings** (DataStore, `UserPreferencesRepository`), as specced:
+1. **Settings**, added to `UserPreferences` and `UserPreferencesRepository`
+   (DataStore is in place), as specced:
    - Theme (System / Light / Dark), Spinning records, Wallpaper colors. The
      launch screen follows the system's dark mode; when Theme isn't System,
      also call `UiModeManager.setApplicationNightMode` (Android 12+) so it
@@ -51,10 +59,10 @@ Built on `develop`:
    (today the DSP runs in full while disabled), the settings above mapped to
    `GramophoneParams`, and a CPU and battery check plus listening tests on
    real devices.
-3. **Queue persistence and resumption**: save the queue, current song and
-   position; restore them on launch; implement `onPlaybackResumption`, so a
-   headset or Bluetooth play button restarts the last queue after the app
-   was killed.
+3. **System UI playback resumption**: Android's own media controls offering
+   the last queue after a reboot need the browse tree (`onGetLibraryRoot`
+   for the recent root); do it with Android Auto (item 17). Headset and
+   Bluetooth resumption already work.
 4. **Album screen leftovers**: the Search and More buttons in its top bar
    (Search follows item 6; More needs design), and the Like button with
    Liked songs (item 11). The screen itself is done.
@@ -104,8 +112,8 @@ Built on `develop`:
     from the existing design language but was never designed; review it in
     the canvas and add it to `docs/design/README.md`. Then the Artists
     filter chips (All artists / Album artists).
-14. **Albums grid / list toggle** (*the list needs design*), and remembering
-    each list's sort order across launches.
+14. **Albums grid / list toggle** (*the list needs design*), remembered
+    across launches like the sort orders.
 15. **Sleep timer and output switcher** on Now Playing.
 16. **Notification and lock screen polish**: shuffle, repeat and like as
     custom actions; a proper image for songs without a cover.

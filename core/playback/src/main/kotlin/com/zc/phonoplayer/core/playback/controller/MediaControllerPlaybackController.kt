@@ -13,15 +13,15 @@ import androidx.media3.common.util.Util
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
 import com.zc.phonoplayer.core.data.repository.LibraryRepository
+import com.zc.phonoplayer.core.model.QueueSource
+import com.zc.phonoplayer.core.model.RepeatMode
 import com.zc.phonoplayer.core.model.Song
 import com.zc.phonoplayer.core.model.SongId
 import com.zc.phonoplayer.core.playback.AudioFormat
 import com.zc.phonoplayer.core.playback.NowPlaying
 import com.zc.phonoplayer.core.playback.PlaybackController
 import com.zc.phonoplayer.core.playback.PlaybackProgress
-import com.zc.phonoplayer.core.playback.QueueSource
 import com.zc.phonoplayer.core.playback.QueueState
-import com.zc.phonoplayer.core.playback.RepeatMode
 import com.zc.phonoplayer.core.playback.mapper.codecLabel
 import com.zc.phonoplayer.core.playback.mapper.repeatModeOf
 import com.zc.phonoplayer.core.playback.mapper.songId
@@ -319,9 +319,14 @@ private fun Player.changes(matches: (Player.Events) -> Boolean = { true }): Flow
     awaitClose { removeListener(listener) }
 }.conflate()
 
+/**
+ * The position and length. Before the player has opened the file (a queue
+ * brought back paused at launch) the length is the one in the song's metadata.
+ */
 private fun Player.progress(): PlaybackProgress = PlaybackProgress(
     position = currentPosition.milliseconds,
-    duration = duration.takeIf { it != C.TIME_UNSET }?.milliseconds ?: Duration.ZERO,
+    duration = (duration.takeIf { it != C.TIME_UNSET } ?: currentMediaItem?.mediaMetadata?.durationMs)
+        ?.milliseconds ?: Duration.ZERO,
 )
 
 private fun Player.tickingProgress(): Flow<PlaybackProgress> = flow {

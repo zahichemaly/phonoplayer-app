@@ -1,9 +1,9 @@
 package com.zc.phonoplayer.feature.library.albums
 
-import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.zc.phonoplayer.core.data.repository.LibraryRepository
+import com.zc.phonoplayer.core.data.repository.UserPreferencesRepository
 import com.zc.phonoplayer.core.model.AlbumId
 import com.zc.phonoplayer.core.model.SortOrder
 import com.zc.phonoplayer.core.playback.PlaybackController
@@ -17,17 +17,20 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
 internal class AlbumsViewModel @Inject constructor(
     libraryRepository: LibraryRepository,
     playbackController: PlaybackController,
-    private val savedStateHandle: SavedStateHandle,
+    private val userPreferences: UserPreferencesRepository,
 ) : ViewModel() {
 
     @OptIn(ExperimentalCoroutinesApi::class)
-    private val library = savedStateHandle.getStateFlow(SORT_ORDER_KEY, DefaultSortOrder)
+    private val library = userPreferences.userPreferences
+        .map { it.albumsSortOrder }
+        .distinctUntilChanged()
         .flatMapLatest { sortOrder -> libraryRepository.observeAlbums(sortOrder).map { albums -> albums to sortOrder } }
 
     /** Only the album and play state, so position updates don't re-emit the grid. */
@@ -42,16 +45,12 @@ internal class AlbumsViewModel @Inject constructor(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), AlbumsUiState.Loading)
 
     fun onSortOrderChange(sortOrder: SortOrder) {
-        savedStateHandle[SORT_ORDER_KEY] = sortOrder
+        viewModelScope.launch { userPreferences.setAlbumsSortOrder(sortOrder) }
     }
 
     private data class PlayingAlbum(val id: AlbumId?, val isPlaying: Boolean)
 
     private companion object {
-        const val SORT_ORDER_KEY = "sortOrder"
         const val STOP_TIMEOUT_MILLIS = 5_000L
-
-        /** The spec shows Albums newest first. */
-        val DefaultSortOrder = SortOrder.RecentlyAdded
     }
 }

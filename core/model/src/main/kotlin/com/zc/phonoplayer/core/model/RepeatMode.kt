@@ -1,4 +1,4 @@
-package com.zc.phonoplayer.core.playback
+package com.zc.phonoplayer.core.model
 
 /** What happens when a song ends. */
 public enum class RepeatMode {

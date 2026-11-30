@@ -2,8 +2,8 @@ package com.zc.phonoplayer.feature.player.components
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
+import com.zc.phonoplayer.core.model.QueueSource
 import com.zc.phonoplayer.core.playback.AudioFormat
-import com.zc.phonoplayer.core.playback.QueueSource
 import com.zc.phonoplayer.feature.player.R
 
 // Text shared by Now Playing and Queue.

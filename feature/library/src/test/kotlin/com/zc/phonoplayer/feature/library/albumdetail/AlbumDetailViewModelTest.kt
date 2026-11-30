@@ -4,9 +4,9 @@ import app.cash.turbine.test
 import com.zc.phonoplayer.core.data.repository.LibraryRepository
 import com.zc.phonoplayer.core.model.Album
 import com.zc.phonoplayer.core.model.AlbumId
+import com.zc.phonoplayer.core.model.QueueSource
 import com.zc.phonoplayer.core.model.Song
 import com.zc.phonoplayer.core.model.SongId
-import com.zc.phonoplayer.core.playback.QueueSource
 import com.zc.phonoplayer.core.testing.data.testAlbum
 import com.zc.phonoplayer.core.testing.data.testSong
 import com.zc.phonoplayer.core.testing.playback.FakePlaybackController

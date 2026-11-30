@@ -2,7 +2,7 @@ package com.zc.phonoplayer.core.playback.mapper
 
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.util.UnstableApi
-import com.zc.phonoplayer.core.playback.QueueSource
+import com.zc.phonoplayer.core.model.QueueSource
 
 /*
  * The queue's source travels in the player's playlist metadata, so it lives

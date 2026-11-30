@@ -1,14 +1,14 @@
 package com.zc.phonoplayer.feature.library.songs
 
-import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.zc.phonoplayer.core.data.repository.LibraryRepository
+import com.zc.phonoplayer.core.data.repository.UserPreferencesRepository
+import com.zc.phonoplayer.core.model.QueueSource
 import com.zc.phonoplayer.core.model.Song
 import com.zc.phonoplayer.core.model.SongId
 import com.zc.phonoplayer.core.model.SortOrder
 import com.zc.phonoplayer.core.playback.PlaybackController
-import com.zc.phonoplayer.core.playback.QueueSource
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.SharingStarted
@@ -19,17 +19,20 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
 internal class SongsViewModel @Inject constructor(
     libraryRepository: LibraryRepository,
     private val playbackController: PlaybackController,
-    private val savedStateHandle: SavedStateHandle,
+    private val userPreferences: UserPreferencesRepository,
 ) : ViewModel() {
 
     @OptIn(ExperimentalCoroutinesApi::class)
-    private val library = savedStateHandle.getStateFlow(SORT_ORDER_KEY, DefaultSortOrder)
+    private val library = userPreferences.userPreferences
+        .map { it.songsSortOrder }
+        .distinctUntilChanged()
         .flatMapLatest { sortOrder -> libraryRepository.observeSongs(sortOrder).map { songs -> songs to sortOrder } }
 
     /** Only the song and play state, so position updates don't re-emit the list. */
@@ -44,7 +47,7 @@ internal class SongsViewModel @Inject constructor(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), SongsUiState.Loading)
 
     fun onSortOrderChange(sortOrder: SortOrder) {
-        savedStateHandle[SORT_ORDER_KEY] = sortOrder
+        viewModelScope.launch { userPreferences.setSongsSortOrder(sortOrder) }
     }
 
     /** Shuffle: the list as shown, shuffle on. */
@@ -65,10 +68,6 @@ internal class SongsViewModel @Inject constructor(
     private data class PlayingSong(val id: SongId?, val isPlaying: Boolean)
 
     private companion object {
-        const val SORT_ORDER_KEY = "sortOrder"
         const val STOP_TIMEOUT_MILLIS = 5_000L
-
-        /** The spec shows Songs newest first. */
-        val DefaultSortOrder = SortOrder.RecentlyAdded
     }
 }

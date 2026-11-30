@@ -1,8 +1,8 @@
 package com.zc.phonoplayer.feature.player.queue
 
+import com.zc.phonoplayer.core.model.QueueSource
+import com.zc.phonoplayer.core.model.RepeatMode
 import com.zc.phonoplayer.core.model.Song
-import com.zc.phonoplayer.core.playback.QueueSource
-import com.zc.phonoplayer.core.playback.RepeatMode
 
 internal sealed interface QueueUiState {
     /** Nothing is queued; the screen closes. */

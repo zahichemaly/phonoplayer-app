@@ -45,9 +45,9 @@ import com.zc.phonoplayer.core.designsystem.component.PhonoAmbientArtwork
 import com.zc.phonoplayer.core.designsystem.component.PhonoGlass
 import com.zc.phonoplayer.core.designsystem.theme.PhonoTheme
 import com.zc.phonoplayer.core.designsystem.theme.PhonoplayerTheme
+import com.zc.phonoplayer.core.model.QueueSource
+import com.zc.phonoplayer.core.model.RepeatMode
 import com.zc.phonoplayer.core.playback.PlaybackProgress
-import com.zc.phonoplayer.core.playback.QueueSource
-import com.zc.phonoplayer.core.playback.RepeatMode
 import com.zc.phonoplayer.feature.player.R
 import com.zc.phonoplayer.feature.player.components.PlayPauseButton
 import com.zc.phonoplayer.feature.player.components.PlayerTopBar
@@ -56,8 +56,8 @@ import com.zc.phonoplayer.feature.player.components.ShuffleButton
 import com.zc.phonoplayer.feature.player.components.SkipButton
 import com.zc.phonoplayer.feature.player.preview.previewCurrentSong
 import com.zc.phonoplayer.feature.player.preview.previewUpNext
-import kotlin.time.Duration.Companion.seconds
 import sh.calvin.reorderable.rememberReorderableLazyListState
+import kotlin.time.Duration.Companion.seconds
 
 @Composable
 internal fun QueueRoute(

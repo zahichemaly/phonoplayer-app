@@ -1,11 +1,10 @@
 package com.zc.phonoplayer.miniplayer
 
+import com.zc.phonoplayer.core.model.QueueSource
 import com.zc.phonoplayer.core.playback.PlaybackProgress
-import com.zc.phonoplayer.core.playback.QueueSource
 import com.zc.phonoplayer.core.testing.data.testSong
 import com.zc.phonoplayer.core.testing.playback.FakePlaybackController
 import com.zc.phonoplayer.core.testing.rule.MainDispatcherRule
-import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
@@ -16,6 +15,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Rule
 import org.junit.Test
+import kotlin.time.Duration.Companion.seconds
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class MiniPlayerViewModelTest {

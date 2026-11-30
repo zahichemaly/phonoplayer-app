@@ -11,6 +11,7 @@ dependencies {
     api(projects.core.model)
     api(libs.kotlinx.coroutines.core)
     implementation(projects.core.common)
+    implementation(projects.core.datastore)
     implementation(projects.core.media)
 
     testImplementation(projects.core.testing)

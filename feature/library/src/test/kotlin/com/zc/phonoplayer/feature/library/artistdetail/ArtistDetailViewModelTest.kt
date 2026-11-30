@@ -5,8 +5,8 @@ import com.zc.phonoplayer.core.data.repository.LibraryRepository
 import com.zc.phonoplayer.core.model.AlbumId
 import com.zc.phonoplayer.core.model.Artist
 import com.zc.phonoplayer.core.model.ArtistId
+import com.zc.phonoplayer.core.model.QueueSource
 import com.zc.phonoplayer.core.model.SongId
-import com.zc.phonoplayer.core.playback.QueueSource
 import com.zc.phonoplayer.core.testing.data.testAlbum
 import com.zc.phonoplayer.core.testing.data.testArtist
 import com.zc.phonoplayer.core.testing.data.testSong

@@ -14,11 +14,17 @@ import java.util.Random
  * set, ExoPlayer asks for a new order through [cloneAndSet] with the start
  * index; this order puts that song first and the rest in random order, so the
  * whole queue plays. Every copy is a [StartFirstShuffleOrder] too.
+ *
+ * To bring back a saved shuffled queue in the order it was playing, set
+ * [withNextQueueOrder] just before the queue: the next queue of that length
+ * gets the saved order instead of a random one.
  */
 @OptIn(UnstableApi::class)
 internal class StartFirstShuffleOrder private constructor(
     private val order: ShuffleOrder,
     private val random: Random,
+    /** The order for the next queue set, if it has this many songs; used once. */
+    private val nextQueueOrder: List<Int>? = null,
 ) : ShuffleOrder {
 
     /** A random order of [length] songs. */
@@ -46,12 +52,11 @@ internal class StartFirstShuffleOrder private constructor(
 
     override fun cloneAndClear(): ShuffleOrder = wrap(order.cloneAndClear())
 
-    override fun cloneAndSet(insertionCount: Int, startIndex: Int): ShuffleOrder =
-        if (startIndex in 0 until insertionCount) {
-            startingWith(startIndex, insertionCount, random)
-        } else {
-            StartFirstShuffleOrder(insertionCount, random)
-        }
+    override fun cloneAndSet(insertionCount: Int, startIndex: Int): ShuffleOrder = when {
+        nextQueueOrder?.size == insertionCount -> inPlayOrder(nextQueueOrder, random)
+        startIndex in 0 until insertionCount -> startingWith(startIndex, insertionCount, random)
+        else -> StartFirstShuffleOrder(insertionCount, random)
+    }
 
     private fun wrap(order: ShuffleOrder): ShuffleOrder = StartFirstShuffleOrder(order, random)
 
@@ -69,5 +74,15 @@ internal class StartFirstShuffleOrder private constructor(
         /** An order that plays the queue's indices as [playOrder] lists them. */
         fun inPlayOrder(playOrder: List<Int>, random: Random = Random()): StartFirstShuffleOrder =
             StartFirstShuffleOrder(DefaultShuffleOrder(playOrder.toIntArray(), random.nextLong()), random)
+
+        /**
+         * [current] as it is, except that the next queue set with as many
+         * songs as [playOrder] plays in [playOrder], not a new random order.
+         */
+        fun withNextQueueOrder(
+            current: ShuffleOrder,
+            playOrder: List<Int>,
+            random: Random = Random(),
+        ): StartFirstShuffleOrder = StartFirstShuffleOrder(current, random, nextQueueOrder = playOrder)
     }
 }

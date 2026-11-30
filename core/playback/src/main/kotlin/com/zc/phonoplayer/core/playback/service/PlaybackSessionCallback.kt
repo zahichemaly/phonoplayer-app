@@ -32,7 +32,8 @@ import kotlinx.coroutines.guava.future
  * send URIs, so only songs in the library can be queued.
  *
  * It also serves [QueueCommands], which edit the queue in ways Media3's
- * player commands can't.
+ * player commands can't, and hands Media3 the saved queue ([resume]) when a
+ * headset or Bluetooth play button restarts playback after the app was closed.
  *
  * Browsing (Android Auto) isn't served yet, so the browse callbacks keep
  * Media3's "not supported" defaults.
@@ -42,6 +43,7 @@ internal class PlaybackSessionCallback(
     private val player: ExoPlayer,
     private val libraryRepository: LibraryRepository,
     private val scope: CoroutineScope,
+    private val resume: suspend () -> MediaItemsWithStartPosition?,
 ) : MediaLibrarySession.Callback {
 
     /** Media3's defaults, plus the queue commands for trusted controllers (this app, the system). */
@@ -98,6 +100,18 @@ internal class PlaybackSessionCallback(
     }
 
     /**
+     * The saved queue to play, when a play button asks for playback and
+     * nothing is queued. With nothing saved, the request fails and nothing plays.
+     */
+    override fun onPlaybackResumption(
+        mediaSession: MediaSession,
+        controller: MediaSession.ControllerInfo,
+        isForPlayback: Boolean,
+    ): ListenableFuture<MediaItemsWithStartPosition> = scope.future {
+        resume() ?: throw NoSavedQueueException()
+    }
+
+    /**
      * Moves the song [from] songs after the current one to [to] songs after
      * it, in play order. With shuffle on, the shuffled order itself changes;
      * otherwise the song moves in the queue.
@@ -124,3 +138,6 @@ internal class PlaybackSessionCallback(
         resolveQueue(ids, startIndex, library)
     }
 }
+
+/** Nothing was saved to resume. */
+private class NoSavedQueueException : IllegalStateException("No saved queue to resume")

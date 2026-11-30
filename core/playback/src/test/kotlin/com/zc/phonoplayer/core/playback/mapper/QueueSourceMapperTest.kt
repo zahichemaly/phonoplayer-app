@@ -1,7 +1,7 @@
 package com.zc.phonoplayer.core.playback.mapper
 
 import androidx.media3.common.MediaMetadata
-import com.zc.phonoplayer.core.playback.QueueSource
+import com.zc.phonoplayer.core.model.QueueSource
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test

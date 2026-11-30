@@ -9,7 +9,10 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.session.MediaLibraryService
 import androidx.media3.session.MediaSession
+import com.zc.phonoplayer.core.common.coroutines.ApplicationScope
 import com.zc.phonoplayer.core.data.repository.LibraryRepository
+import com.zc.phonoplayer.core.data.repository.PlaybackStateRepository
+import com.zc.phonoplayer.core.data.repository.UserPreferencesRepository
 import com.zc.phonoplayer.core.playback.effect.AudioEffects
 import com.zc.phonoplayer.core.playback.effect.EffectsRenderersFactory
 import com.zc.phonoplayer.core.playback.queue.StartFirstShuffleOrder
@@ -18,6 +21,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 /**
@@ -27,6 +31,12 @@ import javax.inject.Inject
  *
  * Every song plays through [AudioEffects]; they stay in the sink for the
  * player's life and bypass themselves when off.
+ *
+ * Shuffle and repeat ([PlaybackModesKeeper]) and the queue with its song and
+ * position ([QueueKeeper]) are saved as they change and put back, paused,
+ * when the player is created. A headset or Bluetooth play button after the
+ * app was closed starts the service through Media3's `MediaButtonReceiver`
+ * and plays the saved queue.
  *
  * When the app's task is swiped away, Media3's default [onTaskRemoved] stops
  * the service unless something is playing.
@@ -41,8 +51,19 @@ internal class PlaybackService : MediaLibraryService() {
     @Inject
     lateinit var libraryRepository: LibraryRepository
 
+    @Inject
+    lateinit var userPreferences: UserPreferencesRepository
+
+    @Inject
+    lateinit var playbackState: PlaybackStateRepository
+
+    @Inject
+    @ApplicationScope
+    lateinit var appScope: CoroutineScope
+
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private var session: MediaLibrarySession? = null
+    private var queueKeeper: QueueKeeper? = null
 
     override fun onCreate() {
         super.onCreate()
@@ -60,7 +81,20 @@ internal class PlaybackService : MediaLibraryService() {
         player.shuffleOrder = StartFirstShuffleOrder()
         player.addListener(ShuffleFromCurrentSong(player))
 
-        session = MediaLibrarySession.Builder(this, player, PlaybackSessionCallback(player, libraryRepository, scope))
+        // Shuffle and repeat first: switching shuffle on after the queue is back would reshuffle it.
+        val modesKeeper = PlaybackModesKeeper(player, userPreferences, scope).apply { start() }
+        val queueKeeper = QueueKeeper(player, playbackState, libraryRepository, scope, appScope).apply { start() }
+        this.queueKeeper = queueKeeper
+        val restored = scope.launch {
+            modesKeeper.restore()
+            queueKeeper.restore()
+        }
+
+        val callback = PlaybackSessionCallback(player, libraryRepository, scope) {
+            restored.join()
+            queueKeeper.resumption()
+        }
+        session = MediaLibrarySession.Builder(this, player, callback)
             .apply { appLaunchIntent()?.let(::setSessionActivity) }
             .build()
     }
@@ -68,6 +102,8 @@ internal class PlaybackService : MediaLibraryService() {
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaLibrarySession? = session
 
     override fun onDestroy() {
+        queueKeeper?.stop()
+        queueKeeper = null
         session?.run {
             player.release()
             release()

@@ -1,4 +1,4 @@
-package com.zc.phonoplayer.core.playback
+package com.zc.phonoplayer.core.model
 
 /**
  * What a queue was started from, for "Playing from …" on Now Playing and

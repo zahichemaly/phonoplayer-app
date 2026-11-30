@@ -1,15 +1,14 @@
 package com.zc.phonoplayer.feature.library.songs
 
-import androidx.lifecycle.SavedStateHandle
 import app.cash.turbine.test
+import com.zc.phonoplayer.core.model.QueueSource
 import com.zc.phonoplayer.core.model.SortOrder
-import com.zc.phonoplayer.core.playback.QueueSource
 import com.zc.phonoplayer.core.testing.data.testSong
 import com.zc.phonoplayer.core.testing.playback.FakePlaybackController
 import com.zc.phonoplayer.core.testing.repository.FakeLibraryRepository
+import com.zc.phonoplayer.core.testing.repository.FakeUserPreferencesRepository
 import com.zc.phonoplayer.core.testing.rule.MainDispatcherRule
 import com.zc.phonoplayer.feature.library.FailingLibraryRepository
-import java.time.Instant
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
@@ -20,6 +19,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
+import java.time.Instant
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class SongsViewModelTest {
@@ -28,13 +28,14 @@ class SongsViewModelTest {
 
     private val repository = FakeLibraryRepository()
     private val playback = FakePlaybackController()
+    private val preferences = FakeUserPreferencesRepository()
 
     private val older = testSong(id = 1, title = "Northbound", dateAdded = Instant.ofEpochSecond(100))
     private val newer = testSong(id = 2, title = "Coastline", dateAdded = Instant.ofEpochSecond(200))
 
     @Test
     fun `is loading until the library emits`() = runTest {
-        val viewModel = SongsViewModel(repository, playback, SavedStateHandle())
+        val viewModel = SongsViewModel(repository, playback, preferences)
 
         viewModel.uiState.test {
             assertEquals(SongsUiState.Loading, awaitItem())
@@ -47,7 +48,7 @@ class SongsViewModelTest {
 
     @Test
     fun `lists songs newest first by default`() = runTest {
-        val viewModel = SongsViewModel(repository, playback, SavedStateHandle())
+        val viewModel = SongsViewModel(repository, playback, preferences)
         collect(viewModel)
 
         repository.sendSongs(listOf(older, newer))
@@ -57,7 +58,7 @@ class SongsViewModelTest {
 
     @Test
     fun `changing the sort order sorts the songs again`() = runTest {
-        val viewModel = SongsViewModel(repository, playback, SavedStateHandle())
+        val viewModel = SongsViewModel(repository, playback, preferences)
         collect(viewModel)
         repository.sendSongs(listOf(older, newer))
 
@@ -67,21 +68,20 @@ class SongsViewModelTest {
     }
 
     @Test
-    fun `keeps the sort order in saved state`() = runTest {
-        val savedState = SavedStateHandle()
-        SongsViewModel(repository, playback, savedState).onSortOrderChange(SortOrder.Title)
+    fun `saves the sort order for next time`() = runTest {
+        SongsViewModel(repository, playback, preferences).onSortOrderChange(SortOrder.Title)
 
-        val restoredState = SavedStateHandle(savedState.keys().associateWith { savedState[it] })
-        val restored = SongsViewModel(repository, playback, restoredState)
-        collect(restored)
+        val nextLaunch = SongsViewModel(repository, playback, preferences)
+        collect(nextLaunch)
         repository.sendSongs(listOf(older, newer))
 
-        assertEquals(SongsUiState.Success(listOf(newer, older), SortOrder.Title), restored.uiState.value)
+        assertEquals(SortOrder.Title, preferences.userPreferences.value.songsSortOrder)
+        assertEquals(SongsUiState.Success(listOf(newer, older), SortOrder.Title), nextLaunch.uiState.value)
     }
 
     @Test
     fun `an empty library is a success with no songs`() = runTest {
-        val viewModel = SongsViewModel(repository, playback, SavedStateHandle())
+        val viewModel = SongsViewModel(repository, playback, preferences)
         collect(viewModel)
 
         repository.sendSongs(emptyList())
@@ -91,7 +91,7 @@ class SongsViewModelTest {
 
     @Test
     fun `shows an error when the library can't be read`() = runTest {
-        val viewModel = SongsViewModel(FailingLibraryRepository(), playback, SavedStateHandle())
+        val viewModel = SongsViewModel(FailingLibraryRepository(), playback, preferences)
         collect(viewModel)
 
         assertEquals(SongsUiState.Error, viewModel.uiState.value)
@@ -132,7 +132,7 @@ class SongsViewModelTest {
 
     @Test
     fun `plays nothing before the songs load`() = runTest {
-        val viewModel = SongsViewModel(repository, playback, SavedStateHandle())
+        val viewModel = SongsViewModel(repository, playback, preferences)
         collect(viewModel)
 
         viewModel.onShuffleClick()
@@ -170,7 +170,7 @@ class SongsViewModelTest {
     }
 
     private fun TestScope.loadedViewModel(): SongsViewModel {
-        val viewModel = SongsViewModel(repository, playback, SavedStateHandle())
+        val viewModel = SongsViewModel(repository, playback, preferences)
         collect(viewModel)
         repository.sendSongs(listOf(older, newer))
         return viewModel

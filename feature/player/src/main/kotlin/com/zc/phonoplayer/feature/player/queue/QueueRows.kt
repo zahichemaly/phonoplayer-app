@@ -39,9 +39,9 @@ import com.zc.phonoplayer.core.designsystem.component.PhonoGlass
 import com.zc.phonoplayer.core.designsystem.component.rememberArtworkPainter
 import com.zc.phonoplayer.core.designsystem.icon.PhonoIcons
 import com.zc.phonoplayer.core.designsystem.theme.PhonoTheme
+import com.zc.phonoplayer.core.model.QueueSource
 import com.zc.phonoplayer.core.model.Song
 import com.zc.phonoplayer.core.playback.PlaybackProgress
-import com.zc.phonoplayer.core.playback.QueueSource
 import com.zc.phonoplayer.feature.player.R
 import com.zc.phonoplayer.feature.player.components.artistName
 import com.zc.phonoplayer.feature.player.components.sourceName

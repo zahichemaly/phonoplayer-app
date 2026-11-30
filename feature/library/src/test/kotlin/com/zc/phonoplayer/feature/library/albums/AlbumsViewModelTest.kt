@@ -1,17 +1,17 @@
 package com.zc.phonoplayer.feature.library.albums
 
-import androidx.lifecycle.SavedStateHandle
 import app.cash.turbine.test
 import com.zc.phonoplayer.core.model.AlbumId
+import com.zc.phonoplayer.core.model.QueueSource
 import com.zc.phonoplayer.core.model.SortOrder
-import com.zc.phonoplayer.core.playback.QueueSource
+import com.zc.phonoplayer.core.model.UserPreferences
 import com.zc.phonoplayer.core.testing.data.testAlbum
 import com.zc.phonoplayer.core.testing.data.testSong
 import com.zc.phonoplayer.core.testing.playback.FakePlaybackController
 import com.zc.phonoplayer.core.testing.repository.FakeLibraryRepository
+import com.zc.phonoplayer.core.testing.repository.FakeUserPreferencesRepository
 import com.zc.phonoplayer.core.testing.rule.MainDispatcherRule
 import com.zc.phonoplayer.feature.library.FailingLibraryRepository
-import java.time.Instant
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
@@ -20,6 +20,7 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
+import java.time.Instant
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class AlbumsViewModelTest {
@@ -28,6 +29,7 @@ class AlbumsViewModelTest {
 
     private val repository = FakeLibraryRepository()
     private val playback = FakePlaybackController()
+    private val preferences = FakeUserPreferencesRepository()
 
     private val older = testAlbum(
         id = 1,
@@ -44,7 +46,7 @@ class AlbumsViewModelTest {
 
     @Test
     fun `is loading until the library emits`() = runTest {
-        val viewModel = AlbumsViewModel(repository, playback, SavedStateHandle())
+        val viewModel = AlbumsViewModel(repository, playback, preferences)
 
         viewModel.uiState.test {
             assertEquals(AlbumsUiState.Loading, awaitItem())
@@ -57,18 +59,20 @@ class AlbumsViewModelTest {
 
     @Test
     fun `changing the sort order sorts the albums again`() = runTest {
-        val viewModel = AlbumsViewModel(repository, playback, SavedStateHandle())
+        val viewModel = AlbumsViewModel(repository, playback, preferences)
         collect(viewModel)
         repository.sendAlbums(listOf(older, newer))
 
         viewModel.onSortOrderChange(SortOrder.Artist)
 
         assertEquals(AlbumsUiState.Success(listOf(older, newer), SortOrder.Artist), viewModel.uiState.value)
+        assertEquals(SortOrder.Artist, preferences.userPreferences.value.albumsSortOrder)
     }
 
     @Test
     fun `starts from the saved sort order`() = runTest {
-        val viewModel = AlbumsViewModel(repository, playback, SavedStateHandle(mapOf("sortOrder" to SortOrder.Title)))
+        val saved = FakeUserPreferencesRepository(UserPreferences(albumsSortOrder = SortOrder.Title))
+        val viewModel = AlbumsViewModel(repository, playback, saved)
         collect(viewModel)
 
         repository.sendAlbums(listOf(older, newer))
@@ -78,7 +82,7 @@ class AlbumsViewModelTest {
 
     @Test
     fun `shows an error when the library can't be read`() = runTest {
-        val viewModel = AlbumsViewModel(FailingLibraryRepository(), playback, SavedStateHandle())
+        val viewModel = AlbumsViewModel(FailingLibraryRepository(), playback, preferences)
         collect(viewModel)
 
         assertEquals(AlbumsUiState.Error, viewModel.uiState.value)
@@ -86,7 +90,7 @@ class AlbumsViewModelTest {
 
     @Test
     fun `marks the album of the song in the player`() = runTest {
-        val viewModel = AlbumsViewModel(repository, playback, SavedStateHandle())
+        val viewModel = AlbumsViewModel(repository, playback, preferences)
         collect(viewModel)
         repository.sendAlbums(listOf(older, newer))
 

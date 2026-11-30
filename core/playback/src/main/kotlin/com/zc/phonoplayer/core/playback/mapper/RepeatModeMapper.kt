@@ -1,7 +1,7 @@
 package com.zc.phonoplayer.core.playback.mapper
 
 import androidx.media3.common.Player
-import com.zc.phonoplayer.core.playback.RepeatMode
+import com.zc.phonoplayer.core.model.RepeatMode
 
 internal fun RepeatMode.toPlayerRepeatMode(): Int = when (this) {
     RepeatMode.Off -> Player.REPEAT_MODE_OFF

@@ -1,6 +1,6 @@
 package com.zc.phonoplayer.feature.player.queue
 
-import com.zc.phonoplayer.core.playback.QueueSource
+import com.zc.phonoplayer.core.model.QueueSource
 import com.zc.phonoplayer.core.testing.data.testSong
 import com.zc.phonoplayer.core.testing.playback.FakePlaybackController
 import com.zc.phonoplayer.core.testing.rule.MainDispatcherRule

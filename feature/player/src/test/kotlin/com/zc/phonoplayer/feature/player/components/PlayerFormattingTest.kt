@@ -1,6 +1,6 @@
 package com.zc.phonoplayer.feature.player.components
 
-import com.zc.phonoplayer.core.playback.RepeatMode
+import com.zc.phonoplayer.core.model.RepeatMode
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import java.util.Locale

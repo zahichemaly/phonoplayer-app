@@ -67,6 +67,34 @@ class StartFirstShuffleOrderTest {
     }
 
     @Test
+    fun `a saved order is used for the next queue of its length`() {
+        val saved = listOf(2, 0, 3, 1)
+        val current = StartFirstShuffleOrder(length = 0, random = Random(1))
+
+        val order = StartFirstShuffleOrder.withNextQueueOrder(current, saved).cloneAndSet(4, 0)
+
+        assertEquals(saved, order.playOrder())
+    }
+
+    @Test
+    fun `a saved order is used once`() {
+        val saved = listOf(2, 0, 3, 1)
+        val restored = StartFirstShuffleOrder.withNextQueueOrder(StartFirstShuffleOrder(), saved).cloneAndSet(4, 0)
+
+        val next = restored.cloneAndSet(4, 3)
+
+        assertEquals(3, next.playOrder().first())
+    }
+
+    @Test
+    fun `a saved order is ignored for a queue of another length`() {
+        val order = StartFirstShuffleOrder.withNextQueueOrder(StartFirstShuffleOrder(), listOf(1, 0)).cloneAndSet(5, 4)
+
+        assertEquals(4, order.playOrder().first())
+        assertEquals((0 until 5).toList(), order.playOrder().sorted())
+    }
+
+    @Test
     fun `an empty queue has no songs`() {
         val order = StartFirstShuffleOrder().cloneAndClear()
 

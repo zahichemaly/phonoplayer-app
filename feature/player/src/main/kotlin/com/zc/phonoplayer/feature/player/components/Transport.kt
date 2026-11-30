@@ -26,7 +26,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import com.zc.phonoplayer.core.designsystem.icon.PhonoIcons
-import com.zc.phonoplayer.core.playback.RepeatMode
+import com.zc.phonoplayer.core.model.RepeatMode
 import com.zc.phonoplayer.feature.player.R
 
 /** Shuffle: brass, with a dot under it, while on. */
