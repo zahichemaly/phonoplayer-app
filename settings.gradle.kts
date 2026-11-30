@@ -1,4 +1,5 @@
 pluginManagement {
+    includeBuild("build-logic")
     repositories {
         google {
             content {
@@ -23,6 +24,8 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "Phonoplayer"
+enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
+
 include(":app")
 include(":dsp")
- 
+include(":core:designsystem")
