@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -32,6 +33,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.zc.phonoplayer.core.designsystem.icon.PhonoIcons
 import com.zc.phonoplayer.core.designsystem.preview.PhonoPreviewSurface
 import com.zc.phonoplayer.core.designsystem.theme.PhonoTheme
@@ -106,12 +108,20 @@ public fun RowScope.PhonoNavigationBarItem(
             modifier = Modifier.size(IconSize),
         )
         if (selected) {
+            val style = MaterialTheme.typography.labelLarge
             Text(
                 text = label,
                 color = contentColor,
-                style = MaterialTheme.typography.labelLarge,
+                style = style,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
+                // A long label ("Playlists") on a narrow phone or with large text
+                // gets smaller before it's cut short.
+                autoSize = TextAutoSize.StepBased(
+                    minFontSize = MinLabelSize,
+                    maxFontSize = style.fontSize,
+                    stepSize = LabelSizeStep,
+                ),
             )
         }
     }
@@ -120,6 +130,10 @@ public fun RowScope.PhonoNavigationBarItem(
 private val ItemHeight = 48.dp
 private val UnselectedItemWidth = 52.dp
 private val IconSize = 22.dp
+
+/** The smallest the selected label gets, the size of the app's smallest labels. */
+private val MinLabelSize = 11.sp
+private val LabelSizeStep = 0.5.sp
 
 @PreviewLightDark
 @Composable
@@ -131,6 +145,24 @@ private fun PhonoNavigationBarPreview() {
                 PhonoNavigationBarItem(
                     selected = selected == index,
                     onClick = { selected = index },
+                    icon = painterResource(icon),
+                    label = label,
+                )
+            }
+        }
+    }
+}
+
+/** "Playlists" selected in the bar of a 360 dp-wide phone: the label shrinks to fit. */
+@PreviewLightDark
+@Composable
+private fun PhonoNavigationBarLongLabelPreview() {
+    PhonoPreviewSurface {
+        PhonoNavigationBar(modifier = Modifier.width(328.dp)) {
+            PreviewDestinations.forEachIndexed { index, (icon, label) ->
+                PhonoNavigationBarItem(
+                    selected = index == PreviewDestinations.lastIndex,
+                    onClick = {},
                     icon = painterResource(icon),
                     label = label,
                 )
