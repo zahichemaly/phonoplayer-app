@@ -31,8 +31,9 @@ import com.zc.phonoplayer.core.designsystem.theme.PhonoplayerTheme
  * screen edges and above the system navigation bar. Put it at the bottom of a
  * `Box` over the screen's content, which scrolls under it.
  *
- * @param scrim draw the bottom scrim (Background, fading in over about 200 dp)
- *   that keeps the bars readable over content.
+ * @param scrim draw the bottom scrim (Background, fading in over about 200 dp,
+ *   solid behind the system navigation bar) that keeps the bars readable over
+ *   content.
  */
 @Composable
 public fun PhonoFloatingBars(
@@ -51,11 +52,14 @@ public fun PhonoFloatingBars(
                     Modifier.drawBehind {
                         val height = PhonoFloatingBarsDefaults.ScrimHeight.toPx() + bottomInset
                         val top = size.height - height
+                        // Solid behind the system navigation bar, so it reads as the screen's background.
+                        val systemBar = 1f - bottomInset / height
                         drawRect(
                             brush = Brush.verticalGradient(
                                 0f to background.copy(alpha = 0f),
-                                SCRIM_SOLID_FROM to background.copy(alpha = 0.9f),
-                                1f to background.copy(alpha = 0.9f),
+                                SCRIM_SOLID_FROM to background.copy(alpha = SCRIM_ALPHA),
+                                systemBar.coerceAtLeast(SCRIM_SOLID_FROM) to background,
+                                1f to background,
                                 startY = top,
                                 endY = size.height,
                             ),
@@ -98,6 +102,7 @@ public object PhonoFloatingBarsDefaults {
 
 /** Where the scrim reaches its full 90 %, as a fraction of its height. */
 private const val SCRIM_SOLID_FROM = 0.6f
+private const val SCRIM_ALPHA = 0.9f
 
 @PreviewLightDark
 @Composable

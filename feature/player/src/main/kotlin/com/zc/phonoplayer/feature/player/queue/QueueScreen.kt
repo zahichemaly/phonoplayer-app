@@ -214,20 +214,23 @@ private fun UpNextList(
     }
 }
 
-/** Fades the list out under the floating controls. */
+/** Fades the list out under the floating controls, solid behind the system navigation bar. */
 @Composable
 private fun BottomScrim(modifier: Modifier = Modifier) {
     val background = MaterialTheme.colorScheme.background
     val navigationBar = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+    val height = ScrimHeight + navigationBar
+    val systemBar = 1f - navigationBar / height
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .height(ScrimHeight + navigationBar)
+            .height(height)
             .background(
                 Brush.verticalGradient(
                     0f to Color.Transparent,
                     SCRIM_SOLID_FROM to background.copy(alpha = SCRIM_ALPHA),
-                    1f to background.copy(alpha = SCRIM_ALPHA),
+                    systemBar.coerceAtLeast(SCRIM_SOLID_FROM) to background,
+                    1f to background,
                 ),
             ),
     )
