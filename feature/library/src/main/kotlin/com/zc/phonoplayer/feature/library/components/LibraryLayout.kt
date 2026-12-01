@@ -99,9 +99,10 @@ internal fun LibraryActions(
     content: @Composable FlowRowScope.() -> Unit,
 ) {
     FlowRow(
+        // Small: the 36 dp buttons sit in 48 dp touch targets, which add 6 dp of air above them.
         modifier = modifier
             .fillMaxWidth()
-            .padding(top = PhonoTheme.spacing.large),
+            .padding(top = PhonoTheme.spacing.small),
         horizontalArrangement = Arrangement.spacedBy(PhonoTheme.spacing.small, Alignment.End),
         verticalArrangement = Arrangement.spacedBy(PhonoTheme.spacing.small),
         itemVerticalAlignment = Alignment.CenterVertically,

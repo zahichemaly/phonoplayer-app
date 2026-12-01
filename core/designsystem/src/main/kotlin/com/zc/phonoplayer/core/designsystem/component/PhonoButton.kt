@@ -107,7 +107,7 @@ private fun PhonoButtonImpl(
         ),
     ) {
         if (icon != null) {
-            Icon(painter = icon, contentDescription = null, modifier = Modifier.size(IconSize))
+            Icon(painter = icon, contentDescription = null, modifier = Modifier.size(metrics.iconSize))
             Spacer(Modifier.width(metrics.iconGap))
         }
         Text(text = text, style = size.textStyle(), maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -119,9 +119,18 @@ private class ButtonMetrics(
     val padding: Dp,
     val iconSidePadding: Dp,
     val iconGap: Dp,
+    val iconSize: Dp = 20.dp,
 )
 
 private fun PhonoButtonSize.metrics(): ButtonMetrics = when (this) {
+    PhonoButtonSize.Small -> ButtonMetrics(
+        height = 36.dp,
+        padding = 16.dp,
+        iconSidePadding = 12.dp,
+        iconGap = 6.dp,
+        iconSize = 18.dp,
+    )
+
     PhonoButtonSize.Medium -> ButtonMetrics(
         height = 44.dp,
         padding = 18.dp,
@@ -139,17 +148,21 @@ private fun PhonoButtonSize.metrics(): ButtonMetrics = when (this) {
 
 @Composable
 private fun PhonoButtonSize.textStyle(): TextStyle = when (this) {
-    PhonoButtonSize.Medium -> MaterialTheme.typography.labelLarge
+    PhonoButtonSize.Small, PhonoButtonSize.Medium -> MaterialTheme.typography.labelLarge
     PhonoButtonSize.Large -> MaterialTheme.typography.titleSmall.copy(fontSize = 16.sp, lineHeight = 22.sp)
 }
-
-private val IconSize = 20.dp
 
 @PreviewLightDark
 @Composable
 private fun PhonoButtonPreview() {
     PhonoPreviewSurface {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            PhonoButton(
+                text = "Shuffle",
+                onClick = {},
+                icon = painterResource(PhonoIcons.Shuffle),
+                size = PhonoButtonSize.Small,
+            )
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 PhonoButton(text = "Shuffle", onClick = {}, icon = painterResource(PhonoIcons.Shuffle))
                 PhonoTonalButton(text = "Play", onClick = {}, icon = painterResource(PhonoIcons.Play))

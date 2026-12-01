@@ -73,9 +73,7 @@ import com.zc.phonoplayer.feature.library.components.LibraryMessage
 import com.zc.phonoplayer.feature.library.components.RowInset
 import com.zc.phonoplayer.feature.library.components.SectionTitle
 import com.zc.phonoplayer.feature.library.components.SongRow
-import com.zc.phonoplayer.feature.library.components.albumTitle
 import com.zc.phonoplayer.feature.library.components.artistName
-import com.zc.phonoplayer.feature.library.components.details
 import com.zc.phonoplayer.feature.library.preview.previewAlbums
 import com.zc.phonoplayer.feature.library.preview.previewArtists
 import com.zc.phonoplayer.feature.library.preview.previewSongs
@@ -281,7 +279,7 @@ private fun LazyListScope.searchResults(
             val isCurrent = song.id == state.nowPlayingSongId
             SongRow(
                 song = song,
-                supportingText = details(artistName(song.artist), albumTitle(song.album)),
+                supportingText = artistName(song.artist),
                 isCurrent = isCurrent,
                 isPlaying = isCurrent && state.isPlaying,
                 onClick = { onSongClick(song) },

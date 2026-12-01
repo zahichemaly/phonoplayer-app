@@ -25,7 +25,7 @@ import com.zc.phonoplayer.core.designsystem.icon.PhonoIcons
 import com.zc.phonoplayer.core.designsystem.preview.PhonoPreviewSurface
 
 /**
- * A 44 dp outlined chip, such as the sort chip over a list ("Recently
+ * A 36 dp outlined chip, such as the sort chip over a list ("Recently
  * added"). Its touch target is 48 dp.
  *
  * @param icon an optional leading icon, usually [PhonoIcons.Sort].
@@ -65,8 +65,8 @@ public fun PhonoChip(
     }
 }
 
-/** As tall as a medium [PhonoButton], so a sort chip lines up with the buttons beside it. */
-private val ChipHeight = 44.dp
+/** As tall as a small [PhonoButton], so a sort chip lines up with Shuffle beside it. */
+private val ChipHeight = 36.dp
 
 @PreviewLightDark
 @Composable

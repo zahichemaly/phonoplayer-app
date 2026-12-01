@@ -18,6 +18,7 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.zc.phonoplayer.core.designsystem.component.PhonoButton
+import com.zc.phonoplayer.core.designsystem.component.PhonoButtonSize
 import com.zc.phonoplayer.core.designsystem.icon.PhonoIcons
 import com.zc.phonoplayer.core.designsystem.theme.PhonoTheme
 import com.zc.phonoplayer.core.designsystem.theme.PhonoplayerTheme
@@ -33,9 +34,7 @@ import com.zc.phonoplayer.feature.library.components.ListLetters
 import com.zc.phonoplayer.feature.library.components.RowInset
 import com.zc.phonoplayer.feature.library.components.SongRow
 import com.zc.phonoplayer.feature.library.components.SortChip
-import com.zc.phonoplayer.feature.library.components.albumTitle
 import com.zc.phonoplayer.feature.library.components.artistName
-import com.zc.phonoplayer.feature.library.components.details
 import com.zc.phonoplayer.feature.library.components.extendEnd
 import com.zc.phonoplayer.feature.library.components.headerItem
 import com.zc.phonoplayer.feature.library.components.libraryContentPadding
@@ -191,7 +190,7 @@ private fun LazyListScope.songRows(
         val isCurrent = song.id == uiState.nowPlayingSongId
         SongRow(
             song = song,
-            supportingText = details(artistName(song.artist), albumTitle(song.album)),
+            supportingText = artistName(song.artist),
             isCurrent = isCurrent,
             isPlaying = isCurrent && uiState.isPlaying,
             onClick = { onSongClick(song) },
@@ -213,6 +212,7 @@ private fun SongsActions(
             text = stringResource(R.string.library_shuffle),
             onClick = onShuffleClick,
             icon = painterResource(PhonoIcons.Shuffle),
+            size = PhonoButtonSize.Small,
         )
         Spacer(Modifier.weight(1f))
         SortChip(sortOrder = sortOrder, onSortOrderChange = onSortOrderChange)

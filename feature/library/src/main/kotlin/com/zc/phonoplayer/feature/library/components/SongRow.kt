@@ -29,8 +29,8 @@ import com.zc.phonoplayer.core.model.Song
 import com.zc.phonoplayer.feature.library.R
 
 /**
- * A 64 dp song row: picture disc, title, [supportingText] ("artist · album"
- * on Songs), duration and a more button. The song in the player
+ * A 64 dp song row: picture disc, title, [supportingText] (the artist on
+ * Songs and Search), duration and a more button. The song in the player
  * ([isCurrent]) gets a Brass soft highlight, a brass title, and equalizer bars
  * instead of the duration; its disc and bars move while [isPlaying].
  *

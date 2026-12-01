@@ -71,8 +71,9 @@ figures.
 - Content starts about 12 dp below the status bar inset.
 - Cards: 28 dp corners. List row highlights: 18–20 dp. Buttons, chips and
   floating bars: fully rounded. Album sleeve: 18 dp.
-- Buttons are 44–56 dp tall. The canvas draws some icon buttons at 44; build
-  every touch target at 48 dp or more with the same icon size.
+- Buttons are 36–56 dp tall (36 for Shuffle and sort over a tab's list). The
+  canvas draws some icon buttons at 44; build every touch target at 48 dp or
+  more with the same icon size.
 - All artwork is circular (PhonoDisc).
 
 ## PhonoDisc
@@ -172,10 +173,10 @@ Artboard file names are in brackets.
 
 ### Songs
 - Title and count, Shuffle (brass pill), and a sort chip ("Recently added")
-  on the right. The sort chip is as tall as the button (44 dp) and sits on the
-  right on every tab.
-- 64 dp rows: picture disc 48, title, "artist · album", duration, and a more
-  button.
+  on the right. The sort chip is as tall as the button (36 dp, smaller than
+  the canvas's 44 to save room) and sits on the right on every tab.
+- 64 dp rows: picture disc 48, title, the artist (not the album, which the
+  canvas shows), duration, and a more button.
 - The current song's row gets a Brass soft background (20 dp corners), a brass
   title, a spinning disc, and three animated equalizer bars instead of the
   duration.
