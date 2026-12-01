@@ -135,7 +135,13 @@ internal fun SearchScreen(
         SearchBar(
             queryState = queryState,
             onBackClick = onBackClick,
-            modifier = Modifier.padding(horizontal = PhonoTheme.spacing.gutter, vertical = PhonoTheme.spacing.small),
+            // The bare Back arrow reaches into the gutter, lining up with Settings' (PhonoPageHeader).
+            modifier = Modifier.padding(
+                start = PhonoTheme.spacing.gutter - BackButtonInset,
+                end = PhonoTheme.spacing.gutter,
+                top = PhonoTheme.spacing.small,
+                bottom = PhonoTheme.spacing.small,
+            ),
         )
         LazyColumn(
             modifier = Modifier
@@ -309,6 +315,7 @@ private class HideKeyboardOnScroll(private val keyboard: SoftwareKeyboardControl
     }
 }
 
+private val BackButtonInset = 6.dp
 private val IconSize = 22.dp
 
 /** The size of the artist page's album carousel. */

@@ -10,14 +10,16 @@ import com.zc.phonoplayer.feature.library.navigation.SearchKey
 import com.zc.phonoplayer.feature.library.navigation.SongsKey
 import com.zc.phonoplayer.feature.player.navigation.NowPlayingKey
 import com.zc.phonoplayer.feature.player.navigation.QueueKey
+import com.zc.phonoplayer.feature.settings.navigation.SettingsKey
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class NavigatorTest {
+    private val startKey = mutableStateOf<NavKey>(HomeKey)
     private val state = NavigationState(
-        startKey = HomeKey,
+        startKey = startKey,
         topLevelKey = mutableStateOf<NavKey>(HomeKey),
         backStacks = TopLevelDestination.keys.associateWith { NavBackStack(it) },
     )
@@ -125,6 +127,21 @@ class NavigatorTest {
         navigator.goBack()
 
         assertEquals(HomeKey, state.topLevelKey)
+    }
+
+    @Test
+    fun `reordering the tabs changes where back goes, not the tab on screen`() {
+        navigator.navigate(SongsKey)
+        navigator.navigate(SettingsKey)
+
+        startKey.value = AlbumsKey
+
+        assertEquals(SongsKey, state.topLevelKey)
+        assertEquals(SettingsKey, state.currentKey)
+        assertEquals(listOf(AlbumsKey, SongsKey), state.stacksInUse)
+        navigator.goBack()
+        navigator.goBack()
+        assertEquals(AlbumsKey, state.topLevelKey)
     }
 
     @Test

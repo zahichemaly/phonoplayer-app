@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_title">Settings</string>
+
+    <!-- Section headers, shown in capitals. -->
+    <string name="settings_section_library">Library</string>
+    <string name="settings_section_appearance">Appearance</string>
+    <string name="settings_section_sound">Sound</string>
+
+    <string name="settings_only_music">Only show music</string>
+    <string name="settings_only_music_description">Hides voice notes and other audio that apps keep in their own folders.</string>
+
+    <string name="settings_theme">Theme</string>
+    <string name="settings_theme_system">System</string>
+    <string name="settings_theme_light">Light</string>
+    <string name="settings_theme_dark">Dark</string>
+
+    <string name="settings_manage_tabs">Manage tabs</string>
+    <string name="settings_manage_tabs_description">Choose the order of the tabs.</string>
+
+    <!-- The gramophone effect prototype, which plays a file you pick through the effect. -->
+    <string name="settings_sound_lab">Sound lab</string>
+    <string name="settings_sound_lab_description">Try the gramophone effect on an audio file.</string>
+
+    <!-- Footer. %1$s is the app's name, %2$s its version: "Phonoplayer 1.0.0". -->
+    <string name="settings_version">%1$s %2$s</string>
+
+    <!-- Manage tabs dialog. -->
+    <string name="settings_manage_tabs_hint">Drag to reorder. The app opens on the first tab.</string>
+    <string name="settings_cancel">Cancel</string>
+    <string name="settings_save">Save</string>
+    <!-- The drag handle of a tab's row. %1$s is the tab's name. -->
+    <string name="settings_reorder_tab">Reorder %1$s</string>
+    <string name="settings_move_up">Move up</string>
+    <string name="settings_move_down">Move down</string>
+</resources>

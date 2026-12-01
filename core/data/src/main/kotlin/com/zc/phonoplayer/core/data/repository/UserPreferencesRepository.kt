@@ -2,15 +2,16 @@ package com.zc.phonoplayer.core.data.repository
 
 import com.zc.phonoplayer.core.model.AlbumSortOrder
 import com.zc.phonoplayer.core.model.ArtistSortOrder
+import com.zc.phonoplayer.core.model.NavigationTab
 import com.zc.phonoplayer.core.model.RepeatMode
 import com.zc.phonoplayer.core.model.SortOrder
+import com.zc.phonoplayer.core.model.ThemeMode
 import com.zc.phonoplayer.core.model.UserPreferences
 import kotlinx.coroutines.flow.Flow
 
 /**
  * The choices a person makes that last from one launch to the next: how each
- * list is sorted, shuffle and repeat, Now Playing's time, and later the
- * settings.
+ * list is sorted, shuffle and repeat, Now Playing's time, and the settings.
  *
  * Saving never fails loudly: if the choice can't be written, the previous one
  * stays and [userPreferences] doesn't change.
@@ -30,4 +31,11 @@ public interface UserPreferencesRepository {
     public suspend fun setRepeatMode(mode: RepeatMode)
 
     public suspend fun setShowRemainingTime(show: Boolean)
+
+    public suspend fun setOnlyMusic(onlyMusic: Boolean)
+
+    public suspend fun setThemeMode(mode: ThemeMode)
+
+    /** Saves [order], completed with any tab it leaves out (see [NavigationTab.orderOf]). */
+    public suspend fun setTabOrder(order: List<NavigationTab>)
 }

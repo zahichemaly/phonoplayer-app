@@ -24,6 +24,7 @@ public object PhonoIcons {
     @DrawableRes public val Settings: Int = R.drawable.phono_ic_settings
     @DrawableRes public val Back: Int = R.drawable.phono_ic_back
     @DrawableRes public val ChevronDown: Int = R.drawable.phono_ic_chevron_down
+    @DrawableRes public val ChevronEnd: Int = R.drawable.phono_ic_chevron_end
     @DrawableRes public val More: Int = R.drawable.phono_ic_more
     @DrawableRes public val Sort: Int = R.drawable.phono_ic_sort
     @DrawableRes public val Plus: Int = R.drawable.phono_ic_plus

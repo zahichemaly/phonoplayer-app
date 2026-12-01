@@ -31,6 +31,7 @@ private fun previewSong(id: Long, title: String, artist: String?, album: String?
     dateAdded = Instant.EPOCH,
     uri = "content://media/external/audio/media/$id",
     artworkUri = artworkUri(albumId),
+    folder = "Music/",
 )
 
 internal val previewSongs: List<Song> = listOf(
@@ -95,6 +96,7 @@ private fun previewTrack(id: Long, title: String, track: Int, seconds: Int, albu
     dateAdded = Instant.EPOCH,
     uri = "content://media/external/audio/media/$id",
     artworkUri = artworkUri(albumId),
+    folder = "Music/",
 )
 
 /** "Lunar Bloom" by Nova Reyes, as on the Album artboard. */

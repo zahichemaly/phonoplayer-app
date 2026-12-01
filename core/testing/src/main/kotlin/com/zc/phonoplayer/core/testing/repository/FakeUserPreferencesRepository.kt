@@ -3,8 +3,10 @@ package com.zc.phonoplayer.core.testing.repository
 import com.zc.phonoplayer.core.data.repository.UserPreferencesRepository
 import com.zc.phonoplayer.core.model.AlbumSortOrder
 import com.zc.phonoplayer.core.model.ArtistSortOrder
+import com.zc.phonoplayer.core.model.NavigationTab
 import com.zc.phonoplayer.core.model.RepeatMode
 import com.zc.phonoplayer.core.model.SortOrder
+import com.zc.phonoplayer.core.model.ThemeMode
 import com.zc.phonoplayer.core.model.UserPreferences
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -44,5 +46,17 @@ public class FakeUserPreferencesRepository(
 
     override suspend fun setShowRemainingTime(show: Boolean) {
         preferences.update { it.copy(showRemainingTime = show) }
+    }
+
+    override suspend fun setOnlyMusic(onlyMusic: Boolean) {
+        preferences.update { it.copy(onlyMusic = onlyMusic) }
+    }
+
+    override suspend fun setThemeMode(mode: ThemeMode) {
+        preferences.update { it.copy(themeMode = mode) }
+    }
+
+    override suspend fun setTabOrder(order: List<NavigationTab>) {
+        preferences.update { it.copy(tabOrder = NavigationTab.orderOf(order)) }
     }
 }

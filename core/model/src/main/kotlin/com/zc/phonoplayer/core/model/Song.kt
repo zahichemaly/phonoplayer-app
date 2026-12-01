@@ -16,6 +16,8 @@ import kotlin.time.Duration
  * @property trackNumber the track number within its disc, from 1.
  * @property discNumber the disc number, from 1, or `null` when the file has none.
  * @property dateAdded when the file was added to the device's media library.
+ * @property folder the folder the file is in, from the top of its storage
+ *   volume, ending in "/": "Music/Night Ferry/". Empty when it isn't known.
  */
 public data class Song(
     val id: SongId,
@@ -32,4 +34,5 @@ public data class Song(
     val dateAdded: Instant,
     val uri: String,
     val artworkUri: String,
+    val folder: String,
 )

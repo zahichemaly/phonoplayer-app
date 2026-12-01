@@ -22,7 +22,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -33,6 +32,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.zc.phonoplayer.core.designsystem.component.PhonoDisc
+import com.zc.phonoplayer.core.designsystem.component.PhonoDragHandle
+import com.zc.phonoplayer.core.designsystem.component.liftedWhileDragging
 import com.zc.phonoplayer.core.designsystem.component.PhonoDiscStyle
 import com.zc.phonoplayer.core.designsystem.component.PhonoEqualizerBars
 import com.zc.phonoplayer.core.designsystem.component.PhonoGlass
@@ -68,8 +69,8 @@ internal fun LazyItemScope.ReorderableQueueRow(
             onClick = onClick,
             accessibilityActions = accessibilityActions,
         ) {
-            DragHandle(
-                songTitle = item.song.title,
+            PhonoDragHandle(
+                contentDescription = stringResource(R.string.player_reorder, item.song.title),
                 isDragging = isDragging,
                 modifier = Modifier.draggableHandle(onDragStarted = { onDragStart() }, onDragStopped = onDragStop),
             )
@@ -206,13 +207,7 @@ private fun QueueRow(
     PhonoGlass(
         modifier = modifier
             .fillMaxWidth()
-            .graphicsLayer {
-                if (isDragging) {
-                    rotationZ = DRAG_TILT_DEGREES
-                    translationX = DragOffsetX.toPx()
-                    translationY = DragOffsetY.toPx()
-                }
-            },
+            .liftedWhileDragging(isDragging),
         shape = shape,
         frosted = isDragging,
     ) {
@@ -256,36 +251,8 @@ private fun QueueRow(
     }
 }
 
-/** The handle a row is dragged by: brass while dragging. */
-@Composable
-private fun DragHandle(
-    songTitle: String,
-    isDragging: Boolean,
-    modifier: Modifier = Modifier,
-) {
-    val description = stringResource(R.string.player_reorder, songTitle)
-    Box(
-        modifier = modifier
-            .size(HandleSize)
-            .semantics { contentDescription = description },
-        contentAlignment = Alignment.Center,
-    ) {
-        Icon(
-            painter = painterResource(PhonoIcons.DragHandle),
-            contentDescription = null,
-            tint = if (isDragging) MaterialTheme.colorScheme.primary else PhonoTheme.colors.textTertiary,
-            modifier = Modifier.size(HandleIconSize),
-        )
-    }
-}
-
 private val CardHeight = 84.dp
 private val CardDiscSize = 64.dp
 private val ProgressLineHeight = 3.dp
 private val RowHeight = 60.dp
 private val RowDiscSize = 44.dp
-private val HandleSize = 48.dp
-private val HandleIconSize = 20.dp
-private val DragOffsetX = 6.dp
-private val DragOffsetY = (-2).dp
-private const val DRAG_TILT_DEGREES = -1.2f

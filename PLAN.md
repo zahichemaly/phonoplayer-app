@@ -4,7 +4,7 @@ The remaining work to make Phonoplayer a production-ready music player,
 grouped by priority. Update this file when a feature lands or priorities
 change.
 
-Last updated 2026-11-30 (`develop` at 7f20d5c, plus the album and artist pages).
+Last updated 2026-12-01 (`develop` at e9840c8, plus the first Settings).
 
 ## Where it stands
 
@@ -30,8 +30,13 @@ Built on `develop`:
   `PlaybackStateRepository`, Media3's `MediaButtonReceiver`).
 - Now Playing (turntable, tonearm, seek, shuffle, repeat, format chip) and
   Queue (tap to play, drag to reorder).
+- Settings (`:feature:settings`): Only show music (on by default; hides
+  audio in apps' own folders, such as WhatsApp's), Theme (System / Light /
+  Dark, also passed to Android 12+ for the launch screen), Manage tabs (a
+  dialog to reorder the nav bar; the app opens on the first tab), the Sound
+  lab link, and the app's name and version.
 - The gramophone effect in the audio path, switched off; the Sound lab
-  prototype still in `:app`.
+  prototype still in `:app`, opened from Settings.
 - Home and Playlists are placeholders.
 
 ## How to read this
@@ -44,13 +49,10 @@ Built on `develop`:
 
 ## P0: before the first release
 
-1. **Settings**, added to `UserPreferences` and `UserPreferencesRepository`
-   (DataStore is in place), as specced. An empty Settings screen already
-   opens from every tab's More (⋮) menu (`SettingsPlaceholder` in `:app`):
-   - Theme (System / Light / Dark), Spinning records, Wallpaper colors. The
-     launch screen follows the system's dark mode; when Theme isn't System,
-     also call `UiModeManager.setApplicationNightMode` (Android 12+) so it
-     follows the app's choice.
+1. **Settings**, the rest of the spec. Only show music, Theme, Manage tabs,
+   the Sound lab link and the version footer are built (`:feature:settings`);
+   still to add:
+   - Spinning records and Wallpaper colors, under Appearance.
    - The gramophone card: switch, Intensity, Surface noise, Wow and flutter,
      Hold to compare, and More controls (tone, horn, drive, speed).
    - Playback: Gapless (on), Crossfade (off).
@@ -71,17 +73,20 @@ Built on `develop`:
    Go to album, Go to artist), on Songs, the Album page and the Artist page,
    and Queue's "Queued by you" section with Clear. Get the interplay with
    shuffle right.
-6. **Design review of Search and the A–Z index**: both are built from the
-   existing design language, not from the canvas. Search: every tab's
-   Search button; songs, albums and artists, ignoring case and accents. A–Z
-   index: Songs, Albums and Artists, when sorted by name. Review both in the
-   canvas; consider recent searches.
+6. **Design review of what's built ahead of the canvas**: Search, the A–Z
+   index, and Settings' Library section and Manage tabs dialog, all built
+   from the existing design language. Search: every tab's Search button;
+   songs, albums and artists, ignoring case and accents. A–Z index: Songs,
+   Albums and Artists, when sorted by name. Manage tabs: a dialog that
+   reorders the tabs by drag handle, as in Queue. Review them in the canvas;
+   consider recent searches.
 7. **Library robustness**:
    - Designed empty, loading and error states. *Needs design.*
    - Large libraries: list performance and MediaStore query cost with
      thousands of songs.
-   - Hiding short clips and voice notes (WhatsApp audio shows up as music
-     today), rescan, and the Settings "Library" section. *Needs design.*
+   - Audio in apps' own folders (WhatsApp) is hidden by Only show music.
+     Still open: hiding short clips, a Hidden folders list for what the
+     rule misses, and rescan. *Needs design.*
    - A decision on "Choose folders instead" from the Welcome screen.
 8. **Release engineering**:
    - A notification small icon (a one-color record). The launcher icon, the

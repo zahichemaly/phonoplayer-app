@@ -16,11 +16,7 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.material3.FilledIconButton
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -39,6 +35,7 @@ import com.zc.phonoplayer.core.designsystem.component.PhonoAmbientArtwork
 import com.zc.phonoplayer.core.designsystem.component.PhonoButton
 import com.zc.phonoplayer.core.designsystem.component.PhonoButtonSize
 import com.zc.phonoplayer.core.designsystem.component.PhonoFloatingBarsDefaults
+import com.zc.phonoplayer.core.designsystem.component.PhonoIconButton
 import com.zc.phonoplayer.core.designsystem.component.PhonoTonalButton
 import com.zc.phonoplayer.core.designsystem.icon.PhonoIcons
 import com.zc.phonoplayer.core.designsystem.theme.PhonoTheme
@@ -91,26 +88,18 @@ internal fun DetailScaffold(
     }
 }
 
-/** Back, on the Card color so it reads over the list scrolling under it. */
+/** Back: a bare arrow, as in Settings and Search, with a round ripple only when pressed. */
 @Composable
 private fun BackButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    FilledIconButton(
+    PhonoIconButton(
+        icon = painterResource(PhonoIcons.Back),
+        contentDescription = stringResource(R.string.library_back),
         onClick = onClick,
-        modifier = modifier.size(BackButtonSize),
-        colors = IconButtonDefaults.filledIconButtonColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainer,
-            contentColor = MaterialTheme.colorScheme.onSurface,
-        ),
-    ) {
-        Icon(
-            painter = painterResource(PhonoIcons.Back),
-            contentDescription = stringResource(R.string.library_back),
-            modifier = Modifier.size(BackIconSize),
-        )
-    }
+        modifier = modifier,
+    )
 }
 
 /** Play (brass) and Shuffle (Card) side by side, sharing the width. */
@@ -166,8 +155,6 @@ private val PageShadowRadius = 24.dp
 
 /** How far down the cover's light reaches. */
 private val AmbientHeight = 520.dp
-private val BackButtonSize = 44.dp
-private val BackIconSize = 22.dp
 private val BackButtonStart = 10.dp
 
 /** Room above a detail page's content for the Back button. */

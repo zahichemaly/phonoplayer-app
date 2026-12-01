@@ -6,6 +6,7 @@ import com.zc.phonoplayer.core.common.coroutines.PhonoDispatchers
 import com.zc.phonoplayer.core.data.library.LibraryIndex
 import com.zc.phonoplayer.core.data.library.albumOrder
 import com.zc.phonoplayer.core.data.library.artistOrder
+import com.zc.phonoplayer.core.data.library.isAppFolder
 import com.zc.phonoplayer.core.data.library.songOrder
 import com.zc.phonoplayer.core.data.permission.AudioPermission
 import com.zc.phonoplayer.core.media.source.LocalMusicSource
@@ -24,6 +25,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
@@ -42,18 +44,29 @@ private const val STOP_TIMEOUT_MS = 5_000L
  * The library straight from MediaStore, which is its source of truth. One
  * MediaStore observation is shared by every collector; grouping and sorting run
  * on the default dispatcher.
+ *
+ * While "Only show music" is on, songs in apps' own folders (WhatsApp's voice
+ * notes and audio) are left out of everything, counts included. Turning it on
+ * or off filters the songs already read, without querying MediaStore again.
  */
 @Singleton
 internal class MediaStoreLibraryRepository @Inject constructor(
     musicSource: LocalMusicSource,
     audioPermission: AudioPermission,
+    userPreferencesRepository: UserPreferencesRepository,
     @param:Dispatcher(PhonoDispatchers.Default) private val defaultDispatcher: CoroutineDispatcher,
     @ApplicationScope appScope: CoroutineScope,
 ) : LibraryRepository {
 
+    private val onlyMusic: Flow<Boolean> = userPreferencesRepository.userPreferences
+        .map { it.onlyMusic }
+        .distinctUntilChanged()
+
     @OptIn(ExperimentalCoroutinesApi::class)
     private val index: Flow<LibraryIndex> = audioPermission.isGranted
         .flatMapLatest { granted -> if (granted) musicSource.observeSongs() else flowOf(emptyList()) }
+        .distinctUntilChanged()
+        .combine(onlyMusic) { songs, onlyMusic -> if (onlyMusic) songs.filterNot { isAppFolder(it.folder) } else songs }
         .distinctUntilChanged()
         .map { songs -> LibraryIndex(songs) }
         .flowOn(defaultDispatcher)

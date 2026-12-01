@@ -4,6 +4,7 @@ import androidx.navigation3.runtime.NavKey
 import com.zc.phonoplayer.feature.library.navigation.SearchKey
 import com.zc.phonoplayer.feature.player.navigation.NowPlayingKey
 import com.zc.phonoplayer.feature.player.navigation.QueueKey
+import com.zc.phonoplayer.feature.settings.navigation.SettingsKey
 
 /**
  * Destinations that take the whole screen, with no floating nav bar or mini

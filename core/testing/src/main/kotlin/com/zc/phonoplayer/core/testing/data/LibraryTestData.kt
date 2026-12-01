@@ -26,6 +26,7 @@ public fun testSong(
     discNumber: Int? = null,
     year: Int? = 2000,
     dateAdded: Instant = Instant.EPOCH,
+    folder: String = "Music/",
 ): Song = Song(
     id = SongId(id),
     title = title,
@@ -41,6 +42,7 @@ public fun testSong(
     dateAdded = dateAdded,
     uri = "content://media/external/audio/media/$id",
     artworkUri = "content://media/external/audio/albumart/$albumId",
+    folder = folder,
 )
 
 @Suppress("LongParameterList")

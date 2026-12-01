@@ -232,8 +232,8 @@ private fun DiscCaption(caption: String, disc: @Composable () -> Unit) {
 internal fun IconSection() {
     val icons = listOf(
         PhonoIcons.Home, PhonoIcons.Songs, PhonoIcons.Albums, PhonoIcons.Artists, PhonoIcons.Playlists,
-        PhonoIcons.Search, PhonoIcons.Settings, PhonoIcons.Back, PhonoIcons.ChevronDown, PhonoIcons.More,
-        PhonoIcons.Sort, PhonoIcons.Plus, PhonoIcons.DragHandle, PhonoIcons.Check, PhonoIcons.Lock,
+        PhonoIcons.Search, PhonoIcons.Settings, PhonoIcons.Back, PhonoIcons.ChevronDown, PhonoIcons.ChevronEnd,
+        PhonoIcons.More, PhonoIcons.Sort, PhonoIcons.Plus, PhonoIcons.DragHandle, PhonoIcons.Check, PhonoIcons.Lock,
         PhonoIcons.Play, PhonoIcons.Pause, PhonoIcons.Previous, PhonoIcons.Next, PhonoIcons.Shuffle,
         PhonoIcons.Repeat, PhonoIcons.RepeatOne, PhonoIcons.Queue, PhonoIcons.Sleep, PhonoIcons.Output,
         PhonoIcons.Heart, PhonoIcons.HeartFilled,

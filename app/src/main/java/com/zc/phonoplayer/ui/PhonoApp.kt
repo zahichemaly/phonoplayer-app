@@ -8,11 +8,17 @@ import androidx.compose.ui.Modifier
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.zc.phonoplayer.core.model.NavigationTab
 import com.zc.phonoplayer.feature.welcome.WelcomeRoute
 
-/** The app: Welcome until it may read audio files, then the tabs. */
+/**
+ * The app: Welcome until it may read audio files, then the tabs.
+ *
+ * @param tabOrder the tabs in the order saved in Settings.
+ */
 @Composable
 internal fun PhonoApp(
+    tabOrder: List<NavigationTab>,
     modifier: Modifier = Modifier,
     viewModel: MainViewModel = hiltViewModel(),
 ) {
@@ -24,7 +30,7 @@ internal fun PhonoApp(
     Crossfade(targetState = uiState, modifier = modifier.fillMaxSize(), label = "appContent") { state ->
         when (state) {
             MainUiState.NeedsAudioAccess -> WelcomeRoute()
-            MainUiState.Ready -> PhonoShell()
+            MainUiState.Ready -> PhonoShell(tabOrder = tabOrder)
         }
     }
 }

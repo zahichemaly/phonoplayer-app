@@ -24,6 +24,7 @@ private fun previewSong(id: Long, title: String, seconds: Int) = Song(
     dateAdded = Instant.EPOCH,
     uri = "content://media/external/audio/media/$id",
     artworkUri = "content://media/external/audio/albumart/13",
+    folder = "Music/",
 )
 
 internal val previewCurrentSong: Song = previewSong(3, "Midnight Arcade", 222)

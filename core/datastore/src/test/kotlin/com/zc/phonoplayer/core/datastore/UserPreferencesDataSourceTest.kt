@@ -6,8 +6,10 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import com.zc.phonoplayer.core.model.AlbumSortOrder
 import com.zc.phonoplayer.core.model.ArtistSortOrder
+import com.zc.phonoplayer.core.model.NavigationTab
 import com.zc.phonoplayer.core.model.RepeatMode
 import com.zc.phonoplayer.core.model.SortOrder
+import com.zc.phonoplayer.core.model.ThemeMode
 import com.zc.phonoplayer.core.model.UserPreferences
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -48,6 +50,9 @@ class UserPreferencesDataSourceTest {
         dataSource.setShuffleEnabled(true)
         dataSource.setRepeatMode(RepeatMode.One)
         dataSource.setShowRemainingTime(true)
+        dataSource.setOnlyMusic(false)
+        dataSource.setThemeMode(ThemeMode.Dark)
+        dataSource.setTabOrder(tabsSongsFirst)
 
         assertEquals(
             UserPreferences(
@@ -57,6 +62,9 @@ class UserPreferencesDataSourceTest {
                 shuffleEnabled = true,
                 repeatMode = RepeatMode.One,
                 showRemainingTime = true,
+                onlyMusic = false,
+                themeMode = ThemeMode.Dark,
+                tabOrder = tabsSongsFirst,
             ),
             dataSource.userPreferences.first(),
         )
@@ -95,5 +103,34 @@ class UserPreferencesDataSourceTest {
         val preferences = UserPreferencesDataSource(dataStore).userPreferences.first()
 
         assertEquals(UserPreferences().songsSortOrder, preferences.songsSortOrder)
+    }
+
+    @Test
+    fun `a tab order keeps every tab once and adds the ones it was missing`() = runTest {
+        val dataStore = dataStore()
+        dataStore.edit { it[TabOrderKey] = "Artists,Radio,Artists,Home" }
+
+        val preferences = UserPreferencesDataSource(dataStore).userPreferences.first()
+
+        assertEquals(
+            listOf(
+                NavigationTab.Artists,
+                NavigationTab.Home,
+                NavigationTab.Songs,
+                NavigationTab.Albums,
+                NavigationTab.Playlists,
+            ),
+            preferences.tabOrder,
+        )
+    }
+
+    private companion object {
+        val tabsSongsFirst = listOf(
+            NavigationTab.Songs,
+            NavigationTab.Home,
+            NavigationTab.Albums,
+            NavigationTab.Artists,
+            NavigationTab.Playlists,
+        )
     }
 }

@@ -8,8 +8,10 @@ import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.zc.phonoplayer.core.model.AlbumSortOrder
 import com.zc.phonoplayer.core.model.ArtistSortOrder
+import com.zc.phonoplayer.core.model.NavigationTab
 import com.zc.phonoplayer.core.model.RepeatMode
 import com.zc.phonoplayer.core.model.SortOrder
+import com.zc.phonoplayer.core.model.ThemeMode
 import com.zc.phonoplayer.core.model.UserPreferences
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
@@ -23,7 +25,9 @@ import java.io.IOException
  * Choices are stored by name ("RecentlyAdded"), so reordering an enum doesn't
  * change what a saved choice means. A name the app no longer knows (an option
  * that was removed) reads as the default, and so does a file that can't be
- * read. Writes throw [IOException] when the file can't be written.
+ * read. The tab order is saved as names separated by commas; names it doesn't
+ * know are dropped and missing tabs go at the end. Writes throw [IOException]
+ * when the file can't be written.
  */
 public class UserPreferencesDataSource(
     private val dataStore: DataStore<Preferences>,
@@ -57,6 +61,19 @@ public class UserPreferencesDataSource(
     public suspend fun setShowRemainingTime(show: Boolean) {
         dataStore.edit { it[ShowRemainingTimeKey] = show }
     }
+
+    public suspend fun setOnlyMusic(onlyMusic: Boolean) {
+        dataStore.edit { it[OnlyMusicKey] = onlyMusic }
+    }
+
+    public suspend fun setThemeMode(mode: ThemeMode) {
+        dataStore.edit { it[ThemeModeKey] = mode.name }
+    }
+
+    public suspend fun setTabOrder(order: List<NavigationTab>) {
+        val names = NavigationTab.orderOf(order).joinToString(TAB_SEPARATOR) { tab -> tab.name }
+        dataStore.edit { it[TabOrderKey] = names }
+    }
 }
 
 // Keys are part of the file format: rename a key and the saved choice is lost.
@@ -66,6 +83,11 @@ internal val ArtistsSortOrderKey = stringPreferencesKey("artists_sort_order")
 internal val ShuffleEnabledKey = booleanPreferencesKey("shuffle_enabled")
 internal val RepeatModeKey = stringPreferencesKey("repeat_mode")
 internal val ShowRemainingTimeKey = booleanPreferencesKey("show_remaining_time")
+internal val OnlyMusicKey = booleanPreferencesKey("only_music")
+internal val ThemeModeKey = stringPreferencesKey("theme_mode")
+internal val TabOrderKey = stringPreferencesKey("tab_order")
+
+private const val TAB_SEPARATOR = ","
 
 private fun Preferences.toUserPreferences(): UserPreferences {
     val defaults = UserPreferences()
@@ -76,7 +98,15 @@ private fun Preferences.toUserPreferences(): UserPreferences {
         shuffleEnabled = this[ShuffleEnabledKey] ?: defaults.shuffleEnabled,
         repeatMode = enumOrDefault(this[RepeatModeKey], defaults.repeatMode),
         showRemainingTime = this[ShowRemainingTimeKey] ?: defaults.showRemainingTime,
+        onlyMusic = this[OnlyMusicKey] ?: defaults.onlyMusic,
+        themeMode = enumOrDefault(this[ThemeModeKey], defaults.themeMode),
+        tabOrder = this[TabOrderKey]?.let(::tabOrderOf) ?: defaults.tabOrder,
     )
+}
+
+private fun tabOrderOf(saved: String): List<NavigationTab> {
+    val tabs = saved.split(TAB_SEPARATOR).mapNotNull { name -> NavigationTab.entries.firstOrNull { it.name == name } }
+    return NavigationTab.orderOf(tabs)
 }
 
 private inline fun <reified E : Enum<E>> enumOrDefault(name: String?, default: E): E =

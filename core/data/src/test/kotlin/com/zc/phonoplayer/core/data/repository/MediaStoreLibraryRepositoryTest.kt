@@ -12,6 +12,7 @@ import com.zc.phonoplayer.core.model.SongId
 import com.zc.phonoplayer.core.model.SortOrder
 import com.zc.phonoplayer.core.testing.data.testSong
 import com.zc.phonoplayer.core.testing.permission.FakeAudioPermission
+import com.zc.phonoplayer.core.testing.repository.FakeUserPreferencesRepository
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -25,10 +26,12 @@ class MediaStoreLibraryRepositoryTest {
 
     private val musicSource = FakeLocalMusicSource()
     private val audioPermission = FakeAudioPermission(granted = true)
+    private val preferences = FakeUserPreferencesRepository()
 
     private fun TestScope.repository() = MediaStoreLibraryRepository(
         musicSource = musicSource,
         audioPermission = audioPermission,
+        userPreferencesRepository = preferences,
         defaultDispatcher = UnconfinedTestDispatcher(testScheduler),
         appScope = backgroundScope,
     )
@@ -189,6 +192,24 @@ class MediaStoreLibraryRepositoryTest {
 
             songs.cancelAndIgnoreRemainingEvents()
             albums.cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun `leaves out audio in apps' folders while only music is on, and shows it when it's off`() = runTest {
+        musicSource.send(
+            listOf(
+                testSong(1, title = "Song", folder = "Music/Night Ferry/"),
+                testSong(2, title = "Voice note", folder = "Android/media/com.whatsapp/WhatsApp/Media/WhatsApp Audio/"),
+            ),
+        )
+        val repository = repository()
+
+        repository.observeSongs(SortOrder.Title).test {
+            assertEquals(listOf(SongId(1)), awaitItem().map(Song::id))
+
+            preferences.setOnlyMusic(false)
+            assertEquals(listOf(SongId(1), SongId(2)), awaitItem().map(Song::id))
         }
     }
 }

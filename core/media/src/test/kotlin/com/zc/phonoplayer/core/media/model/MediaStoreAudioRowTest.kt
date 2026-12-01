@@ -28,6 +28,7 @@ class MediaStoreAudioRowTest {
             track = 1004,
             year = 1998,
             dateAddedSeconds = 1_700_000_000,
+            folder = "Music/Night Ferry/",
         )
 
         val song = row.toSong()
@@ -48,6 +49,7 @@ class MediaStoreAudioRowTest {
                 dateAdded = Instant.ofEpochSecond(1_700_000_000),
                 uri = "content://media/external/audio/media/42",
                 artworkUri = "content://media/external/audio/albumart/3",
+                folder = "Music/Night Ferry/",
             ),
             song,
         )
@@ -125,6 +127,7 @@ class MediaStoreAudioRowTest {
         track: Int = 1,
         year: Int = 2000,
         dateAddedSeconds: Long = 0,
+        folder: String = "Music/",
     ) = MediaStoreAudioRow(
         id = id,
         title = title,
@@ -138,5 +141,6 @@ class MediaStoreAudioRowTest {
         track = track,
         year = year,
         dateAddedSeconds = dateAddedSeconds,
+        folder = folder,
     )
 }

@@ -12,6 +12,11 @@ package com.zc.phonoplayer.core.model
  * @property repeatMode what the player does when a song ends.
  * @property showRemainingTime Now Playing shows the time left in the song
  *   rather than its length, under the seek bar.
+ * @property onlyMusic the library leaves out audio that apps keep in their own
+ *   folders, such as WhatsApp's voice notes and audio messages. On by default.
+ * @property themeMode dark, light, or the system's setting.
+ * @property tabOrder the navigation bar's tabs, every one once. The first is
+ *   where the app opens.
  */
 public data class UserPreferences(
     val songsSortOrder: SortOrder = SortOrder.RecentlyAdded,
@@ -20,4 +25,7 @@ public data class UserPreferences(
     val shuffleEnabled: Boolean = false,
     val repeatMode: RepeatMode = RepeatMode.Off,
     val showRemainingTime: Boolean = false,
+    val onlyMusic: Boolean = true,
+    val themeMode: ThemeMode = ThemeMode.System,
+    val tabOrder: List<NavigationTab> = NavigationTab.entries,
 )

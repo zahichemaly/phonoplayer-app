@@ -12,7 +12,11 @@ import kotlin.time.Duration.Companion.milliseconds
 /** MediaStore packs the disc into `TRACK`: disc 2, track 5 is 2005. */
 private const val DISC_FACTOR = 1000
 
-/** One `MediaStore.Audio.Media` row, as read from the cursor. */
+/**
+ * One `MediaStore.Audio.Media` row, as read from the cursor.
+ *
+ * @property folder the file's folder from the top of its storage volume ("Music/").
+ */
 internal data class MediaStoreAudioRow(
     val id: Long,
     val title: String?,
@@ -26,6 +30,7 @@ internal data class MediaStoreAudioRow(
     val track: Int,
     val year: Int,
     val dateAddedSeconds: Long,
+    val folder: String,
 )
 
 internal fun MediaStoreAudioRow.toSong(): Song = Song(
@@ -43,6 +48,7 @@ internal fun MediaStoreAudioRow.toSong(): Song = Song(
     dateAdded = Instant.ofEpochSecond(dateAddedSeconds),
     uri = "${MediaStoreUris.AUDIO}/$id",
     artworkUri = "${MediaStoreUris.ALBUM_ART}/$albumId",
+    folder = folder,
 )
 
 /** A tag value, or `null` when it's missing, blank, or MediaStore's `<unknown>` placeholder. */

@@ -264,6 +264,28 @@ Artboard file names are in brackets.
   records (switch, on), Wallpaper colors (dynamic color, off).
 - **Playback:** Gapless playback (switch, on), Crossfade (Off).
 
+Built so far, in this order: Library, Appearance (Theme, then Manage tabs),
+Sound (a Sound lab link row standing in for the Gramophone card), and the
+app's name and version centered under the last group (Text tertiary, 12 sp).
+Unlike the canvas, the title sits beside Back in a header that stays put
+while the groups scroll (`PhonoPageHeader`: a bare Back arrow, no circle
+until pressed, 6 dp into the gutter as on the canvas, then the title at
+24 / 30 Space Grotesk). The Sound lab uses the same header, and Search's
+Back is bare too.
+Rows that open something end in an 18 dp Text tertiary chevron, as the
+canvas's Crossfade row does.
+
+### Settings: Library and Manage tabs (built ahead of a design; review them in the canvas)
+- **Library:** one switch row, "Only show music" (on), described as hiding
+  voice notes and other audio that apps keep in their own folders.
+- **Manage tabs** (an Appearance row with a chevron) opens a dialog: the
+  Group color, 28 dp corners, a 22 / 28 title and a one-line hint. Each tab
+  is a 56 dp row with its nav icon (22 dp, Text secondary), its name
+  (15 / 500) and a drag handle, as in Queue: a dragged row lifts as glass
+  with the same tilt, its handle turns brass, and each step gives a light
+  tick. Cancel and Save are brass text buttons. Screen readers get Move up
+  and Move down on each row.
+
 Suggested mapping to `GramophoneParams`: the switch sets `enabled`, Intensity
 sets `intensity`, Surface noise drives `hiss` and `crackle` together, Wow and
 flutter sets `wow`. "Hold to compare" sets `enabled = false` while held,
@@ -293,6 +315,7 @@ element transition from an Albums grid disc to the Album hero would fit
 - A disc for songs with no cover art (suggestion: a Record with a blank brass
   label)
 - The Albums list layout
-- The Settings Library section (music folders, rescan, ignore short clips)
+- The rest of the Settings Library section (hidden folders, rescan, ignore
+  short clips)
 - Tablet, foldable and landscape layouts
 - Media notification and lock screen (system media controls)

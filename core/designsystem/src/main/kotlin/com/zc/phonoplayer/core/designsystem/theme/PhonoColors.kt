@@ -16,6 +16,7 @@ import androidx.compose.ui.graphics.Color
  * @property discShadow the drop shadow under a [PhonoDisc][com.zc.phonoplayer.core.designsystem.component.PhonoDisc].
  * @property discRim the 1 dp highlight around a disc's edge.
  * @property sleeveShadow the shadow an album sleeve casts on the record beside it.
+ * @property group the cards that group settings: Card in dark, Surface (white) in light.
  */
 @Immutable
 public data class PhonoColors(
@@ -26,6 +27,7 @@ public data class PhonoColors(
     val discShadow: Color,
     val discRim: Color,
     val sleeveShadow: Color,
+    val group: Color,
 )
 
 internal val DarkPhonoColors = PhonoColors(
@@ -36,6 +38,7 @@ internal val DarkPhonoColors = PhonoColors(
     discShadow = DarkDiscShadow,
     discRim = DarkDiscRim,
     sleeveShadow = DarkSleeveShadow,
+    group = DarkCard,
 )
 
 internal val LightPhonoColors = PhonoColors(
@@ -46,6 +49,7 @@ internal val LightPhonoColors = PhonoColors(
     discShadow = LightDiscShadow,
     discRim = LightDiscRim,
     sleeveShadow = LightSleeveShadow,
+    group = LightSurface,
 )
 
 /**
@@ -58,6 +62,7 @@ internal fun dynamicPhonoColors(scheme: ColorScheme, darkTheme: Boolean): PhonoC
         textTertiary = scheme.onSurfaceVariant.copy(alpha = 0.8f),
         glass = scheme.surfaceContainerHigh.copy(alpha = if (darkTheme) 0.72f else 0.80f),
         glassBorder = scheme.onSurface.copy(alpha = 0.10f),
+        group = if (darkTheme) scheme.surfaceContainer else scheme.surfaceContainerLow,
     )
 }
 

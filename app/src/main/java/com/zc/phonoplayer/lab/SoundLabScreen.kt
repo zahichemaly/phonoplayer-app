@@ -31,7 +31,6 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -43,17 +42,22 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.zc.phonoplayer.R
+import com.zc.phonoplayer.core.designsystem.component.PhonoPageHeader
 import kotlinx.coroutines.delay
 import kotlin.math.abs
 
-/** Prototype screen for tuning the gramophone sound on real music. */
+/**
+ * Prototype screen for tuning the gramophone sound on real music, opened
+ * from Settings. Its header matches Settings: Back and the title.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SoundLabScreen(vm: SoundLabViewModel = viewModel()) {
+fun SoundLabScreen(onBackClick: () -> Unit, vm: SoundLabViewModel = viewModel()) {
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
         vm.addTracks(uris)
     }
@@ -66,16 +70,7 @@ fun SoundLabScreen(vm: SoundLabViewModel = viewModel()) {
     }
 
     Scaffold(
-        topBar = {
-            TopAppBar(
-                title = {
-                    Column {
-                        Text("Phonoplayer")
-                        Text("Sound lab", style = MaterialTheme.typography.labelMedium)
-                    }
-                },
-            )
-        },
+        topBar = { PhonoPageHeader(title = stringResource(R.string.sound_lab_title), onBackClick = onBackClick) },
         snackbarHost = { SnackbarHost(snackbar) },
     ) { padding ->
         LazyColumn(

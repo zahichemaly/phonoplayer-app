@@ -1,22 +1,14 @@
 <resources>
     <string name="app_name">Phonoplayer</string>
 
-    <!-- Navigation bar destinations. -->
-    <string name="nav_home">Home</string>
-    <string name="nav_songs">Songs</string>
-    <string name="nav_albums">Albums</string>
-    <string name="nav_artists">Artists</string>
-    <string name="nav_playlists">Playlists</string>
-
     <!-- Mini player: shown for a song without an artist tag. -->
     <string name="mini_player_unknown_artist">Unknown artist</string>
 
     <!-- Placeholders for screens that aren't built yet. -->
     <string name="home_title">Home</string>
     <string name="home_placeholder">Continue listening, recently played and your playlists will gather here.</string>
-    <string name="home_open_sound_lab">Open Sound lab</string>
     <string name="playlists_title">Playlists</string>
-    <string name="settings_title">Settings</string>
-    <string name="settings_back">Back</string>
+    <!-- The gramophone effect prototype, opened from Settings. -->
+    <string name="sound_lab_title">Sound lab</string>
     <string name="playlists_placeholder">Playlists are on their way. Soon you can collect songs here and press them into records.</string>
 </resources>

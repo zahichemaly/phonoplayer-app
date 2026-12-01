@@ -60,6 +60,7 @@ dependencies {
     implementation(projects.dsp)
     implementation(projects.feature.library)
     implementation(projects.feature.player)
+    implementation(projects.feature.settings)
     implementation(projects.feature.welcome)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.compose.material3)

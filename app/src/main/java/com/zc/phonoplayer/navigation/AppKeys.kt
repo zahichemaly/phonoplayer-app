@@ -13,10 +13,6 @@ data object HomeKey : NavKey
 @Serializable
 data object PlaylistsKey : NavKey
 
-/** Settings, from the More menu on every tab (empty for now). */
-@Serializable
-data object SettingsKey : NavKey
-
-/** The gramophone Sound lab prototype, reachable from Home until Settings exists. */
+/** The gramophone Sound lab prototype, opened from Settings. */
 @Serializable
 data object SoundLabKey : NavKey
