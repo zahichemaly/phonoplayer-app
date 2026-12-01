@@ -64,9 +64,9 @@ class MainViewModelTest {
     }
 
     @Test
-    fun `gives the saved theme and tab order once they're read`() = runTest {
+    fun `gives the saved theme and shown tabs once they're read`() = runTest {
         preferences.setThemeMode(ThemeMode.Dark)
-        preferences.setTabOrder(listOf(NavigationTab.Songs))
+        preferences.setTabs(listOf(NavigationTab.Songs), hidden = setOf(NavigationTab.Home))
         val viewModel = viewModel(FakeAudioPermission(granted = true))
         assertNull(viewModel.appSettings.value)
 
@@ -75,7 +75,12 @@ class MainViewModelTest {
         assertEquals(
             AppSettings(
                 themeMode = ThemeMode.Dark,
-                tabOrder = NavigationTab.orderOf(listOf(NavigationTab.Songs)),
+                tabs = listOf(
+                    NavigationTab.Songs,
+                    NavigationTab.Albums,
+                    NavigationTab.Artists,
+                    NavigationTab.Playlists,
+                ),
             ),
             viewModel.appSettings.value,
         )

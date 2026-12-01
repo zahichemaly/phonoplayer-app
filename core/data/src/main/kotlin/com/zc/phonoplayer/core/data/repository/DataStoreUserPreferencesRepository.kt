@@ -37,7 +37,8 @@ internal class DataStoreUserPreferencesRepository @Inject constructor(
 
     override suspend fun setThemeMode(mode: ThemeMode) = save { dataSource.setThemeMode(mode) }
 
-    override suspend fun setTabOrder(order: List<NavigationTab>) = save { dataSource.setTabOrder(order) }
+    override suspend fun setTabs(order: List<NavigationTab>, hidden: Set<NavigationTab>) =
+        save { dataSource.setTabs(order, hidden) }
 
     /** A choice that can't be written (disk full, storage gone) is dropped: the previous one stays. */
     private suspend fun save(write: suspend () -> Unit) {

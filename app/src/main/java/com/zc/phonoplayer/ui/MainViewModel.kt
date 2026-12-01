@@ -29,13 +29,13 @@ internal class MainViewModel @Inject constructor(
         )
 
     /**
-     * The theme and the tabs' order, `null` for the moment it takes to read
+     * The theme and the shown tabs, `null` for the moment it takes to read
      * them at launch. The app waits for them, so it never opens on the wrong
      * tab or flashes the wrong theme. Reading can't get stuck: a file that
      * can't be read gives the defaults.
      */
     val appSettings: StateFlow<AppSettings?> = userPreferencesRepository.userPreferences
-        .map { preferences -> AppSettings(themeMode = preferences.themeMode, tabOrder = preferences.tabOrder) }
+        .map { preferences -> AppSettings(themeMode = preferences.themeMode, tabs = preferences.shownTabs) }
         .distinctUntilChanged()
         .stateIn(
             scope = viewModelScope,

@@ -25,9 +25,10 @@ import java.io.IOException
  * Choices are stored by name ("RecentlyAdded"), so reordering an enum doesn't
  * change what a saved choice means. A name the app no longer knows (an option
  * that was removed) reads as the default, and so does a file that can't be
- * read. The tab order is saved as names separated by commas; names it doesn't
- * know are dropped and missing tabs go at the end. Writes throw [IOException]
- * when the file can't be written.
+ * read. The tab order and the hidden tabs are saved as names separated by
+ * commas; names it doesn't know are dropped, missing tabs go at the end of the
+ * order, and a hidden set that would leave too few tabs reads as none hidden.
+ * Writes throw [IOException] when the file can't be written.
  */
 public class UserPreferencesDataSource(
     private val dataStore: DataStore<Preferences>,
@@ -70,9 +71,14 @@ public class UserPreferencesDataSource(
         dataStore.edit { it[ThemeModeKey] = mode.name }
     }
 
-    public suspend fun setTabOrder(order: List<NavigationTab>) {
-        val names = NavigationTab.orderOf(order).joinToString(TAB_SEPARATOR) { tab -> tab.name }
-        dataStore.edit { it[TabOrderKey] = names }
+    /** Saves the tabs' [order] and which are [hidden] together, as the Manage tabs dialog does. */
+    public suspend fun setTabs(order: List<NavigationTab>, hidden: Set<NavigationTab>) {
+        val orderNames = NavigationTab.orderOf(order).joinToString(TAB_SEPARATOR) { tab -> tab.name }
+        val hiddenNames = NavigationTab.hiddenOf(hidden).joinToString(TAB_SEPARATOR) { tab -> tab.name }
+        dataStore.edit {
+            it[TabOrderKey] = orderNames
+            it[HiddenTabsKey] = hiddenNames
+        }
     }
 }
 
@@ -86,6 +92,7 @@ internal val ShowRemainingTimeKey = booleanPreferencesKey("show_remaining_time")
 internal val OnlyMusicKey = booleanPreferencesKey("only_music")
 internal val ThemeModeKey = stringPreferencesKey("theme_mode")
 internal val TabOrderKey = stringPreferencesKey("tab_order")
+internal val HiddenTabsKey = stringPreferencesKey("hidden_tabs")
 
 private const val TAB_SEPARATOR = ","
 
@@ -101,13 +108,15 @@ private fun Preferences.toUserPreferences(): UserPreferences {
         onlyMusic = this[OnlyMusicKey] ?: defaults.onlyMusic,
         themeMode = enumOrDefault(this[ThemeModeKey], defaults.themeMode),
         tabOrder = this[TabOrderKey]?.let(::tabOrderOf) ?: defaults.tabOrder,
+        hiddenTabs = this[HiddenTabsKey]?.let { NavigationTab.hiddenOf(tabsOf(it).toSet()) } ?: defaults.hiddenTabs,
     )
 }
 
-private fun tabOrderOf(saved: String): List<NavigationTab> {
-    val tabs = saved.split(TAB_SEPARATOR).mapNotNull { name -> NavigationTab.entries.firstOrNull { it.name == name } }
-    return NavigationTab.orderOf(tabs)
-}
+private fun tabOrderOf(saved: String): List<NavigationTab> = NavigationTab.orderOf(tabsOf(saved))
+
+/** The tabs named in [saved], skipping names the app doesn't know. */
+private fun tabsOf(saved: String): List<NavigationTab> =
+    saved.split(TAB_SEPARATOR).mapNotNull { name -> NavigationTab.entries.firstOrNull { it.name == name } }
 
 private inline fun <reified E : Enum<E>> enumOrDefault(name: String?, default: E): E =
     enumValues<E>().firstOrNull { it.name == name } ?: default

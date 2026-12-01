@@ -33,8 +33,9 @@ Built on `develop`:
 - Settings (`:feature:settings`): Only show music (on by default; hides
   audio in apps' own folders, such as WhatsApp's), Theme (System / Light /
   Dark, also passed to Android 12+ for the launch screen), Manage tabs (a
-  dialog to reorder the nav bar; the app opens on the first tab), the Sound
-  lab link, and the app's name and version.
+  dialog to show, hide and reorder the nav bar's tabs; at least two stay
+  shown, and the app opens on the first shown tab), the Sound lab link, and
+  the app's name and version.
 - The gramophone effect in the audio path, switched off; the Sound lab
   prototype still in `:app`, opened from Settings.
 - Home and Playlists are placeholders.
@@ -77,8 +78,9 @@ Built on `develop`:
    index, and Settings' Library section and Manage tabs dialog, all built
    from the existing design language. Search: every tab's Search button;
    songs, albums and artists, ignoring case and accents. A–Z index: Songs,
-   Albums and Artists, when sorted by name. Manage tabs: a dialog that
-   reorders the tabs by drag handle, as in Queue. Review them in the canvas;
+   Albums and Artists, when sorted by name. Manage tabs: a dialog with a
+   checkbox to show or hide each tab and a drag handle to reorder it, as in
+   Queue. Review them in the canvas;
    consider recent searches.
 7. **Library robustness**:
    - Designed empty, loading and error states. *Needs design.*

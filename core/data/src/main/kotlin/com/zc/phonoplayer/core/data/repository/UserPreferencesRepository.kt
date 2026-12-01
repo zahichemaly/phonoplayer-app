@@ -36,6 +36,10 @@ public interface UserPreferencesRepository {
 
     public suspend fun setThemeMode(mode: ThemeMode)
 
-    /** Saves [order], completed with any tab it leaves out (see [NavigationTab.orderOf]). */
-    public suspend fun setTabOrder(order: List<NavigationTab>)
+    /**
+     * Saves the tabs' [order], completed with any tab it leaves out (see
+     * [NavigationTab.orderOf]), and which are [hidden]: none if that would
+     * leave fewer than [NavigationTab.MIN_SHOWN] shown.
+     */
+    public suspend fun setTabs(order: List<NavigationTab>, hidden: Set<NavigationTab>)
 }

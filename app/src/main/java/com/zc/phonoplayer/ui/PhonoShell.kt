@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -57,23 +58,25 @@ import com.zc.phonoplayer.playlists.PlaylistsPlaceholder
  * Now Playing opens Queue, or the album or artist it's playing from in its
  * place.
  *
- * @param tabOrder the tabs in the order saved in Settings. The app opens on the first.
+ * @param tabs the tabs in the navigation bar, in the order saved in Settings
+ *   (hidden ones left out). The app opens on the first.
  */
 @Composable
 internal fun PhonoShell(
-    tabOrder: List<NavigationTab>,
+    tabs: List<NavigationTab>,
     modifier: Modifier = Modifier,
     miniPlayerViewModel: MiniPlayerViewModel = hiltViewModel(),
 ) {
     val miniPlayer by miniPlayerViewModel.uiState.collectAsStateWithLifecycle()
     // Read only inside the ring's draw lambda, so ticks don't recompose the shell.
     val miniPlayerProgress = miniPlayerViewModel.progress.collectAsStateWithLifecycle()
-    val destinations = remember(tabOrder) { tabOrder.map(TopLevelDestination::of) }
+    val destinations = remember(tabs) { tabs.map(TopLevelDestination::of) }
     val navigationState = rememberNavigationState(
-        startKey = destinations.first().key,
+        shownKeys = destinations.map(TopLevelDestination::key),
         topLevelKeys = TopLevelDestination.keys,
     )
     val navigator = remember(navigationState) { Navigator(navigationState) }
+    LaunchedEffect(destinations) { navigator.leaveHiddenTab() }
     val entryProvider = remember(navigator) { appEntryProvider(navigator) }
 
     Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {

@@ -56,7 +56,9 @@ public class FakeUserPreferencesRepository(
         preferences.update { it.copy(themeMode = mode) }
     }
 
-    override suspend fun setTabOrder(order: List<NavigationTab>) {
-        preferences.update { it.copy(tabOrder = NavigationTab.orderOf(order)) }
+    override suspend fun setTabs(order: List<NavigationTab>, hidden: Set<NavigationTab>) {
+        preferences.update {
+            it.copy(tabOrder = NavigationTab.orderOf(order), hiddenTabs = NavigationTab.hiddenOf(hidden))
+        }
     }
 }

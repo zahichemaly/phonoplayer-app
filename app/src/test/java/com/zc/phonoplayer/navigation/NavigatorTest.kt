@@ -6,6 +6,7 @@ import androidx.navigation3.runtime.NavKey
 import com.zc.phonoplayer.feature.library.navigation.AlbumDetailKey
 import com.zc.phonoplayer.feature.library.navigation.AlbumsKey
 import com.zc.phonoplayer.feature.library.navigation.ArtistDetailKey
+import com.zc.phonoplayer.feature.library.navigation.ArtistsKey
 import com.zc.phonoplayer.feature.library.navigation.SearchKey
 import com.zc.phonoplayer.feature.library.navigation.SongsKey
 import com.zc.phonoplayer.feature.player.navigation.NowPlayingKey
@@ -17,9 +18,9 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class NavigatorTest {
-    private val startKey = mutableStateOf<NavKey>(HomeKey)
+    private val shownKeys = mutableStateOf(TopLevelDestination.keys.toList())
     private val state = NavigationState(
-        startKey = startKey,
+        shownKeys = shownKeys,
         topLevelKey = mutableStateOf<NavKey>(HomeKey),
         backStacks = TopLevelDestination.keys.associateWith { NavBackStack(it) },
     )
@@ -134,13 +135,45 @@ class NavigatorTest {
         navigator.navigate(SongsKey)
         navigator.navigate(SettingsKey)
 
-        startKey.value = AlbumsKey
+        shownKeys.value = listOf(AlbumsKey, HomeKey, SongsKey, ArtistsKey, PlaylistsKey)
 
         assertEquals(SongsKey, state.topLevelKey)
         assertEquals(SettingsKey, state.currentKey)
         assertEquals(listOf(AlbumsKey, SongsKey), state.stacksInUse)
         navigator.goBack()
         navigator.goBack()
+        assertEquals(AlbumsKey, state.topLevelKey)
+    }
+
+    @Test
+    fun `hiding the tab under Settings sends Back from Settings to the first shown tab`() {
+        navigator.navigate(SongsKey)
+        navigator.navigate(SettingsKey)
+
+        shownKeys.value = listOf(HomeKey, AlbumsKey, ArtistsKey)
+        navigator.goBack()
+
+        assertEquals(HomeKey, state.topLevelKey)
+        assertEquals(HomeKey, state.currentKey)
+    }
+
+    @Test
+    fun `a hidden tab selected at its root moves to the first shown tab`() {
+        navigator.navigate(PlaylistsKey)
+
+        shownKeys.value = listOf(SongsKey, AlbumsKey)
+        navigator.leaveHiddenTab()
+
+        assertEquals(SongsKey, state.topLevelKey)
+    }
+
+    @Test
+    fun `a shown tab stays selected`() {
+        navigator.navigate(AlbumsKey)
+
+        shownKeys.value = listOf(SongsKey, AlbumsKey)
+        navigator.leaveHiddenTab()
+
         assertEquals(AlbumsKey, state.topLevelKey)
     }
 

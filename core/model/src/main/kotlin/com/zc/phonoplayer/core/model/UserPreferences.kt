@@ -15,8 +15,10 @@ package com.zc.phonoplayer.core.model
  * @property onlyMusic the library leaves out audio that apps keep in their own
  *   folders, such as WhatsApp's voice notes and audio messages. On by default.
  * @property themeMode dark, light, or the system's setting.
- * @property tabOrder the navigation bar's tabs, every one once. The first is
- *   where the app opens.
+ * @property tabOrder every tab once, in the navigation bar's order. Hidden
+ *   tabs keep their place, so showing one again puts it back where it was.
+ * @property hiddenTabs the tabs left out of the navigation bar; at least
+ *   [NavigationTab.MIN_SHOWN] stay shown.
  */
 public data class UserPreferences(
     val songsSortOrder: SortOrder = SortOrder.RecentlyAdded,
@@ -28,4 +30,9 @@ public data class UserPreferences(
     val onlyMusic: Boolean = true,
     val themeMode: ThemeMode = ThemeMode.System,
     val tabOrder: List<NavigationTab> = NavigationTab.entries,
-)
+    val hiddenTabs: Set<NavigationTab> = emptySet(),
+) {
+    /** The navigation bar's tabs, in order. The app opens on the first. */
+    val shownTabs: List<NavigationTab>
+        get() = tabOrder.filterNot { it in hiddenTabs }
+}

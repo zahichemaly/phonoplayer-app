@@ -25,14 +25,29 @@ internal class Navigator(private val state: NavigationState) {
         stack.add(key)
     }
 
-    /** Pops the current tab, or returns to the start tab from another tab's root. */
+    /**
+     * Pops the current tab, or returns to the start tab from another tab's
+     * root. A tab hidden while a page was open over it (Settings) isn't
+     * returned to: Back from that page goes to the start tab.
+     */
     fun goBack() {
         val stack = state.backStacks.getValue(state.topLevelKey)
         if (stack.last() == state.topLevelKey) {
             state.topLevelKey = state.startKey
         } else {
             stack.removeLastOrNull()
+            leaveHiddenTab()
         }
+    }
+
+    /**
+     * Moves to the start tab when the screen is the root of a tab that isn't
+     * in the navigation bar any more (hidden in Settings, or brought back
+     * selected after the app was closed).
+     */
+    fun leaveHiddenTab() {
+        val atRoot = state.backStacks.getValue(state.topLevelKey).size == 1
+        if (atRoot && state.topLevelKey !in state.shownKeys) state.topLevelKey = state.startKey
     }
 
     private fun popToRoot(topLevelKey: NavKey) {

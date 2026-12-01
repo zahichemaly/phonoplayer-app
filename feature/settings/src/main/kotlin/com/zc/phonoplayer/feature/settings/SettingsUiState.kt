@@ -12,5 +12,6 @@ internal sealed interface SettingsUiState {
         val onlyMusic: Boolean,
         val themeMode: ThemeMode,
         val tabOrder: List<NavigationTab>,
+        val hiddenTabs: Set<NavigationTab> = emptySet(),
     ) : SettingsUiState
 }

@@ -14,11 +14,11 @@ import com.zc.phonoplayer.feature.welcome.WelcomeRoute
 /**
  * The app: Welcome until it may read audio files, then the tabs.
  *
- * @param tabOrder the tabs in the order saved in Settings.
+ * @param tabs the tabs in the navigation bar, in the order saved in Settings.
  */
 @Composable
 internal fun PhonoApp(
-    tabOrder: List<NavigationTab>,
+    tabs: List<NavigationTab>,
     modifier: Modifier = Modifier,
     viewModel: MainViewModel = hiltViewModel(),
 ) {
@@ -30,7 +30,7 @@ internal fun PhonoApp(
     Crossfade(targetState = uiState, modifier = modifier.fillMaxSize(), label = "appContent") { state ->
         when (state) {
             MainUiState.NeedsAudioAccess -> WelcomeRoute()
-            MainUiState.Ready -> PhonoShell(tabOrder = tabOrder)
+            MainUiState.Ready -> PhonoShell(tabs = tabs)
         }
     }
 }

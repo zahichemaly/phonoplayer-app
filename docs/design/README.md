@@ -278,13 +278,18 @@ canvas's Crossfade row does.
 ### Settings: Library and Manage tabs (built ahead of a design; review them in the canvas)
 - **Library:** one switch row, "Only show music" (on), described as hiding
   voice notes and other audio that apps keep in their own folders.
-- **Manage tabs** (an Appearance row with a chevron) opens a dialog: the
-  Group color, 28 dp corners, a 22 / 28 title and a one-line hint. Each tab
-  is a 56 dp row with its nav icon (22 dp, Text secondary), its name
-  (15 / 500) and a drag handle, as in Queue: a dragged row lifts as glass
-  with the same tilt, its handle turns brass, and each step gives a light
-  tick. Cancel and Save are brass text buttons. Screen readers get Move up
-  and Move down on each row.
+- **Manage tabs** (an Appearance row with a chevron, "Choose which tabs
+  show, and their order") opens a dialog: the Group color, 28 dp corners, a
+  22 / 28 title and a two-line hint. Each tab is a 56 dp row: a brass
+  checkbox, its nav icon (22 dp, Text secondary), its name (15 / 500) and a
+  drag handle at the end, as in Queue. Tapping the checkbox, icon or name
+  shows or hides the tab; a hidden tab's icon and name fade to 38 %. At
+  least two tabs stay shown: their checkboxes then lock, at half strength.
+  A dragged row lifts as glass with the same tilt, its handle turns brass,
+  and each step gives a light tick. Cancel and Save are brass text buttons.
+  Screen readers hear each row as a checkbox, with Move up and Move down.
+- With fewer tabs, the floating nav bar spreads them across its width; the
+  app opens on the first shown tab.
 
 Suggested mapping to `GramophoneParams`: the switch sets `enabled`, Intensity
 sets `intensity`, Surface noise drives `hiss` and `crackle` together, Wow and

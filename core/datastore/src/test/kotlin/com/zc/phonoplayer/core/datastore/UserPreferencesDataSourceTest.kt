@@ -52,7 +52,7 @@ class UserPreferencesDataSourceTest {
         dataSource.setShowRemainingTime(true)
         dataSource.setOnlyMusic(false)
         dataSource.setThemeMode(ThemeMode.Dark)
-        dataSource.setTabOrder(tabsSongsFirst)
+        dataSource.setTabs(tabsSongsFirst, hidden = setOf(NavigationTab.Playlists))
 
         assertEquals(
             UserPreferences(
@@ -65,6 +65,7 @@ class UserPreferencesDataSourceTest {
                 onlyMusic = false,
                 themeMode = ThemeMode.Dark,
                 tabOrder = tabsSongsFirst,
+                hiddenTabs = setOf(NavigationTab.Playlists),
             ),
             dataSource.userPreferences.first(),
         )
@@ -122,6 +123,26 @@ class UserPreferencesDataSourceTest {
             ),
             preferences.tabOrder,
         )
+    }
+
+    @Test
+    fun `hiding all but one tab reads as none hidden`() = runTest {
+        val dataStore = dataStore()
+        dataStore.edit { it[HiddenTabsKey] = "Home,Songs,Albums,Artists" }
+
+        val preferences = UserPreferencesDataSource(dataStore).userPreferences.first()
+
+        assertEquals(emptySet<NavigationTab>(), preferences.hiddenTabs)
+    }
+
+    @Test
+    fun `showing every tab again saves an empty hidden set`() = runTest {
+        val dataSource = UserPreferencesDataSource(dataStore())
+        dataSource.setTabs(NavigationTab.entries, hidden = setOf(NavigationTab.Home))
+
+        dataSource.setTabs(NavigationTab.entries, hidden = emptySet())
+
+        assertEquals(emptySet<NavigationTab>(), dataSource.userPreferences.first().hiddenTabs)
     }
 
     private companion object {

@@ -40,7 +40,7 @@ class SettingsViewModelTest {
 
         viewModel.onOnlyMusicChange(false)
         viewModel.onThemeModeChange(ThemeMode.Dark)
-        viewModel.onTabOrderChange(listOf(NavigationTab.Albums, NavigationTab.Home))
+        viewModel.onTabsChange(listOf(NavigationTab.Albums, NavigationTab.Home), setOf(NavigationTab.Playlists))
 
         val expectedOrder = listOf(
             NavigationTab.Albums,
@@ -50,7 +50,12 @@ class SettingsViewModelTest {
             NavigationTab.Playlists,
         )
         assertEquals(
-            SettingsUiState.Ready(onlyMusic = false, themeMode = ThemeMode.Dark, tabOrder = expectedOrder),
+            SettingsUiState.Ready(
+                onlyMusic = false,
+                themeMode = ThemeMode.Dark,
+                tabOrder = expectedOrder,
+                hiddenTabs = setOf(NavigationTab.Playlists),
+            ),
             viewModel.uiState.value,
         )
         assertEquals(expectedOrder, preferences.userPreferences.value.tabOrder)

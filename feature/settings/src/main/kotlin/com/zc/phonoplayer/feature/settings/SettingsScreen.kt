@@ -58,7 +58,7 @@ internal fun SettingsRoute(
         onBackClick = onBackClick,
         onOnlyMusicChange = viewModel::onOnlyMusicChange,
         onThemeModeChange = viewModel::onThemeModeChange,
-        onTabOrderChange = viewModel::onTabOrderChange,
+        onTabsChange = viewModel::onTabsChange,
         onSoundLabClick = onSoundLabClick,
         modifier = modifier,
     )
@@ -80,7 +80,7 @@ internal fun SettingsScreen(
     onBackClick: () -> Unit,
     onOnlyMusicChange: (Boolean) -> Unit,
     onThemeModeChange: (ThemeMode) -> Unit,
-    onTabOrderChange: (List<NavigationTab>) -> Unit,
+    onTabsChange: (order: List<NavigationTab>, hidden: Set<NavigationTab>) -> Unit,
     onSoundLabClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -110,10 +110,11 @@ internal fun SettingsScreen(
                 if (managingTabs) {
                     ManageTabsDialog(
                         order = uiState.tabOrder,
+                        hidden = uiState.hiddenTabs,
                         onDismiss = { managingTabs = false },
-                        onSave = { order ->
+                        onSave = { order, hidden ->
                             managingTabs = false
-                            onTabOrderChange(order)
+                            onTabsChange(order, hidden)
                         },
                     )
                 }
@@ -223,7 +224,7 @@ private fun SettingsScreenPreview() {
             onBackClick = {},
             onOnlyMusicChange = {},
             onThemeModeChange = {},
-            onTabOrderChange = {},
+            onTabsChange = { _, _ -> },
             onSoundLabClick = {},
         )
     }

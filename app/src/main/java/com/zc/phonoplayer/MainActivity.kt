@@ -39,7 +39,7 @@ class MainActivity : ComponentActivity() {
             PhonoplayerTheme(darkTheme = darkTheme) {
                 // Only the background for the moment the saved settings take to read.
                 Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-                    settings?.let { PhonoApp(tabOrder = it.tabOrder) }
+                    settings?.let { PhonoApp(tabs = it.tabs) }
                 }
             }
         }
