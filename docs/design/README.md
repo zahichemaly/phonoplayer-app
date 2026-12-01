@@ -137,6 +137,19 @@ Artboard file names are in brackets.
   More (⋮). More opens a menu with Settings. (This replaces the Settings
   gear the Home artboard shows.)
 
+### A–Z index (built ahead of a design; review it in the canvas)
+- On Songs, Albums and Artists, while the list is sorted by name (Title or
+  Artist; Title on Artists). Hidden for Recently added, Year and Most songs.
+- A 24 dp strip of letters down the right edge, from below the tab's header
+  to above the floating bars; rows and grid cards narrow to make room, the
+  header keeps its full width. Letters share the height (11 sp at most),
+  Text secondary, bold; letters nothing starts with are faint and skipped.
+- "#" first (digits and symbols), A–Z, then "…" last (other scripts and
+  untitled), following the list's order. Accents count as their letter.
+- Touch or drag to jump to the first item of a letter: the letter turns
+  brass and a 56 dp brass bubble with the letter follows the finger, with a
+  light tick on each change. Screen readers get one adjustable control.
+
 ### Search (built ahead of a design; review it in the canvas)
 - Back and a pill search field (Card fill, search icon, clear button) at the
   top; the keyboard opens with the screen and hides when results scroll.

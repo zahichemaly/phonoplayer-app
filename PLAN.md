@@ -71,9 +71,11 @@ Built on `develop`:
    Go to album, Go to artist), on Songs, the Album page and the Artist page,
    and Queue's "Queued by you" section with Clear. Get the interplay with
    shuffle right.
-6. **Search design review**: Search is built (every tab's Search button;
-   songs, albums and artists, ignoring case and accents) from the existing
-   design language. Review it in the canvas; consider recent searches.
+6. **Design review of Search and the A–Z index**: both are built from the
+   existing design language, not from the canvas. Search: every tab's
+   Search button; songs, albums and artists, ignoring case and accents. A–Z
+   index: Songs, Albums and Artists, when sorted by name. Review both in the
+   canvas; consider recent searches.
 7. **Library robustness**:
    - Designed empty, loading and error states. *Needs design.*
    - Large libraries: list performance and MediaStore query cost with

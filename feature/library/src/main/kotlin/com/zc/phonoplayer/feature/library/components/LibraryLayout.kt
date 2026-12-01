@@ -46,17 +46,17 @@ internal fun LibraryScaffold(
 
 /**
  * Content padding for a tab's list or grid: the screen gutter (less
- * [rowInset], for rows whose highlight reaches into the gutter), a little air
- * under the status bar, and room at the bottom to scroll clear of the
- * floating bars.
+ * [rowInset], for rows whose highlight reaches into the gutter, plus
+ * [endRoom] for the A–Z index), a little air under the status bar, and room
+ * at the bottom to scroll clear of the floating bars.
  */
 @Composable
-internal fun libraryContentPadding(rowInset: Dp = 0.dp): PaddingValues {
+internal fun libraryContentPadding(rowInset: Dp = 0.dp, endRoom: Dp = 0.dp): PaddingValues {
     val spacing = PhonoTheme.spacing
     val navigationBar = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     return PaddingValues(
         start = spacing.gutter - rowInset,
-        end = spacing.gutter - rowInset,
+        end = spacing.gutter - rowInset + endRoom,
         top = spacing.medium,
         bottom = navigationBar + PhonoFloatingBarsDefaults.ContentBottomPadding,
     )

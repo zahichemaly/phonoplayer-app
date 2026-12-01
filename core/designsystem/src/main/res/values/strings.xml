@@ -12,4 +12,6 @@
     <string name="phono_search">Search</string>
     <string name="phono_more_options">More options</string>
     <string name="phono_settings">Settings</string>
+    <!-- The A–Z strip beside long lists, read by screen readers. Swiping up or down moves between letters. -->
+    <string name="phono_alphabet_index">Jump to letter</string>
 </resources>
